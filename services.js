@@ -1,0 +1,474 @@
+'use strict';
+// Business logic and access control for Pantheon Fitness.
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const { db } = require('./db');
+
+const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, 'uploads');
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+const SESSION_DAYS = 30;
+
+class HttpError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+const bad = (m) => new HttpError(400, m);
+const forbidden = () => new HttpError(403, 'Not allowed');
+const notFound = (what = 'Not found') => new HttpError(404, what);
+
+// ---------- passwords & sessions ----------
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `scrypt$${salt}$${hash}`;
+}
+function verifyPassword(password, stored) {
+  if (!stored) return false;
+  const [scheme, salt, hash] = stored.split('$');
+  if (scheme !== 'scrypt' || !salt || !hash) return false;
+  const test = crypto.scryptSync(String(password), salt, 64);
+  const real = Buffer.from(hash, 'hex');
+  return real.length === test.length && crypto.timingSafeEqual(real, test);
+}
+
+function publicUser(u) {
+  if (!u) return null;
+  return { id: u.id, email: u.email, role: u.role, name: u.name,
+    display_name: u.display_name || u.name, coach_id: u.coach_id, is_example: !!u.is_example,
+    has_login: !!u.password_hash };
+}
+
+function login(email, password) {
+  const user = db.prepare('SELECT * FROM users WHERE lower(email) = lower(?)').get(String(email || '').trim());
+  if (!user || !verifyPassword(password, user.password_hash)) throw new HttpError(401, 'Wrong email or password');
+  const token = crypto.randomBytes(32).toString('hex');
+  const expires = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
+  db.prepare('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)').run(token, user.id, expires);
+  db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(new Date().toISOString());
+  return { token, user: publicUser(user) };
+}
+function logout(token) { db.prepare('DELETE FROM sessions WHERE token = ?').run(token); }
+function userForToken(token) {
+  if (!token) return null;
+  const row = db.prepare(`SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id
+    WHERE s.token = ? AND s.expires_at > ?`).get(token, new Date().toISOString());
+  return row || null;
+}
+function changePassword(user, current, next) {
+  if (!verifyPassword(current, user.password_hash)) throw bad('Current password is wrong');
+  if (!next || String(next).length < 8) throw bad('New password must be at least 8 characters');
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(next), user.id);
+}
+
+// ---------- access control ----------
+function getUser(id) { return db.prepare('SELECT * FROM users WHERE id = ?').get(id); }
+function requireCoach(user) { if (user.role !== 'coach') throw forbidden(); }
+/** Returns the client row if `user` may see client `clientId`, else throws. */
+function assertClientAccess(user, clientId) {
+  const client = getUser(Number(clientId));
+  if (!client || client.role !== 'client') throw notFound('Client not found');
+  if (user.role === 'coach' && client.coach_id === user.id) return client;
+  if (user.role === 'client' && client.id === user.id) return client;
+  throw forbidden();
+}
+function coachOf(client) { return client.coach_id ? getUser(client.coach_id) : null; }
+
+const num = (v) => (v === '' || v === null || v === undefined || isNaN(Number(v)) ? null : Number(v));
+const str = (v) => (v === undefined || v === null ? null : String(v).trim() || null);
+const today = () => new Date().toISOString().slice(0, 10);
+const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
+
+// ---------- clients ----------
+function listClients(coach) {
+  requireCoach(coach);
+  const rows = db.prepare(`SELECT u.*, p.age, p.goal_summary, p.status, p.start_weight, p.start_body_fat
+    FROM users u LEFT JOIN profiles p ON p.user_id = u.id
+    WHERE u.role = 'client' AND u.coach_id = ? ORDER BY u.is_example, u.name`).all(coach.id);
+  return rows.map((r) => {
+    const meas = db.prepare('SELECT * FROM measurements WHERE client_id = ? ORDER BY date, id').all(r.id);
+    const last = meas.length ? latestOf(meas) : null;
+    const lastCheckin = db.prepare('SELECT date FROM checkins WHERE client_id = ? ORDER BY date DESC LIMIT 1').get(r.id);
+    const unread = db.prepare('SELECT COUNT(*) c FROM messages WHERE sender_id = ? AND recipient_id = ? AND read_at IS NULL').get(r.id, coach.id).c;
+    return { ...publicUser(r), age: r.age, goal_summary: r.goal_summary, status: r.status,
+      start_weight: r.start_weight, start_body_fat: r.start_body_fat,
+      latest: last || null, last_checkin: lastCheckin ? lastCheckin.date : null, unread };
+  });
+}
+
+function createClient(coach, body) {
+  requireCoach(coach);
+  const name = str(body.name); const email = str(body.email);
+  if (!name || !email) throw bad('Name and email are required');
+  if (db.prepare('SELECT 1 FROM users WHERE lower(email) = lower(?)').get(email)) throw bad('That email is already in use');
+  const pw = str(body.password);
+  if (pw && pw.length < 8) throw bad('Password must be at least 8 characters');
+  const info = db.prepare("INSERT INTO users (email, password_hash, role, name, coach_id) VALUES (?, ?, 'client', ?, ?)")
+    .run(email, pw ? hashPassword(pw) : null, name, coach.id);
+  const id = Number(info.lastInsertRowid);
+  db.prepare('INSERT INTO profiles (user_id) VALUES (?)').run(id);
+  updateProfile(coach, id, body);
+  if (num(body.start_weight) || num(body.start_body_fat)) {
+    db.prepare('INSERT INTO measurements (client_id, date, weight, body_fat, notes) VALUES (?, ?, ?, ?, ?)')
+      .run(id, today(), num(body.start_weight), num(body.start_body_fat), 'Starting measurement');
+  }
+  return getClientOverview(coach, id);
+}
+
+function setClientLogin(coach, clientId, body) {
+  requireCoach(coach);
+  const client = assertClientAccess(coach, clientId);
+  const pw = str(body.password);
+  if (!pw || pw.length < 8) throw bad('Password must be at least 8 characters');
+  const email = str(body.email) || client.email;
+  const clash = db.prepare('SELECT id FROM users WHERE lower(email) = lower(?) AND id <> ?').get(email, client.id);
+  if (clash) throw bad('That email is already in use');
+  db.prepare('UPDATE users SET email = ?, password_hash = ? WHERE id = ?').run(email, hashPassword(pw), client.id);
+  db.prepare('DELETE FROM sessions WHERE user_id = ?').run(client.id);
+  return publicUser(getUser(client.id));
+}
+
+const PROFILE_FIELDS = ['age', 'sex', 'height_in', 'start_weight', 'start_body_fat', 'goal_summary',
+  'training_schedule', 'experience', 'injuries', 'medical', 'occupation', 'sleep', 'stress',
+  'preferences', 'motivation', 'phone', 'status'];
+const NUM_FIELDS = new Set(['age', 'height_in', 'start_weight', 'start_body_fat']);
+
+function getProfile(user, clientId) {
+  const client = assertClientAccess(user, clientId);
+  const p = db.prepare('SELECT * FROM profiles WHERE user_id = ?').get(client.id) || {};
+  if (user.role !== 'coach') delete p.coach_notes;
+  return { ...p, name: client.name, email: client.email, is_example: !!client.is_example, has_login: !!client.password_hash };
+}
+function updateProfile(user, clientId, body) {
+  const client = assertClientAccess(user, clientId);
+  db.prepare('INSERT OR IGNORE INTO profiles (user_id) VALUES (?)').run(client.id);
+  const sets = []; const vals = [];
+  for (const f of PROFILE_FIELDS) {
+    if (body[f] === undefined) continue;
+    sets.push(`${f} = ?`); vals.push(NUM_FIELDS.has(f) ? num(body[f]) : str(body[f]));
+  }
+  if (user.role === 'coach' && body.coach_notes !== undefined) { sets.push('coach_notes = ?'); vals.push(str(body.coach_notes)); }
+  if (sets.length) {
+    db.prepare(`UPDATE profiles SET ${sets.join(', ')}, updated_at = datetime('now') WHERE user_id = ?`).run(...vals, client.id);
+  }
+  if (user.role === 'coach' && str(body.name)) db.prepare('UPDATE users SET name = ? WHERE id = ?').run(str(body.name), client.id);
+  return getProfile(user, client.id);
+}
+
+function deleteClient(coach, clientId) {
+  requireCoach(coach);
+  const client = assertClientAccess(coach, clientId);
+  const photos = db.prepare(`SELECT cp.filename FROM checkin_photos cp JOIN checkins c ON c.id = cp.checkin_id WHERE c.client_id = ?`).all(client.id);
+  for (const p of photos) fs.rmSync(path.join(UPLOAD_DIR, p.filename), { force: true });
+  db.prepare('DELETE FROM users WHERE id = ?').run(client.id);
+}
+
+// ---------- goals ----------
+function listGoals(user, clientId) {
+  const c = assertClientAccess(user, clientId);
+  return db.prepare('SELECT * FROM goals WHERE client_id = ? ORDER BY status, created_at').all(c.id);
+}
+function createGoal(user, clientId, b) {
+  const c = assertClientAccess(user, clientId);
+  if (!str(b.title)) throw bad('Goal title is required');
+  const info = db.prepare(`INSERT INTO goals (client_id, title, metric, unit, start_value, target_value, current_value, direction, due_date, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(c.id, str(b.title), str(b.metric), str(b.unit), num(b.start_value),
+    num(b.target_value), num(b.current_value ?? b.start_value), b.direction === 'increase' ? 'increase' : 'decrease',
+    str(b.due_date), str(b.status) || 'active');
+  return db.prepare('SELECT * FROM goals WHERE id = ?').get(Number(info.lastInsertRowid));
+}
+function goalFor(user, goalId) {
+  const g = db.prepare('SELECT * FROM goals WHERE id = ?').get(Number(goalId));
+  if (!g) throw notFound('Goal not found');
+  assertClientAccess(user, g.client_id); return g;
+}
+function updateGoal(user, goalId, b) {
+  const g = goalFor(user, goalId);
+  const m = { ...g, ...b };
+  db.prepare(`UPDATE goals SET title=?, metric=?, unit=?, start_value=?, target_value=?, current_value=?, direction=?, due_date=?, status=? WHERE id=?`)
+    .run(str(m.title) || g.title, str(m.metric), str(m.unit), num(m.start_value), num(m.target_value), num(m.current_value),
+      m.direction === 'increase' ? 'increase' : 'decrease', str(m.due_date), str(m.status) || 'active', g.id);
+  return db.prepare('SELECT * FROM goals WHERE id = ?').get(g.id);
+}
+function deleteGoal(user, goalId) { const g = goalFor(user, goalId); db.prepare('DELETE FROM goals WHERE id = ?').run(g.id); }
+
+// ---------- measurements ----------
+function listMeasurements(user, clientId) {
+  const c = assertClientAccess(user, clientId);
+  return db.prepare('SELECT * FROM measurements WHERE client_id = ? ORDER BY date, id').all(c.id);
+}
+function addMeasurement(user, clientId, b) {
+  const c = assertClientAccess(user, clientId);
+  const date = isDate(b.date) ? b.date : today();
+  const info = db.prepare(`INSERT INTO measurements (client_id, date, weight, body_fat, waist, chest, hips, arms, thighs, notes)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(c.id, date, num(b.weight), num(b.body_fat), num(b.waist), num(b.chest),
+    num(b.hips), num(b.arms), num(b.thighs), str(b.notes));
+  syncGoalsFromMeasurement(c.id, b);
+  return db.prepare('SELECT * FROM measurements WHERE id = ?').get(Number(info.lastInsertRowid));
+}
+function syncGoalsFromMeasurement(clientId, b) {
+  for (const metric of ['weight', 'body_fat', 'waist']) {
+    if (num(b[metric]) === null) continue;
+    db.prepare("UPDATE goals SET current_value = ? WHERE client_id = ? AND metric = ? AND status = 'active'").run(num(b[metric]), clientId, metric);
+  }
+}
+function deleteMeasurement(user, id) {
+  const m = db.prepare('SELECT * FROM measurements WHERE id = ?').get(Number(id));
+  if (!m) throw notFound(); assertClientAccess(user, m.client_id);
+  db.prepare('DELETE FROM measurements WHERE id = ?').run(m.id);
+}
+
+// ---------- programs ----------
+function programFull(p) {
+  const days = db.prepare('SELECT * FROM program_days WHERE program_id = ? ORDER BY day_order').all(p.id);
+  for (const d of days) d.exercises = db.prepare('SELECT * FROM exercises WHERE day_id = ? ORDER BY ord').all(d.id);
+  return { ...p, days };
+}
+function listPrograms(user, clientId) {
+  const c = assertClientAccess(user, clientId);
+  const sql = user.role === 'coach'
+    ? "SELECT * FROM programs WHERE client_id = ? ORDER BY CASE status WHEN 'active' THEN 0 WHEN 'draft' THEN 1 ELSE 2 END, created_at DESC"
+    : "SELECT * FROM programs WHERE client_id = ? AND status = 'active' ORDER BY created_at DESC";
+  return db.prepare(sql).all(c.id).map(programFull);
+}
+function writeDays(programId, days) {
+  db.prepare('DELETE FROM program_days WHERE program_id = ?').run(programId);
+  (days || []).forEach((d, i) => {
+    const info = db.prepare('INSERT INTO program_days (program_id, day_order, name, type, notes) VALUES (?, ?, ?, ?, ?)')
+      .run(programId, i + 1, str(d.name) || `Day ${i + 1}`, str(d.type) || 'lift', str(d.notes));
+    const dayId = Number(info.lastInsertRowid);
+    (d.exercises || []).forEach((e, j) => {
+      if (!str(e.name)) return;
+      db.prepare('INSERT INTO exercises (day_id, ord, name, sets, reps, load, rest, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(dayId, j + 1, str(e.name), str(e.sets), str(e.reps), str(e.load), str(e.rest), str(e.notes));
+    });
+  });
+}
+function createProgram(user, clientId, b) {
+  requireCoach(user);
+  const c = assertClientAccess(user, clientId);
+  if (!str(b.name)) throw bad('Program name is required');
+  const status = ['draft', 'active', 'archived'].includes(b.status) ? b.status : 'draft';
+  db.exec('BEGIN');
+  try {
+    if (status === 'active') db.prepare("UPDATE programs SET status = 'archived' WHERE client_id = ? AND status = 'active'").run(c.id);
+    const info = db.prepare('INSERT INTO programs (client_id, name, description, status, start_date) VALUES (?, ?, ?, ?, ?)')
+      .run(c.id, str(b.name), str(b.description), status, str(b.start_date));
+    const id = Number(info.lastInsertRowid);
+    writeDays(id, b.days);
+    db.exec('COMMIT');
+    return programFull(db.prepare('SELECT * FROM programs WHERE id = ?').get(id));
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+function programFor(user, id) {
+  const p = db.prepare('SELECT * FROM programs WHERE id = ?').get(Number(id));
+  if (!p) throw notFound('Program not found');
+  assertClientAccess(user, p.client_id); return p;
+}
+function updateProgram(user, id, b) {
+  requireCoach(user);
+  const p = programFor(user, id);
+  const status = ['draft', 'active', 'archived'].includes(b.status) ? b.status : p.status;
+  db.exec('BEGIN');
+  try {
+    if (status === 'active') db.prepare("UPDATE programs SET status = 'archived' WHERE client_id = ? AND status = 'active' AND id <> ?").run(p.client_id, p.id);
+    db.prepare('UPDATE programs SET name = ?, description = ?, status = ?, start_date = ? WHERE id = ?')
+      .run(str(b.name) || p.name, b.description !== undefined ? str(b.description) : p.description, status,
+        b.start_date !== undefined ? str(b.start_date) : p.start_date, p.id);
+    if (Array.isArray(b.days)) writeDays(p.id, b.days);
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+  return programFull(db.prepare('SELECT * FROM programs WHERE id = ?').get(p.id));
+}
+function deleteProgram(user, id) { requireCoach(user); const p = programFor(user, id); db.prepare('DELETE FROM programs WHERE id = ?').run(p.id); }
+
+// ---------- nutrition ----------
+function getTargets(user, clientId) {
+  const c = assertClientAccess(user, clientId);
+  const t = db.prepare('SELECT * FROM nutrition_targets WHERE client_id = ?').get(c.id);
+  if (!t) return null;
+  if (user.role === 'client' && t.status === 'draft') return { ...t, pending: true };
+  return t;
+}
+function setTargets(user, clientId, b) {
+  requireCoach(user);
+  const c = assertClientAccess(user, clientId);
+  db.prepare(`INSERT INTO nutrition_targets (client_id, calories, protein, carbs, fat, water_oz, notes, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(client_id) DO UPDATE SET calories=excluded.calories, protein=excluded.protein, carbs=excluded.carbs,
+      fat=excluded.fat, water_oz=excluded.water_oz, notes=excluded.notes, status=excluded.status, updated_at=datetime('now')`)
+    .run(c.id, num(b.calories), num(b.protein), num(b.carbs), num(b.fat), num(b.water_oz), str(b.notes),
+      b.status === 'active' ? 'active' : 'draft');
+  return getTargets(user, c.id);
+}
+function nutritionDay(user, clientId, date) {
+  const c = assertClientAccess(user, clientId);
+  const d = isDate(date) ? date : today();
+  const foods = db.prepare('SELECT * FROM food_logs WHERE client_id = ? AND date = ? ORDER BY id').all(c.id, d);
+  const water = db.prepare('SELECT COALESCE(SUM(oz),0) oz FROM water_logs WHERE client_id = ? AND date = ?').get(c.id, d).oz;
+  const totals = foods.reduce((t, f) => ({ calories: t.calories + (f.calories || 0), protein: t.protein + (f.protein || 0),
+    carbs: t.carbs + (f.carbs || 0), fat: t.fat + (f.fat || 0) }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
+  return { date: d, foods, water_oz: water, totals, targets: getTargets(user, c.id) };
+}
+function nutritionHistory(user, clientId, days = 14) {
+  const c = assertClientAccess(user, clientId);
+  return db.prepare(`SELECT date, SUM(calories) calories, SUM(protein) protein, SUM(carbs) carbs, SUM(fat) fat
+    FROM food_logs WHERE client_id = ? AND date >= date('now', ?) GROUP BY date ORDER BY date`).all(c.id, `-${Number(days)} days`);
+}
+function addFood(user, clientId, b) {
+  const c = assertClientAccess(user, clientId);
+  if (!str(b.food)) throw bad('Food name is required');
+  const info = db.prepare('INSERT INTO food_logs (client_id, date, meal, food, calories, protein, carbs, fat) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(c.id, isDate(b.date) ? b.date : today(), str(b.meal) || 'Snack', str(b.food), num(b.calories) || 0, num(b.protein) || 0, num(b.carbs) || 0, num(b.fat) || 0);
+  return db.prepare('SELECT * FROM food_logs WHERE id = ?').get(Number(info.lastInsertRowid));
+}
+function deleteFood(user, id) {
+  const f = db.prepare('SELECT * FROM food_logs WHERE id = ?').get(Number(id));
+  if (!f) throw notFound(); assertClientAccess(user, f.client_id);
+  db.prepare('DELETE FROM food_logs WHERE id = ?').run(f.id);
+}
+function addWater(user, clientId, b) {
+  const c = assertClientAccess(user, clientId);
+  const oz = num(b.oz); if (!oz) throw bad('Enter ounces');
+  db.prepare('INSERT INTO water_logs (client_id, date, oz) VALUES (?, ?, ?)').run(c.id, isDate(b.date) ? b.date : today(), oz);
+  return nutritionDay(user, c.id, b.date);
+}
+
+// ---------- messages ----------
+function conversation(user, clientId) {
+  const c = assertClientAccess(user, clientId);
+  const coach = coachOf(c); if (!coach) return { messages: [], coach: null };
+  const msgs = db.prepare(`SELECT m.*, u.role sender_role FROM messages m JOIN users u ON u.id = m.sender_id
+    WHERE (sender_id = ? AND recipient_id = ?) OR (sender_id = ? AND recipient_id = ?) ORDER BY m.created_at, m.id`)
+    .all(c.id, coach.id, coach.id, c.id);
+  db.prepare("UPDATE messages SET read_at = datetime('now') WHERE recipient_id = ? AND sender_id = ? AND read_at IS NULL")
+    .run(user.id, user.id === c.id ? coach.id : c.id);
+  return { messages: msgs, coach: { id: coach.id, display_name: coach.display_name || coach.name }, client: { id: c.id, name: c.name } };
+}
+function sendMessage(user, clientId, b) {
+  const c = assertClientAccess(user, clientId);
+  const coach = coachOf(c); if (!coach) throw bad('No coach assigned');
+  const body = str(b.body); if (!body) throw bad('Message is empty');
+  if (body.length > 5000) throw bad('Message is too long');
+  const to = user.id === c.id ? coach.id : c.id;
+  const info = db.prepare('INSERT INTO messages (sender_id, recipient_id, body) VALUES (?, ?, ?)').run(user.id, to, body);
+  return db.prepare('SELECT * FROM messages WHERE id = ?').get(Number(info.lastInsertRowid));
+}
+function unreadCount(user) {
+  return db.prepare('SELECT COUNT(*) c FROM messages WHERE recipient_id = ? AND read_at IS NULL').get(user.id).c;
+}
+
+// ---------- check-ins & photos ----------
+const MIME_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+function listCheckins(user, clientId) {
+  const c = assertClientAccess(user, clientId);
+  const rows = db.prepare('SELECT * FROM checkins WHERE client_id = ? ORDER BY date DESC, id DESC').all(c.id);
+  for (const r of rows) r.photos = db.prepare('SELECT id, pose, created_at FROM checkin_photos WHERE checkin_id = ? ORDER BY id').all(r.id);
+  return rows;
+}
+function createCheckin(user, clientId, b) {
+  const c = assertClientAccess(user, clientId);
+  const date = isDate(b.date) ? b.date : today();
+  const photos = Array.isArray(b.photos) ? b.photos.slice(0, 6) : [];
+  const decoded = photos.map((p) => {
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(String(p.data || ''));
+    if (!m) throw bad('Photos must be JPEG, PNG or WebP');
+    const buf = Buffer.from(m[2], 'base64');
+    if (buf.length > 8 * 1024 * 1024) throw bad('Each photo must be under 8 MB');
+    return { mime: m[1], buf, pose: str(p.pose) };
+  });
+  const info = db.prepare(`INSERT INTO checkins (client_id, date, weight, body_fat, energy, sleep, adherence, wins, struggles, notes)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(c.id, date, num(b.weight), num(b.body_fat), num(b.energy), num(b.sleep),
+    num(b.adherence), str(b.wins), str(b.struggles), str(b.notes));
+  const id = Number(info.lastInsertRowid);
+  for (const p of decoded) {
+    const filename = `${c.id}-${id}-${crypto.randomBytes(8).toString('hex')}.${MIME_EXT[p.mime]}`;
+    fs.writeFileSync(path.join(UPLOAD_DIR, filename), p.buf);
+    db.prepare('INSERT INTO checkin_photos (checkin_id, filename, mime, pose) VALUES (?, ?, ?, ?)').run(id, filename, p.mime, p.pose);
+  }
+  if (num(b.weight) !== null || num(b.body_fat) !== null) {
+    addMeasurement(user, c.id, { date, weight: b.weight, body_fat: b.body_fat, notes: 'From check-in' });
+  }
+  return listCheckins(user, c.id).find((r) => r.id === id);
+}
+function checkinFeedback(user, id, b) {
+  requireCoach(user);
+  const ci = db.prepare('SELECT * FROM checkins WHERE id = ?').get(Number(id));
+  if (!ci) throw notFound(); assertClientAccess(user, ci.client_id);
+  db.prepare('UPDATE checkins SET coach_feedback = ? WHERE id = ?').run(str(b.coach_feedback), ci.id);
+  return db.prepare('SELECT * FROM checkins WHERE id = ?').get(ci.id);
+}
+function photoFile(user, photoId) {
+  const p = db.prepare('SELECT cp.*, c.client_id FROM checkin_photos cp JOIN checkins c ON c.id = cp.checkin_id WHERE cp.id = ?').get(Number(photoId));
+  if (!p) throw notFound('Photo not found');
+  assertClientAccess(user, p.client_id);
+  const file = path.join(UPLOAD_DIR, p.filename);
+  if (!fs.existsSync(file)) throw notFound('Photo file missing');
+  return { file, mime: p.mime };
+}
+
+// ---------- journal ----------
+function listJournal(user, clientId, limit = 60) {
+  const c = assertClientAccess(user, clientId);
+  return db.prepare('SELECT * FROM journal_entries WHERE client_id = ? ORDER BY date DESC LIMIT ?').all(c.id, Number(limit));
+}
+function saveJournal(user, clientId, date, b) {
+  const c = assertClientAccess(user, clientId);
+  if (user.role !== 'client') throw forbidden();
+  if (!isDate(date)) throw bad('Bad date');
+  db.prepare(`INSERT INTO journal_entries (client_id, date, mood, energy, sleep_hours, soreness, workout_done, workout_notes, body)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(client_id, date) DO UPDATE SET mood=excluded.mood, energy=excluded.energy, sleep_hours=excluded.sleep_hours,
+      soreness=excluded.soreness, workout_done=excluded.workout_done, workout_notes=excluded.workout_notes, body=excluded.body,
+      updated_at=datetime('now')`)
+    .run(c.id, date, num(b.mood), num(b.energy), num(b.sleep_hours), num(b.soreness), b.workout_done ? 1 : 0, str(b.workout_notes), str(b.body));
+  return db.prepare('SELECT * FROM journal_entries WHERE client_id = ? AND date = ?').get(c.id, date);
+}
+function journalComment(user, id, b) {
+  requireCoach(user);
+  const j = db.prepare('SELECT * FROM journal_entries WHERE id = ?').get(Number(id));
+  if (!j) throw notFound(); assertClientAccess(user, j.client_id);
+  db.prepare('UPDATE journal_entries SET coach_comment = ? WHERE id = ?').run(str(b.coach_comment), j.id);
+  return db.prepare('SELECT * FROM journal_entries WHERE id = ?').get(j.id);
+}
+
+// ---------- overview ----------
+/** Most recent non-empty value of each metric across measurements (oldest first). */
+function latestOf(meas) {
+  const out = { ...meas[meas.length - 1] };
+  for (const k of ['weight', 'body_fat', 'waist', 'chest', 'hips', 'arms', 'thighs']) {
+    const m = [...meas].reverse().find((x) => x[k] !== null && x[k] !== undefined);
+    out[k] = m ? m[k] : null;
+  }
+  return out;
+}
+function getClientOverview(user, clientId) {
+  const c = assertClientAccess(user, clientId);
+  const coach = coachOf(c);
+  const meas = listMeasurements(user, c.id);
+  return {
+    client: publicUser(c),
+    coach: coach ? { id: coach.id, display_name: coach.display_name || coach.name } : null,
+    profile: getProfile(user, c.id),
+    goals: listGoals(user, c.id),
+    latest: meas.length ? latestOf(meas) : null,
+    first: meas[0] || null,
+    program: listPrograms(user, c.id)[0] || null,
+    nutrition_today: nutritionDay(user, c.id),
+    last_checkin: listCheckins(user, c.id)[0] || null,
+    journal_today: db.prepare('SELECT * FROM journal_entries WHERE client_id = ? AND date = ?').get(c.id, today()) || null,
+    unread: db.prepare('SELECT COUNT(*) n FROM messages WHERE recipient_id = ? AND sender_id = ? AND read_at IS NULL')
+      .get(user.id, user.id === c.id ? (coach ? coach.id : 0) : c.id).n,
+  };
+}
+
+module.exports = {
+  HttpError, UPLOAD_DIR, hashPassword, verifyPassword, publicUser, login, logout, userForToken, changePassword,
+  listClients, createClient, setClientLogin, getProfile, updateProfile, deleteClient,
+  listGoals, createGoal, updateGoal, deleteGoal,
+  listMeasurements, addMeasurement, deleteMeasurement,
+  listPrograms, createProgram, updateProgram, deleteProgram,
+  getTargets, setTargets, nutritionDay, nutritionHistory, addFood, deleteFood, addWater,
+  conversation, sendMessage, unreadCount,
+  listCheckins, createCheckin, checkinFeedback, photoFile,
+  listJournal, saveJournal, journalComment, getClientOverview,
+};

@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: pantheon-fitness
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: SEED_COACH_PASSWORD
+        sync: false
+      - key: SEED_MAYA_PASSWORD
+        sync: false
+      - key: SEED_MARCUS_PASSWORD
+        sync: false
+      - key: SEED_PRIYA_PASSWORD
+        sync: false

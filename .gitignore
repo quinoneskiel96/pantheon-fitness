@@ -1,0 +1,11 @@
+node_modules/
+data/
+uploads/
+*.log
+logs/
+screenshots-v1/
+tools/
+SEEDED_LOGINS.md
+PUBLIC_LINK_STATUS.md
+PRODUCTION_LOGINS.md
+.env
