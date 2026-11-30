@@ -14,9 +14,3 @@ services:
         value: "24"
       - key: SEED_COACH_PASSWORD
         sync: false
-      - key: SEED_MAYA_PASSWORD
-        sync: false
-      - key: SEED_MARCUS_PASSWORD
-        sync: false
-      - key: SEED_PRIYA_PASSWORD
-        sync: false

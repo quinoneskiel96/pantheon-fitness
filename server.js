@@ -4,7 +4,7 @@ const path = require('node:path');
 const express = require('express');
 const S = require('./services');
 const { DB_PATH } = require('./db');
-const { seedIfEmpty, DEV_PASSWORDS } = require('./seed');
+const { seedIfEmpty, removeRetiredDemoClients, DEV_PASSWORDS } = require('./seed');
 
 const PROD = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT) || 3000;
@@ -51,9 +51,6 @@ api.get('/config', (req, res) => res.json({
   production: PROD,
   demoLogins: PROD ? [] : [
     { label: 'Coach (Professor)', email: 'coach@pantheon.example', password: DEV_PASSWORDS.coach },
-    { label: 'Maya (Example)', email: 'maya@pantheon.example', password: DEV_PASSWORDS.maya },
-    { label: 'Marcus (Example)', email: 'marcus@pantheon.example', password: DEV_PASSWORDS.marcus },
-    { label: 'Priya (Example)', email: 'priya@pantheon.example', password: DEV_PASSWORDS.priya },
   ],
 }));
 api.post('/auth/login', loginLimiter, wrap((req) => S.login(req.body.email, req.body.password)));
@@ -123,5 +120,6 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   res.status(status).json({ error: status >= 500 ? 'Something went wrong' : err.message });
 });
 
+removeRetiredDemoClients();
 seedIfEmpty();
 app.listen(PORT, () => console.log(`Pantheon Fitness running on port ${PORT} (${PROD ? 'production' : 'development'}), db ${DB_PATH}`));

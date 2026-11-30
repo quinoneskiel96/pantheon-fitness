@@ -17,8 +17,8 @@ Node 24 + Express, built-in `node:sqlite`, vanilla JS single-page app, Chart.js 
 npm install
 npm start            # http://localhost:3000
 ```
-An empty database seeds itself on first start: the coach, Amari (first real client, draft "Fat-Loss Phase 1" program and draft nutrition targets),
-and three EXAMPLE clients (Maya, Marcus, Priya). In development the login page shows example-login buttons; they are hidden when `NODE_ENV=production`.
+An empty database seeds itself on first start: the coach and Amari (first real client, draft "Fat-Loss Phase 1" program and draft nutrition targets).
+In development the login page shows a coach quick-login button; it is hidden when `NODE_ENV=production`.
 
 `npm run seed` **wipes all data** and re-seeds. Never run it against real data.
 
@@ -26,13 +26,13 @@ and three EXAMPLE clients (Maya, Marcus, Priya). In development the login page s
 | Variable | Purpose |
 |---|---|
 | `PORT` | Port to listen on (default 3000) |
-| `NODE_ENV` | `production` hides example logins and requires seed passwords from env |
+| `NODE_ENV` | `production` hides the dev quick-login and requires the seed password from env |
 | `DB_PATH` | SQLite file (default `./data/pantheon.db`) |
 | `UPLOAD_DIR` | Progress-photo folder (default `./uploads`) |
-| `SEED_COACH_PASSWORD`, `SEED_MAYA_PASSWORD`, `SEED_MARCUS_PASSWORD`, `SEED_PRIYA_PASSWORD` | Passwords used when seeding an empty DB |
+| `SEED_COACH_PASSWORD` | Coach password used when seeding an empty DB |
 | `SEED_AMARI_PASSWORD` | Optional. Otherwise the coach creates Amari's login from his Profile tab |
 
-Seeded logins: `coach@pantheon.example`, `maya@pantheon.example`, `marcus@pantheon.example`, `priya@pantheon.example`, `amari@pantheon.example` (no password until set).
+Seeded logins: `coach@pantheon.example` and `amari@pantheon.example` (no password until the coach sets one).
 
 ## Deploy (Render)
 `render.yaml` describes a free Node web service (health check `/api/health`). On the free plan the disk is ephemeral: data and photos reset when the service restarts or redeploys.

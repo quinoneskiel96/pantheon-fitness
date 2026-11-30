@@ -98,7 +98,7 @@ function renderLogin() {
       <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
       <button style="width:100%">Sign in</button>
     </form>
-    ${demos.length ? `<div class="demo small muted">Example logins (development only):<br>${demos.map((d, i) => `<button class="ghost sm" data-demo="${i}">${esc(d.label)}</button>`).join('')}</div>` : ''}
+    ${demos.length ? `<div class="demo small muted">Development login:<br>${demos.map((d, i) => `<button class="ghost sm" data-demo="${i}">${esc(d.label)}</button>`).join('')}</div>` : ''}
   </div></div>`;
   const form = document.getElementById('loginForm');
   form.addEventListener('submit', run(async (e) => {
@@ -172,7 +172,7 @@ async function viewHome(el, id) {
   const o = await api(`/clients/${id}/overview`);
   const t = o.nutrition_today; const tg = t.targets && !t.targets.pending ? t.targets : null;
   const bf = o.goals.find((g) => g.metric === 'body_fat');
-  el.innerHTML = `<h1>Welcome back, ${esc(o.client.name.replace(' (Example)', ''))}</h1>
+  el.innerHTML = `<h1>Welcome back, ${esc(o.client.name)}</h1>
     <p class="muted">Your coach: <span class="gold">${esc(o.coach?.display_name || '')}</span></p>
     <div class="grid g4 section">
       <div class="card"><div class="muted small">Current weight</div><div class="stat">${n(o.latest?.weight, 1)} <small>lb</small></div>
@@ -501,7 +501,7 @@ async function renderCoach(parts) {
 async function coachRoster(el) {
   const clients = await api('/clients');
   const card = (c) => `<div class="card click" data-open="${c.id}"><div class="row spread"><h3 style="margin:0">${esc(c.name)}</h3>
-    <span class="row">${c.is_example ? '<span class="pill">Example</span>' : '<span class="pill gold">Client</span>'}${c.unread ? `<span class="badge">${c.unread}</span>` : ''}</span></div>
+    <span class="row"><span class="pill gold">Client</span>${c.unread ? `<span class="badge">${c.unread}</span>` : ''}</span></div>
     <div class="small muted" style="margin:6px 0">${esc(c.goal_summary || '')}</div>
     <div class="row small"><span>${n(c.latest?.weight, 1)} lb</span><span>${n(c.latest?.body_fat, 1)}% BF</span>
     <span class="muted">${c.last_checkin ? 'Check-in ' + fmtDate(c.last_checkin) : 'No check-ins yet'}</span>${c.has_login ? '' : '<span class="pill warn">No login</span>'}</div></div>`;
@@ -530,7 +530,7 @@ async function coachClient(el, id, tab) {
   const o = await api(`/clients/${id}/overview`);
   el.innerHTML = `<a href="#/clients" class="small">← All clients</a>
     <div class="row spread" style="margin-top:8px"><h1 style="margin:0">${esc(o.client.name)}</h1>
-    <span class="row">${o.client.is_example ? '<span class="pill">Example client</span>' : ''}<span class="pill gold">${esc(o.profile.status || 'active')}</span></span></div>
+    <span class="row"><span class="pill gold">${esc(o.profile.status || 'active')}</span></span></div>
     <div class="tabs">${COACH_TABS.map(([k, l]) => `<a href="#/client/${id}/${k}" class="${k === tab ? 'active' : ''}">${l}${k === 'messages' && o.unread ? ` <span class="badge">${o.unread}</span>` : ''}</a>`).join('')}</div>
     <div id="tab"></div>`;
   const t = el.querySelector('#tab');

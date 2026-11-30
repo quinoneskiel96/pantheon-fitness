@@ -34,7 +34,7 @@ function verifyPassword(password, stored) {
 function publicUser(u) {
   if (!u) return null;
   return { id: u.id, email: u.email, role: u.role, name: u.name,
-    display_name: u.display_name || u.name, coach_id: u.coach_id, is_example: !!u.is_example,
+    display_name: u.display_name || u.name, coach_id: u.coach_id,
     has_login: !!u.password_hash };
 }
 
@@ -83,7 +83,7 @@ function listClients(coach) {
   requireCoach(coach);
   const rows = db.prepare(`SELECT u.*, p.age, p.goal_summary, p.status, p.start_weight, p.start_body_fat
     FROM users u LEFT JOIN profiles p ON p.user_id = u.id
-    WHERE u.role = 'client' AND u.coach_id = ? ORDER BY u.is_example, u.name`).all(coach.id);
+    WHERE u.role = 'client' AND u.coach_id = ? ORDER BY u.name`).all(coach.id);
   return rows.map((r) => {
     const meas = db.prepare('SELECT * FROM measurements WHERE client_id = ? ORDER BY date, id').all(r.id);
     const last = meas.length ? latestOf(meas) : null;
@@ -136,7 +136,7 @@ function getProfile(user, clientId) {
   const client = assertClientAccess(user, clientId);
   const p = db.prepare('SELECT * FROM profiles WHERE user_id = ?').get(client.id) || {};
   if (user.role !== 'coach') delete p.coach_notes;
-  return { ...p, name: client.name, email: client.email, is_example: !!client.is_example, has_login: !!client.password_hash };
+  return { ...p, name: client.name, email: client.email, has_login: !!client.password_hash };
 }
 function updateProfile(user, clientId, body) {
   const client = assertClientAccess(user, clientId);
