@@ -3,6 +3,7 @@
 const path = require('node:path');
 const express = require('express');
 const S = require('./services');
+const F = require('./features');
 const { DB_PATH } = require('./db');
 const { seedIfEmpty, removeRetiredDemoClients, DEV_PASSWORDS } = require('./seed');
 
@@ -26,24 +27,35 @@ function tokenFrom(req) {
   if (h.startsWith('Bearer ')) return h.slice(7);
   return null;
 }
+const PENDING_ALLOWED = new Set(['/me', '/auth/logout']);
 function auth(req, res, next) {
   const user = S.userForToken(tokenFrom(req));
   if (!user) return res.status(401).json({ error: 'Please sign in' });
   req.user = user; req.token = tokenFrom(req);
+  // Pending / declined members can only read their own status and sign out.
+  if ((user.status || 'active') !== 'active' && !PENDING_ALLOWED.has(req.path)) {
+    return res.status(403).json({ error: 'Your application is waiting for Professor to review it.', pending: true });
+  }
   next();
 }
 const wrap = (fn) => (req, res, next) => {
   try { const out = fn(req, res); if (out !== undefined && !res.headersSent) res.json(out); } catch (e) { next(e); }
 };
 
-// simple login rate limit per IP
-const attempts = new Map();
-function loginLimiter(req, res, next) {
-  const key = req.ip; const now = Date.now();
-  const a = (attempts.get(key) || []).filter((t) => now - t < 15 * 60e3);
-  if (a.length >= 20) return res.status(429).json({ error: 'Too many sign-in attempts. Try again in a few minutes.' });
-  a.push(now); attempts.set(key, a); next();
+// simple in-memory rate limits per IP
+function rateLimit(max, windowMs, message) {
+  const hits = new Map();
+  return (req, res, next) => {
+    const key = req.ip; const now = Date.now();
+    const a = (hits.get(key) || []).filter((t) => now - t < windowMs);
+    if (a.length >= max) return res.status(429).json({ error: message });
+    a.push(now); hits.set(key, a);
+    if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < windowMs)) hits.delete(k);
+    next();
+  };
 }
+const loginLimiter = rateLimit(20, 15 * 60e3, 'Too many sign-in attempts. Try again in a few minutes.');
+const signupLimiter = rateLimit(Number(process.env.SIGNUP_RATE_LIMIT) || 5, 60 * 60e3, 'Too many sign-ups from this network. Try again later.');
 
 const api = express.Router();
 api.get('/health', (req, res) => res.json({ ok: true, service: 'pantheon-fitness', time: new Date().toISOString() }));
@@ -56,10 +68,36 @@ api.get('/config', (req, res) => res.json({
 api.post('/auth/login', loginLimiter, wrap((req) => S.login(req.body.email, req.body.password)));
 api.post('/auth/logout', auth, wrap((req) => { S.logout(req.token); return { ok: true }; }));
 api.post('/auth/password', auth, wrap((req) => { S.changePassword(req.user, req.body.current, req.body.next); return { ok: true }; }));
-api.get('/me', auth, wrap((req) => ({ user: S.publicUser(req.user), unread: S.unreadCount(req.user) })));
+api.get('/me', auth, wrap((req) => ({ user: S.publicUser(req.user), unread: S.unreadCount(req.user),
+  pending_members: req.user.role === 'coach' ? F.listApplications(req.user).length : 0 })));
+api.post('/signup', signupLimiter, wrap((req) => F.signup(req.body || {})));
+
+// coach: new member applications
+api.get('/applications', auth, wrap((req) => F.listApplications(req.user)));
+api.post('/applications/:id/approve', auth, wrap((req) => F.approveApplication(req.user, req.params.id)));
+api.post('/applications/:id/decline', auth, wrap((req) => F.declineApplication(req.user, req.params.id)));
+
+// habits
+api.get('/clients/:id/habits', auth, wrap((req) => F.listHabits(req.user, req.params.id, req.query.date)));
+api.post('/clients/:id/habits', auth, wrap((req) => F.createHabit(req.user, req.params.id, req.body)));
+api.put('/habits/:hid', auth, wrap((req) => F.updateHabit(req.user, req.params.hid, req.body)));
+api.delete('/habits/:hid', auth, wrap((req) => { F.removeHabit(req.user, req.params.hid); return { ok: true }; }));
+api.put('/habits/:hid/log/:date', auth, wrap((req) => F.logHabit(req.user, req.params.hid, req.params.date, req.body)));
+
+// workouts
+api.get('/exercise-library', auth, wrap(() => F.EXERCISE_LIBRARY));
+api.get('/clients/:id/workouts', auth, wrap((req) => F.listWorkouts(req.user, req.params.id)));
+api.post('/clients/:id/workouts', auth, wrap((req) => F.saveWorkout(req.user, req.params.id, req.body)));
+api.get('/workouts/:wid', auth, wrap((req) => F.getWorkout(req.user, req.params.wid)));
+api.delete('/workouts/:wid', auth, wrap((req) => { F.deleteWorkout(req.user, req.params.wid); return { ok: true }; }));
+api.post('/clients/:id/exercises/last', auth, wrap((req) => F.lastPerformance(req.user, req.params.id, req.body.names)));
+api.get('/clients/:id/exercises/history', auth, wrap((req) => F.exerciseHistory(req.user, req.params.id, req.query.name)));
+api.get('/clients/:id/prs', auth, wrap((req) => F.personalRecords(req.user, req.params.id)));
 
 // coach: client roster
-api.get('/clients', auth, wrap((req) => S.listClients(req.user)));
+api.get('/clients', auth, wrap((req) => S.listClients(req.user).map((c) => ({ ...c,
+  habits: F.habitsFor(c.id, req.query.date && /^\d{4}-\d{2}-\d{2}$/.test(req.query.date) ? req.query.date : F.serverToday()).summary,
+  ...F.workoutSummaryForClient(c.id) }))));
 api.post('/clients', auth, wrap((req) => S.createClient(req.user, req.body)));
 api.delete('/clients/:id', auth, wrap((req) => { S.deleteClient(req.user, req.params.id); return { ok: true }; }));
 api.post('/clients/:id/login', auth, wrap((req) => S.setClientLogin(req.user, req.params.id, req.body)));
@@ -122,4 +160,5 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 
 removeRetiredDemoClients();
 seedIfEmpty();
+F.seedAmariHabits();
 app.listen(PORT, () => console.log(`Pantheon Fitness running on port ${PORT} (${PROD ? 'production' : 'development'}), db ${DB_PATH}`));

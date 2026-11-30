@@ -133,4 +133,63 @@ CREATE INDEX IF NOT EXISTS idx_food_client ON food_logs(client_id, date);
 CREATE INDEX IF NOT EXISTS idx_msg_pair ON messages(sender_id, recipient_id);
 `);
 
+// ---------- migrations (safe to run on every start, on new and existing databases) ----------
+function hasColumn(table, col) {
+  return db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col);
+}
+function addColumn(table, col, def) {
+  if (!hasColumn(table, col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+}
+// v2: member sign-up (pending / active / declined accounts)
+addColumn('users', 'status', "TEXT NOT NULL DEFAULT 'active'");
+addColumn('users', 'applied_at', 'TEXT');
+addColumn('users', 'reviewed_at', 'TEXT');
+addColumn('profiles', 'days_available', 'INTEGER');
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
+-- v2: daily habits
+CREATE TABLE IF NOT EXISTS habits (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, target REAL, unit TEXT,
+  ord INTEGER NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 1,
+  start_date TEXT NOT NULL DEFAULT (date('now')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS habit_logs (
+  habit_id INTEGER NOT NULL REFERENCES habits(id) ON DELETE CASCADE,
+  client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  date TEXT NOT NULL,
+  done INTEGER NOT NULL DEFAULT 1,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (habit_id, date)
+);
+CREATE INDEX IF NOT EXISTS idx_habit_logs_client ON habit_logs(client_id, date);
+-- v2: workout logger
+CREATE TABLE IF NOT EXISTS workouts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  program_day_id INTEGER,
+  started_at TEXT NOT NULL, finished_at TEXT NOT NULL,
+  duration_sec INTEGER, total_volume REAL DEFAULT 0, total_sets INTEGER DEFAULT 0, pr_count INTEGER DEFAULT 0,
+  notes TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS workout_sets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  workout_id INTEGER NOT NULL REFERENCES workouts(id) ON DELETE CASCADE,
+  client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exercise TEXT NOT NULL, ex_type TEXT NOT NULL DEFAULT 'strength',
+  ex_order INTEGER NOT NULL, set_order INTEGER NOT NULL,
+  weight REAL, reps INTEGER, duration_sec INTEGER, distance REAL,
+  done INTEGER NOT NULL DEFAULT 1,
+  e1rm REAL, is_pr INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_wsets_client_ex ON workout_sets(client_id, exercise);
+CREATE INDEX IF NOT EXISTS idx_workouts_client ON workouts(client_id, finished_at);
+`);
+
 module.exports = { db, DB_PATH };

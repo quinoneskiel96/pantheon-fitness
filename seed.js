@@ -131,17 +131,18 @@ function seedIfEmpty() {
 
 function resetAndSeed() {
   db.exec('PRAGMA foreign_keys = OFF');
-  for (const t of ['checkin_photos', 'checkins', 'journal_entries', 'messages', 'water_logs', 'food_logs', 'nutrition_targets',
+  for (const t of ['workout_sets', 'workouts', 'habit_logs', 'habits', 'meta', 'checkin_photos', 'checkins', 'journal_entries', 'messages', 'water_logs', 'food_logs', 'nutrition_targets',
     'exercises', 'program_days', 'programs', 'measurements', 'goals', 'profiles', 'sessions', 'users']) db.exec(`DELETE FROM ${t}`);
   db.exec("DELETE FROM sqlite_sequence");
   db.exec('PRAGMA foreign_keys = ON');
   for (const f of fs.readdirSync(S.UPLOAD_DIR)) fs.rmSync(path.join(S.UPLOAD_DIR, f), { force: true });
   seed();
+  require('./features').seedAmariHabits();
 }
 
 module.exports = { seedIfEmpty, resetAndSeed, removeRetiredDemoClients, DEV_PASSWORDS };
 
 if (require.main === module) {
   removeRetiredDemoClients();
-  if (process.argv.includes('--reset')) resetAndSeed(); else if (!seedIfEmpty()) console.log('[seed] Database already has data; nothing to do. Use --reset to wipe and re-seed.');
+  if (process.argv.includes('--reset')) resetAndSeed(); else if (seedIfEmpty()) require('./features').seedAmariHabits(); else console.log('[seed] Database already has data; nothing to do. Use --reset to wipe and re-seed.');
 }

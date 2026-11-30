@@ -27,7 +27,7 @@ async function api(path, opts = {}) {
   return data;
 }
 const run = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
-function destroyCharts() { state.charts.forEach((c) => c.destroy()); state.charts = []; }
+function destroyCharts() { state.charts.forEach((c) => c.destroy()); state.charts = []; if (state.ticker) { clearInterval(state.ticker); state.ticker = null; } }
 function chart(canvas, cfg) {
   if (!window.Chart || !canvas) return;
   Chart.defaults.color = '#9b978c'; Chart.defaults.borderColor = '#2c2c35';
@@ -98,6 +98,7 @@ function renderLogin() {
       <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
       <button style="width:100%">Sign in</button>
     </form>
+    <p class="small" style="text-align:center;margin:16px 0 0">New to Pantheon? <a href="#/join"><b>Join Pantheon Fitness</b></a></p>
     ${demos.length ? `<div class="demo small muted">Development login:<br>${demos.map((d, i) => `<button class="ghost sm" data-demo="${i}">${esc(d.label)}</button>`).join('')}</div>` : ''}
   </div></div>`;
   const form = document.getElementById('loginForm');
@@ -113,10 +114,10 @@ function renderLogin() {
 }
 
 // ---------- shell ----------
-const CLIENT_NAV = [['home', 'Dashboard'], ['progress', 'Goals & Progress'], ['program', 'My Program'], ['nutrition', 'Nutrition'],
+const CLIENT_NAV = [['home', 'Today'], ['workout', 'Workout'], ['progress', 'Goals & Progress'], ['program', 'My Program'], ['nutrition', 'Nutrition'],
   ['checkins', 'Check-ins'], ['journal', 'Daily Journal'], ['messages', 'Messages'], ['profile', 'My Profile']];
 const COACH_TABS = [['overview', 'Overview'], ['profile', 'Profile'], ['progress', 'Goals & Progress'], ['program', 'Program'],
-  ['nutrition', 'Nutrition'], ['checkins', 'Check-ins'], ['journal', 'Journal'], ['messages', 'Messages']];
+  ['habits', 'Habits'], ['workouts', 'Workouts'], ['nutrition', 'Nutrition'], ['checkins', 'Check-ins'], ['journal', 'Journal'], ['messages', 'Messages']];
 
 function shell(navHtml, mainHtml) {
   const u = state.user;
@@ -143,28 +144,31 @@ function changePasswordModal() {
 
 async function render() {
   destroyCharts();
-  if (!state.token) return renderLogin();
+  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (!state.token) return parts[0] === 'join' ? renderSignup() : renderLogin();
   if (!state.user) {
     try { const me = await api('/me'); state.user = me.user; } catch { return renderLogin(); }
   }
-  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if ((state.user.status || 'active') !== 'active') return renderPending();
   try {
     if (state.user.role === 'coach') await renderCoach(parts); else await renderClient(parts);
   } catch (e) {
     const m = document.getElementById('main'); if (m) m.innerHTML = `<div class="empty">${esc(e.message)}</div>`; else toast(e.message, true);
   }
 }
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', () => { document.querySelectorAll('.modal-bg, .lightbox').forEach((m) => m.remove()); window.scrollTo(0, 0); render(); });
 
 // ---------- client app ----------
 async function renderClient(parts) {
   const tab = parts[0] || 'home';
-  const me = await api('/me');
+  const me = await api('/me'); state.user = me.user;
+  if (me.user.status !== 'active') return renderPending();
   const nav = CLIENT_NAV.map(([k, label]) => `<a href="#/${k}" class="${k === tab ? 'active' : ''}">${label}${k === 'messages' && me.unread ? `<span class="badge">${me.unread}</span>` : ''}</a>`).join('');
   const main = shell(nav, '<div class="muted">Loading…</div>');
   const id = state.user.id;
   const views = { home: viewHome, progress: viewProgress, program: viewProgram, nutrition: viewNutrition, checkins: viewCheckins,
     journal: viewJournal, messages: viewMessages, profile: viewProfile };
+  if (tab === 'workout') return viewWorkout(main, id, false, parts.slice(1));
   await (views[tab] || viewHome)(main, id, false);
 }
 
@@ -174,6 +178,7 @@ async function viewHome(el, id) {
   const bf = o.goals.find((g) => g.metric === 'body_fat');
   el.innerHTML = `<h1>Welcome back, ${esc(o.client.name)}</h1>
     <p class="muted">Your coach: <span class="gold">${esc(o.coach?.display_name || '')}</span></p>
+    <div id="habitsCard" class="section"></div>
     <div class="grid g4 section">
       <div class="card"><div class="muted small">Current weight</div><div class="stat">${n(o.latest?.weight, 1)} <small>lb</small></div>
         <div class="small muted">Start ${n(o.first?.weight, 1)} lb</div></div>
@@ -186,6 +191,7 @@ async function viewHome(el, id) {
     <div class="grid g2">
       <div class="card"><h2>Today's plan</h2>${o.program ? `<div class="muted small">${esc(o.program.name)}</div>${programPreview(o.program)}` : '<div class="empty">Your coach is building your program.</div>'}</div>
       <div class="card"><h2>Quick actions</h2><div class="grid" style="gap:8px">
+        <a class="btn" href="#/workout" style="text-decoration:none;text-align:center">${loadActiveWorkout() ? 'Resume workout in progress' : 'Start a workout'}</a>
         <a class="btn" href="#/journal" style="text-decoration:none;text-align:center">${o.journal_today ? 'Update' : 'Write'} today's journal</a>
         <a class="btn" href="#/nutrition" style="text-decoration:none;text-align:center">Log food & water</a>
         <a class="btn" href="#/checkins" style="text-decoration:none;text-align:center">Send a check-in</a>
@@ -194,6 +200,7 @@ async function viewHome(el, id) {
       </div>
     </div>
     <div class="card section" style="margin-top:16px"><h2>Goals</h2>${goalsList(o.goals)}</div>`;
+  await renderHabitChecklist(el.querySelector('#habitsCard'), id);
 }
 function programPreview(p) {
   const days = p.days || []; if (!days.length) return '';
@@ -492,19 +499,23 @@ async function renderCoach(parts) {
   const me = await api('/me');
   const section = parts[0] || 'clients';
   const nav = `<a href="#/clients" class="${section === 'clients' ? 'active' : ''}">Clients</a>
+    <a href="#/members" class="${section === 'members' ? 'active' : ''}">New members${me.pending_members ? `<span class="badge">${me.pending_members}</span>` : ''}</a>
     <a href="#/inbox" class="${section === 'inbox' ? 'active' : ''}">Inbox${me.unread ? `<span class="badge">${me.unread}</span>` : ''}</a>`;
   const main = shell(nav, '<div class="muted">Loading…</div>');
   if (section === 'client' && parts[1]) return coachClient(main, Number(parts[1]), parts[2] || 'overview');
   if (section === 'inbox') return coachInbox(main);
+  if (section === 'members') return coachMembers(main);
   return coachRoster(main);
 }
 async function coachRoster(el) {
-  const clients = await api('/clients');
+  const clients = await api('/clients?date=' + today());
   const card = (c) => `<div class="card click" data-open="${c.id}"><div class="row spread"><h3 style="margin:0">${esc(c.name)}</h3>
     <span class="row"><span class="pill gold">Client</span>${c.unread ? `<span class="badge">${c.unread}</span>` : ''}</span></div>
     <div class="small muted" style="margin:6px 0">${esc(c.goal_summary || '')}</div>
     <div class="row small"><span>${n(c.latest?.weight, 1)} lb</span><span>${n(c.latest?.body_fat, 1)}% BF</span>
-    <span class="muted">${c.last_checkin ? 'Check-in ' + fmtDate(c.last_checkin) : 'No check-ins yet'}</span>${c.has_login ? '' : '<span class="pill warn">No login</span>'}</div></div>`;
+    <span class="muted">${c.last_checkin ? 'Check-in ' + fmtDate(c.last_checkin) : 'No check-ins yet'}</span>${c.has_login ? '' : '<span class="pill warn">No login</span>'}</div>
+    <div class="row small" style="margin-top:6px">${c.habits && c.habits.total ? `<span class="pill ${pctClass(c.habits.pct7)}">Habits 7d ${c.habits.pct7 ?? '–'}%</span><span class="muted">30d ${c.habits.pct30 ?? '–'}% · today ${c.habits.done_today}/${c.habits.total}</span>` : '<span class="muted">No habits assigned</span>'}
+    <span class="muted">${c.last_workout ? 'Last workout ' + fmtDate(c.last_workout.slice(0, 10)) + ` · ${c.workouts_7d} this week` : 'No logged workouts'}</span></div></div>`;
   el.innerHTML = `<div class="row spread section"><div><h1>Clients</h1><div class="muted">Signed in as <span class="gold">${esc(state.user.display_name)}</span></div></div><button id="addC">Add client</button></div>
     <div class="grid g3">${clients.map(card).join('') || '<div class="empty">No clients yet.</div>'}</div>`;
   el.querySelectorAll('[data-open]').forEach((c) => c.onclick = () => { location.hash = `#/client/${c.dataset.open}/overview`; });
@@ -535,9 +546,14 @@ async function coachClient(el, id, tab) {
     <div id="tab"></div>`;
   const t = el.querySelector('#tab');
   const views = { overview: coachOverview, profile: viewProfile, progress: viewProgress, program: viewProgram, nutrition: viewNutrition,
-    checkins: viewCheckins, journal: viewJournal, messages: viewMessages };
+    checkins: viewCheckins, journal: viewJournal, messages: viewMessages, habits: coachHabits,
+    workouts: (e, cid) => viewWorkout(e, cid, true, []) };
   const view = views[tab] || coachOverview;
   await (view === coachOverview ? coachOverview(t, id, true, o) : view(t, id, true));
+  if (tab === 'profile') {
+    const box = document.createElement('div'); box.className = 'section'; t.prepend(box);
+    await habitAdherenceCard(box, id);
+  }
 }
 async function coachOverview(el, id, _c, o) {
   const p = o.profile; const nt = o.nutrition_today; const tg = nt.targets;
@@ -558,6 +574,476 @@ async function coachOverview(el, id, _c, o) {
       <div class="card"><h2>Nutrition targets</h2>${tg ? `<div>${n(tg.calories)} kcal · ${n(tg.protein)}P / ${n(tg.carbs)}C / ${n(tg.fat)}F · ${n(tg.water_oz)} oz water</div>
         <span class="pill ${tg.status === 'active' ? 'ok' : 'warn'}">${esc(tg.status)}</span>` : '<div class="empty">No targets set.</div>'}</div>
     </div>`;
+}
+
+// =====================================================================
+// v2: member sign-up
+// =====================================================================
+function renderSignup() {
+  destroyCharts();
+  $app.innerHTML = `<div class="login-wrap"><div class="card login join">
+    <div class="brand"><img src="/logo.svg" alt=""><div><b>JOIN PANTHEON FITNESS</b><span>NEW MEMBER APPLICATION</span></div></div>
+    <p class="muted small" style="text-align:center">Tell Professor about you. Once your application is approved you'll get your own client portal.</p>
+    <form id="joinForm" novalidate>
+      <label>Full name<input name="name" autocomplete="name" required maxlength="80"></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Password (8+ characters)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="g2m">
+        <label>Age<input name="age" type="number" inputmode="numeric" min="13" max="100" required></label>
+        <label>Weight (lb)<input name="weight" type="number" inputmode="decimal" min="60" max="700" required></label>
+        <label>Height (ft)<select name="ft">${[4, 5, 6, 7].map((f) => `<option value="${f}" ${f === 5 ? 'selected' : ''}>${f} ft</option>`).join('')}</select></label>
+        <label>Height (in)<select name="in">${Array.from({ length: 12 }, (_, i) => `<option value="${i}" ${i === 9 ? 'selected' : ''}>${i} in</option>`).join('')}</select></label>
+      </div>
+      <label>Main goal<textarea name="goal" maxlength="500" required placeholder="e.g. Lose 20 lb and get my first pull-up"></textarea></label>
+      <label>Training experience</label><div class="seg" data-seg="experience">${['Beginner', 'Intermediate', 'Advanced'].map((x) => `<button type="button" data-v="${x}">${x}</button>`).join('')}</div>
+      <label style="margin-top:12px">Days per week you can train</label><div class="seg" data-seg="days_per_week">${[1, 2, 3, 4, 5, 6, 7].map((x) => `<button type="button" data-v="${x}">${x}</button>`).join('')}</div>
+      <input type="hidden" name="experience"><input type="hidden" name="days_per_week">
+      <div id="joinErr" class="err-box" hidden></div>
+      <button class="big" style="width:100%;margin-top:16px" id="joinBtn">Submit application</button>
+    </form>
+    <p class="small" style="text-align:center;margin:14px 0 0">Already a member? <a href="#/">Sign in</a></p>
+  </div></div>`;
+  const f = document.getElementById('joinForm');
+  f.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    f.elements[seg.dataset.seg].value = b.dataset.v;
+  }));
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const d = formData(f); const err = document.getElementById('joinErr'); const btn = document.getElementById('joinBtn');
+    const problems = [];
+    if (!d.name.trim()) problems.push('Enter your name.');
+    if (!/^\S+@\S+\.\S+$/.test(d.email)) problems.push('Enter a valid email.');
+    if (d.password.length < 8) problems.push('Password must be at least 8 characters.');
+    if (!d.age) problems.push('Enter your age.'); if (!d.weight) problems.push('Enter your weight.');
+    if (!d.goal.trim()) problems.push('Tell us your main goal.');
+    if (!d.experience) problems.push('Pick your training experience.'); if (!d.days_per_week) problems.push('Pick days per week.');
+    if (problems.length) { err.hidden = false; err.textContent = problems.join(' '); return; }
+    const body = { ...d, height_in: Number(d.ft) * 12 + Number(d.in), age: Number(d.age), days_per_week: Number(d.days_per_week) };
+    delete body.ft; delete body.in;
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const r = await api('/signup', { method: 'POST', body });
+      if (r.token) { state.token = r.token; state.user = r.user; localStorage.setItem('pf_token', r.token); }
+      location.hash = '#/'; renderPending(r.user);
+    } catch (ex) { err.hidden = false; err.textContent = ex.message; btn.disabled = false; btn.textContent = 'Submit application'; }
+  });
+}
+function renderPending(u) {
+  destroyCharts();
+  u = u || state.user || {};
+  const declined = u.status === 'declined';
+  $app.innerHTML = `<div class="login-wrap"><div class="card login" style="text-align:center">
+    <div class="brand"><img src="/logo.svg" alt=""><div><b>PANTHEON FITNESS</b></div></div>
+    <h2>${declined ? 'Application closed' : `Thanks${u.name ? ', ' + esc(u.name.split(' ')[0]) : ''}!`}</h2>
+    <p>${declined ? 'Your application was not approved. Contact Pantheon Fitness with any questions.' : 'Professor will review your application. You\'ll get full access to your client portal as soon as it is approved.'}</p>
+    <div class="grid" style="gap:8px;margin-top:16px">${u.id && !declined ? '<button class="big" id="chk">Check status</button>' : ''}<button class="ghost" id="out">Sign out</button></div>
+  </div></div>`;
+  const chk = document.getElementById('chk');
+  if (chk) chk.onclick = run(async () => { const me = await api('/me'); state.user = me.user; if (me.user.status === 'active') { location.hash = '#/'; render(); } else toast('Still under review'); });
+  document.getElementById('out').onclick = () => signOut();
+}
+async function coachMembers(el) {
+  const apps = await api('/applications');
+  const ft = (inch) => inch ? `${Math.floor(inch / 12)}'${Math.round(inch % 12)}"` : '–';
+  el.innerHTML = `<h1>New members</h1><p class="muted">Applications from the Join Pantheon Fitness page. Approving makes them your client, with their answers prefilled into their profile.</p>
+    ${apps.length ? `<div class="grid g2">${apps.map((a) => `<div class="card"><div class="row spread"><h3 style="margin:0">${esc(a.name)}</h3><span class="pill warn">Pending</span></div>
+      <div class="small muted">${esc(a.email)} · applied ${fmtTime(a.applied_at)}</div>
+      <div class="grid g3m small" style="margin:10px 0;gap:6px"><div><span class="muted">Age</span><br><b>${n(a.age)}</b></div><div><span class="muted">Height</span><br><b>${ft(a.height_in)}</b></div>
+        <div><span class="muted">Weight</span><br><b>${n(a.start_weight, 1)} lb</b></div><div><span class="muted">Experience</span><br><b>${esc(a.experience)}</b></div>
+        <div><span class="muted">Days / week</span><br><b>${n(a.days_available)}</b></div></div>
+      <p><b>Goal:</b> ${esc(a.goal_summary)}</p>
+      <div class="row"><button data-approve="${a.id}">Approve</button><button class="danger" data-decline="${a.id}">Decline</button></div></div>`).join('')}</div>`
+      : '<div class="empty">No pending applications. Share the Join page: <b>' + esc(location.origin) + '/#/join</b></div>'}`;
+  el.querySelectorAll('[data-approve]').forEach((b) => b.onclick = run(async () => {
+    const u = await api(`/applications/${b.dataset.approve}/approve`, { method: 'POST' }); toast(`${u.name} is now your client`); location.hash = `#/client/${u.id}/overview`;
+  }));
+  el.querySelectorAll('[data-decline]').forEach((b) => b.onclick = run(async () => {
+    if (!confirm('Decline this application? They will no longer be able to sign in.')) return;
+    await api(`/applications/${b.dataset.decline}/decline`, { method: 'POST' }); toast('Application declined'); render();
+  }));
+}
+
+// =====================================================================
+// v2: daily habits
+// =====================================================================
+const pctClass = (p) => (p === null || p === undefined ? '' : p >= 80 ? 'ok' : p >= 50 ? 'gold' : 'warn');
+const habitTarget = (h) => (h.target != null ? `${n(h.target, 1)}${h.unit ? ' ' + esc(h.unit) : ''}` : '');
+async function renderHabitChecklist(box, id, data) {
+  if (!box) return;
+  const d = data || await api(`/clients/${id}/habits?date=${today()}`);
+  if (!d.habits.length) { box.innerHTML = ''; return; }
+  const s = d.summary;
+  box.innerHTML = `<div class="card"><div class="row spread"><h2 style="margin:0">Today's habits</h2><span class="pill ${s.done_today === s.total ? 'ok' : 'gold'}">${s.done_today}/${s.total} done</span></div>
+    <div class="small muted" style="margin:4px 0 10px">7-day ${s.pct7 ?? '–'}% · 30-day ${s.pct30 ?? '–'}%</div>
+    <div class="habits">${d.habits.map((h) => `<button type="button" class="habit ${h.done_today ? 'done' : ''}" data-habit="${h.id}" aria-pressed="${h.done_today}">
+      <span class="tick">${h.done_today ? '✓' : ''}</span><span class="hname">${esc(h.name)}${h.target != null ? `<small>Target ${habitTarget(h)}</small>` : ''}</span>
+      <span class="streak">${h.streak ? `🔥 ${h.streak}` : ''}<small>${h.d7.pct ?? '–'}% 7d</small></span></button>`).join('')}</div></div>`;
+  box.querySelectorAll('[data-habit]').forEach((b) => b.addEventListener('click', run(async () => {
+    const h = d.habits.find((x) => x.id == b.dataset.habit);
+    b.classList.toggle('done'); b.disabled = true;
+    const nd = await api(`/habits/${h.id}/log/${today()}`, { method: 'PUT', body: { done: !h.done_today } });
+    if (!h.done_today && navigator.vibrate) navigator.vibrate(15);
+    renderHabitChecklist(box, id, nd);
+  })));
+}
+function habitTable(d) {
+  return `<table><tr><th>Habit</th><th>Today</th><th>Streak</th><th>7d</th><th>30d</th><th class="hide-sm">Last 14 days</th></tr>
+    ${d.habits.map((h) => `<tr><td><b>${esc(h.name)}</b>${h.target != null ? `<div class="small muted">Target ${habitTarget(h)}</div>` : ''}</td>
+    <td>${h.done_today ? '<span class="pill ok">✓</span>' : '<span class="pill">–</span>'}</td><td>${h.streak}</td>
+    <td><span class="pill ${pctClass(h.d7.pct)}">${h.d7.pct ?? '–'}%</span></td><td><span class="pill ${pctClass(h.d30.pct)}">${h.d30.pct ?? '–'}%</span></td>
+    <td class="hide-sm"><div class="dots">${h.recent.map((r) => `<i class="${!r.eligible ? 'na' : r.done ? 'on' : ''}" title="${r.date}"></i>`).join('')}</div></td></tr>`).join('')}</table>`;
+}
+async function habitAdherenceCard(box, id) {
+  const d = await api(`/clients/${id}/habits?date=${today()}`);
+  box.innerHTML = `<div class="card"><div class="row spread"><h2 style="margin:0">Habit adherence</h2>
+    <span class="row"><span class="pill ${pctClass(d.summary.pct7)}">7d ${d.summary.pct7 ?? '–'}%</span><span class="pill ${pctClass(d.summary.pct30)}">30d ${d.summary.pct30 ?? '–'}%</span></span></div>
+    ${d.habits.length ? habitTable(d) : '<div class="empty">No habits assigned yet. Add some on the Habits tab.</div>'}</div>`;
+}
+async function coachHabits(el, id) {
+  const d = await api(`/clients/${id}/habits?date=${today()}`);
+  const presets = [['8k steps', 8000, 'steps'], ['10k steps', 10000, 'steps'], ['Sleep 7+ hours', 7, 'hours'], ['Drink 100 oz water', 100, 'oz'],
+    ['Hit protein target', null, 'g'], ['Log all meals', null, ''], ['Mobility 10 min', 10, 'min'], ['No alcohol', null, '']];
+  el.innerHTML = `<div class="card section"><div class="row spread"><h2 style="margin:0">Habits & adherence</h2>
+      <span class="row"><span class="pill ${pctClass(d.summary.pct7)}">7d ${d.summary.pct7 ?? '–'}%</span><span class="pill ${pctClass(d.summary.pct30)}">30d ${d.summary.pct30 ?? '–'}%</span></span></div>
+      ${d.habits.length ? habitTable(d) : '<div class="empty">No habits yet.</div>'}</div>
+    <div class="grid g2">
+      <div class="card"><h2>Assign a habit</h2><div class="chips">${presets.map((p, i) => `<button type="button" class="ghost sm" data-preset="${i}">${esc(p[0])}</button>`).join('')}</div>
+        <form id="hf" class="grid g3" style="gap:0 10px;margin-top:10px"><label style="grid-column:1/-1">Habit<input name="name" required maxlength="80"></label>
+        <label>Target (optional)<input name="target" type="number" step="any"></label><label>Unit<input name="unit" placeholder="steps, oz, g"></label>
+        <div style="align-self:end;margin-bottom:10px"><button>Add habit</button></div></form></div>
+      <div class="card"><h2>Current habits</h2>${d.habits.length ? d.habits.map((h) => `<div class="row spread" style="border-bottom:1px solid var(--line);padding:8px 0">
+        <span>${esc(h.name)} <span class="muted small">${habitTarget(h)}</span></span>
+        <span class="row"><button class="ghost sm" data-hedit="${h.id}">Edit</button><button class="danger sm" data-hdel="${h.id}">Remove</button></span></div>`).join('') : '<div class="empty">None yet.</div>'}</div>
+    </div>`;
+  const f = el.querySelector('#hf'); const again = () => coachHabits(el, id);
+  el.querySelectorAll('[data-preset]').forEach((b) => b.onclick = () => { const p = presets[b.dataset.preset]; f.name.value = p[0]; f.target.value = p[1] ?? ''; f.unit.value = p[2]; });
+  f.addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/clients/${id}/habits`, { method: 'POST', body: formData(f) }); toast('Habit added'); again(); }));
+  el.querySelectorAll('[data-hdel]').forEach((b) => b.onclick = run(async () => { if (!confirm('Remove this habit? Its history is kept.')) return; await api('/habits/' + b.dataset.hdel, { method: 'DELETE' }); again(); }));
+  el.querySelectorAll('[data-hedit]').forEach((b) => b.onclick = () => {
+    const h = d.habits.find((x) => x.id == b.dataset.hedit);
+    modal(`<h2>Edit habit</h2><form class="grid g3" style="gap:0 10px"><label style="grid-column:1/-1">Habit<input name="name" value="${esc(h.name)}" required></label>
+      <label>Target<input name="target" type="number" step="any" value="${esc(h.target)}"></label><label>Unit<input name="unit" value="${esc(h.unit)}"></label>
+      <div class="row" style="grid-column:1/-1"><button>Save</button><button type="button" class="ghost" data-close>Cancel</button></div></form>`, (m, close) => {
+      m.querySelector('form').addEventListener('submit', run(async (e) => { e.preventDefault(); await api('/habits/' + h.id, { method: 'PUT', body: formData(e.target) }); close(); again(); }));
+    });
+  });
+}
+
+// =====================================================================
+// v2: workout logger (Hevy / Strong style)
+// =====================================================================
+const WKEY = () => `pf_workout_${state.user.id}`;
+const RKEY = () => `pf_rest_${state.user.id}`;
+function loadActiveWorkout() { try { return state.user && JSON.parse(localStorage.getItem(WKEY()) || 'null'); } catch { return null; } }
+function saveActiveWorkout(w) { if (w) localStorage.setItem(WKEY(), JSON.stringify(w)); else localStorage.removeItem(WKEY()); }
+const restDefault = () => Number(localStorage.getItem('pf_rest_default')) || 90;
+let exerciseLib = null;
+async function getLibrary() { if (!exerciseLib) exerciseLib = await api('/exercise-library'); return exerciseLib; }
+const libType = (name) => (exerciseLib || []).find((e) => e.name.toLowerCase() === String(name).toLowerCase())?.type || null;
+const fmtDur = (sec) => { sec = Math.max(0, Math.round(sec || 0)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return h ? `${h}h ${m}m` : `${m}:${String(s).padStart(2, '0')}`; };
+const fmtClock = (sec) => { sec = Math.max(0, Math.round(sec)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; };
+const setStr = (s, type) => type === 'cardio'
+  ? [s.duration_sec ? Math.round(s.duration_sec / 60) + ' min' : '', s.distance ? n(s.distance, 2) + ' mi' : ''].filter(Boolean).join(' / ')
+  : `${n(s.weight, 1)}×${n(s.reps)}`;
+const firstInt = (v) => { const m = /\d+/.exec(String(v || '')); return m ? Number(m[0]) : null; };
+
+async function viewWorkout(el, id, isCoach, parts) {
+  await getLibrary();
+  const [sub, arg] = parts || [];
+  if (!isCoach && sub === 'summary') return workoutSummary(el, id, arg);
+  if (sub === 'view') return workoutDetailPage(el, id, arg, isCoach);
+  if (sub === 'exercise') return exerciseHistoryView(el, id, decodeURIComponent(arg || ''), isCoach);
+  if (!isCoach && loadActiveWorkout()) return workoutActive(el, id);
+  return workoutHome(el, id, isCoach);
+}
+
+async function workoutHome(el, id, isCoach) {
+  const [programs, workouts, prs] = await Promise.all([isCoach ? Promise.resolve([]) : api(`/clients/${id}/programs`), api(`/clients/${id}/workouts`), api(`/clients/${id}/prs`)]);
+  const prog = programs[0];
+  let todayDay = null;
+  if (prog && prog.days.length) {
+    const start = prog.start_date ? new Date(prog.start_date + 'T12:00:00') : new Date();
+    todayDay = prog.days[((Math.floor((Date.now() - start) / 864e5) % prog.days.length) + prog.days.length) % prog.days.length];
+  }
+  const base = isCoach ? `#/client/${id}/workouts` : '#/workout';
+  el.innerHTML = `${isCoach ? '' : '<h1>Workout</h1>'}
+    ${!isCoach ? `<div class="card section start-card">
+      ${todayDay && todayDay.type !== 'rest' ? `<div class="muted small">Today's session · ${esc(prog.name)}</div><h2 style="margin:4px 0 10px">${esc(todayDay.name)}</h2>
+        <button class="big" id="startToday" style="width:100%">Start today's session</button>` : todayDay ? `<div class="muted small">${esc(prog.name)}</div><h2>${esc(todayDay.name)}</h2><p class="muted">Recovery day. You can still log a session.</p>` : ''}
+      ${prog ? `<details style="margin-top:10px"><summary class="small muted">Pick a different day</summary><div class="grid" style="gap:6px;margin-top:8px">
+        ${prog.days.filter((d) => d.exercises.length).map((d) => `<button class="ghost" data-startday="${d.id}">${esc(d.name)}</button>`).join('')}</div></details>` : ''}
+      <button class="${todayDay && todayDay.type !== 'rest' ? 'ghost' : ''} big" id="startEmpty" style="width:100%;margin-top:10px">Start empty workout</button></div>` : ''}
+    <div class="grid g2">
+      <div class="card"><h2>Recent workouts</h2>${workouts.length ? workouts.slice(0, 20).map((w) => `<a class="wrow" href="${base.startsWith('#/client') ? '#/client/' + id + '/workouts' : base}" data-wview="${w.id}">
+        <div class="row spread"><b>${esc(w.name)}</b><span class="small muted">${fmtDate(w.finished_at.slice(0, 10))}</span></div>
+        <div class="small muted">${fmtDur(w.duration_sec)} · ${n(w.total_volume)} lb volume · ${w.total_sets} sets${w.pr_count ? ` · <span class="gold">🏆 ${w.pr_count} PR${w.pr_count > 1 ? 's' : ''}</span>` : ''}</div>
+        <div class="small">${w.exercises.map((e) => `${esc(e.exercise)} ×${e.sets}`).join(' · ')}</div></a>`).join('') : '<div class="empty">No workouts logged yet.</div>'}</div>
+      <div class="card"><h2>Personal records</h2>${prList(prs, id, isCoach)}</div>
+    </div>`;
+  el.querySelectorAll('[data-wview]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); isCoach ? workoutModal(a.dataset.wview, isCoach, () => workoutHome(el, id, isCoach)) : (location.hash = '#/workout/view/' + a.dataset.wview); }));
+  el.querySelectorAll('[data-exhist]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); isCoach ? exerciseHistoryView(el, id, a.dataset.exhist, true) : (location.hash = '#/workout/exercise/' + encodeURIComponent(a.dataset.exhist)); }));
+  if (isCoach) return;
+  const begin = async (day) => {
+    const w = { name: day ? day.name : 'Workout', program_day_id: day ? day.id : null, started_at: new Date().toISOString(), exercises: [], prev: {} };
+    if (day) for (const e of day.exercises) {
+      const type = libType(e.name) || (day.type === 'cardio' ? 'cardio' : 'strength');
+      const count = Math.min(10, Math.max(1, firstInt(e.sets) || 3));
+      w.exercises.push({ name: e.name, type, target: [e.sets && e.sets + ' sets', e.reps, e.load].filter(Boolean).join(' · '), targetReps: firstInt(e.reps),
+        sets: Array.from({ length: type === 'cardio' ? 1 : count }, () => ({ weight: '', reps: '', duration_min: '', distance: '', done: false })) });
+    }
+    await fetchPrev(id, w, w.exercises.map((e) => e.name));
+    saveActiveWorkout(w);
+    if (location.hash !== '#/workout') location.hash = '#/workout'; else render();
+  };
+  const st = el.querySelector('#startToday'); if (st) st.onclick = run(() => begin(todayDay));
+  el.querySelector('#startEmpty').onclick = run(() => begin(null));
+  el.querySelectorAll('[data-startday]').forEach((b) => b.onclick = run(() => begin(prog.days.find((d) => d.id == b.dataset.startday))));
+}
+function prList(prs, id, isCoach) {
+  const strength = prs.filter((p) => p.best);
+  const cardio = prs.filter((p) => !p.best && p.longest);
+  if (!prs.length) return '<div class="empty">PRs show up after your first logged workout.</div>';
+  return `<table><tr><th>Exercise</th><th>Best set</th><th>e1RM</th><th></th></tr>
+    ${strength.map((p) => `<tr><td>${esc(p.exercise)}</td><td>${n(p.best.weight, 1)}×${p.best.reps}<div class="small muted">${fmtDate(p.best.date.slice(0, 10))}</div></td><td><b class="gold">${n(p.best.e1rm, 1)}</b></td>
+      <td><a href="#" data-exhist="${esc(p.exercise)}" class="small">History</a></td></tr>`).join('')}
+    ${cardio.map((p) => `<tr><td>${esc(p.exercise)}</td><td>${n(p.longest.distance, 2)} mi${p.longest.duration_sec ? ' · ' + Math.round(p.longest.duration_sec / 60) + ' min' : ''}</td><td class="muted">–</td>
+      <td><a href="#" data-exhist="${esc(p.exercise)}" class="small">History</a></td></tr>`).join('')}</table>
+    <p class="small muted">e1RM = estimated one-rep max (Epley: weight × (1 + reps / 30)).</p>`;
+}
+async function fetchPrev(id, w, names) {
+  const need = names.filter((nm) => !(nm in (w.prev ||= {})));
+  if (!need.length) return;
+  const r = await api(`/clients/${id}/exercises/last`, { method: 'POST', body: { names: need } }).catch(() => ({}));
+  for (const nm of need) w.prev[nm] = r[nm] || null;
+}
+
+function workoutActive(el, id) {
+  const w = loadActiveWorkout(); if (!w) return workoutHome(el, id, false);
+  const restLen = restDefault();
+  const rowHtml = (ex, ei, s, si) => {
+    const p = w.prev[ex.name]?.sets?.[si];
+    if (ex.type === 'cardio') {
+      return `<div class="set ${s.done ? 'done' : ''}" data-ei="${ei}" data-si="${si}"><span class="sn">${si + 1}</span><span class="prev">${p ? setStr(p, 'cardio') : '–'}</span>
+        <input data-f="duration_min" inputmode="decimal" type="number" step="any" placeholder="${p?.duration_sec ? Math.round(p.duration_sec / 60) : 'min'}" value="${esc(s.duration_min)}" aria-label="minutes">
+        <input data-f="distance" inputmode="decimal" type="number" step="any" placeholder="${p?.distance ?? 'mi'}" value="${esc(s.distance)}" aria-label="miles">
+        <button type="button" class="chk" data-done aria-label="Mark set done">✓</button></div>`;
+    }
+    return `<div class="set ${s.done ? 'done' : ''}" data-ei="${ei}" data-si="${si}"><span class="sn">${si + 1}</span><span class="prev">${p ? setStr(p, 'strength') : '–'}</span>
+      <input data-f="weight" inputmode="decimal" type="number" step="any" placeholder="${p?.weight ?? 'lb'}" value="${esc(s.weight)}" aria-label="weight">
+      <input data-f="reps" inputmode="numeric" type="number" placeholder="${p?.reps ?? ex.targetReps ?? 'reps'}" value="${esc(s.reps)}" aria-label="reps">
+      <button type="button" class="chk" data-done aria-label="Mark set done">✓</button></div>`;
+  };
+  const lastLine = (ex) => {
+    const p = w.prev[ex.name];
+    if (!p) return '<span class="muted">First time logging this</span>';
+    return `Last time (${fmtDate(p.date.slice(0, 10))}): ${p.sets.map((s) => setStr(s, ex.type)).join(', ')}`;
+  };
+  el.innerHTML = `<div class="wk-head"><div class="row spread" style="flex-wrap:nowrap">
+      <input id="wname" class="wname" value="${esc(w.name)}" aria-label="Workout name">
+      <button id="finish" class="finish">Finish</button></div>
+      <div class="row small muted spread"><span>⏱ <b id="wclock">0:00</b></span><span id="wstats"></span>
+      <label class="row" style="margin:0;gap:6px">Rest <select id="restLen" class="mini">${[30, 45, 60, 90, 120, 150, 180, 240, 300].map((s) => `<option value="${s}" ${s === restLen ? 'selected' : ''}>${fmtClock(s)}</option>`).join('')}</select></label></div></div>
+    <div id="wlist">${w.exercises.map((ex, ei) => `<div class="card wx" data-ex="${ei}">
+      <div class="row spread" style="flex-wrap:nowrap"><h3 style="margin:0"><a href="#/workout/exercise/${encodeURIComponent(ex.name)}" class="exlink">${esc(ex.name)}</a></h3>
+        <button type="button" class="danger sm" data-rmex="${ei}" aria-label="Remove exercise">Remove</button></div>
+      ${ex.target ? `<div class="small gold">Plan: ${esc(ex.target)}</div>` : ''}
+      <div class="small last">${lastLine(ex)}</div>
+      <div class="set head"><span>Set</span><span>Previous</span><span>${ex.type === 'cardio' ? 'Min' : 'lb'}</span><span>${ex.type === 'cardio' ? 'Miles' : 'Reps'}</span><span>✓</span></div>
+      ${ex.sets.map((s, si) => rowHtml(ex, ei, s, si)).join('')}
+      <div class="row" style="margin-top:8px"><button type="button" class="ghost grow" data-addset="${ei}">+ Add set</button><button type="button" class="ghost" data-rmset="${ei}" ${ex.sets.length ? '' : 'disabled'}>− Set</button></div>
+    </div>`).join('') || '<div class="empty">Add your first exercise.</div>'}</div>
+    <button class="big" id="addEx" style="width:100%;margin:12px 0">+ Add exercise</button>
+    <button class="danger" id="discard" style="width:100%">Discard workout</button>
+    <div id="restBar" class="restbar" hidden><div class="restfill" id="restFill"></div><div class="row spread" style="flex-wrap:nowrap;position:relative">
+      <button type="button" class="ghost sm" data-rest="-15">−15</button><div style="text-align:center"><div class="small muted">Rest</div><b id="restTime" class="restt">0:00</b></div>
+      <button type="button" class="ghost sm" data-rest="15">+15</button><button type="button" class="sm" id="restSkip">Skip</button></div></div>`;
+
+  const persist = () => saveActiveWorkout(w);
+  const stats = () => {
+    let vol = 0, done = 0;
+    for (const ex of w.exercises) for (const s of ex.sets) if (s.done) { done++; if (ex.type !== 'cardio') vol += (Number(s.weight) || 0) * (Number(s.reps) || 0); }
+    const st = el.querySelector('#wstats'); if (st) st.textContent = `${done} sets · ${n(vol)} lb`;
+  };
+  // rest timer (survives refresh)
+  const rest = () => { try { return JSON.parse(localStorage.getItem(RKEY()) || 'null'); } catch { return null; } };
+  const setRest = (r) => { if (r) localStorage.setItem(RKEY(), JSON.stringify(r)); else localStorage.removeItem(RKEY()); tick(); };
+  let beeped = false;
+  const tick = () => {
+    const c = el.querySelector('#wclock'); if (!c) { clearInterval(state.ticker); return; }
+    c.textContent = fmtDur((Date.now() - new Date(w.started_at)) / 1000);
+    const r = rest(); const bar = el.querySelector('#restBar');
+    if (!r) { bar.hidden = true; return; }
+    const left = (r.endsAt - Date.now()) / 1000;
+    if (left <= 0) {
+      setRestDone();
+      return;
+    }
+    beeped = false;
+    bar.hidden = false; el.querySelector('#restTime').textContent = fmtClock(Math.ceil(left));
+    el.querySelector('#restFill').style.width = `${Math.min(100, (left / r.total) * 100)}%`;
+  };
+  const setRestDone = () => {
+    localStorage.removeItem(RKEY()); el.querySelector('#restBar').hidden = true;
+    if (!beeped) { beeped = true; if (navigator.vibrate) navigator.vibrate([200, 100, 200]); beep(); toast('Rest over: next set!'); }
+  };
+  if (state.ticker) clearInterval(state.ticker);
+  state.ticker = setInterval(tick, 500); tick(); stats();
+
+  el.querySelector('#wname').addEventListener('input', (e) => { w.name = e.target.value; persist(); });
+  el.querySelector('#restLen').onchange = (e) => { localStorage.setItem('pf_rest_default', e.target.value); };
+  el.querySelectorAll('[data-rest]').forEach((b) => b.onclick = () => { const r = rest(); if (!r) return; r.endsAt += Number(b.dataset.rest) * 1000; r.total = Math.max(r.total, (r.endsAt - Date.now()) / 1000); setRest(r); });
+  el.querySelector('#restSkip').onclick = () => setRest(null);
+  el.querySelector('#wlist').addEventListener('input', (e) => {
+    const row = e.target.closest('.set'); if (!row || !e.target.dataset.f) return;
+    w.exercises[row.dataset.ei].sets[row.dataset.si][e.target.dataset.f] = e.target.value; persist(); stats();
+  });
+  el.querySelector('#wlist').addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.closest('[data-done]')) {
+      const row = t.closest('.set'); const ex = w.exercises[row.dataset.ei]; const s = ex.sets[row.dataset.si];
+      if (!s.done) {
+        const p = w.prev[ex.name]?.sets?.[row.dataset.si];
+        if (ex.type === 'cardio') {
+          if (s.duration_min === '' && p?.duration_sec) s.duration_min = String(Math.round(p.duration_sec / 60));
+          if (s.distance === '' && p?.distance) s.distance = String(p.distance);
+          if (!(Number(s.duration_min) > 0) && !(Number(s.distance) > 0)) return toast('Enter minutes or miles first', true);
+        } else {
+          if (s.weight === '' && p?.weight != null) s.weight = String(p.weight);
+          if (s.reps === '') s.reps = String(p?.reps ?? ex.targetReps ?? '');
+          if (!(Number(s.reps) > 0)) return toast('Enter reps first', true);
+        }
+        s.done = true;
+        row.querySelectorAll('input').forEach((i) => { i.value = s[i.dataset.f] ?? ''; });
+        if (navigator.vibrate) navigator.vibrate(20);
+        setRest({ endsAt: Date.now() + restDefault() * 1000, total: restDefault() });
+      } else s.done = false;
+      row.classList.toggle('done', s.done); persist(); stats(); return;
+    }
+    if (t.dataset.addset !== undefined) {
+      const ex = w.exercises[t.dataset.addset]; const last = ex.sets[ex.sets.length - 1] || {};
+      ex.sets.push({ weight: last.weight || '', reps: last.reps || '', duration_min: last.duration_min || '', distance: last.distance || '', done: false });
+      persist(); return workoutActive(el, id);
+    }
+    if (t.dataset.rmset !== undefined) { w.exercises[t.dataset.rmset].sets.pop(); persist(); return workoutActive(el, id); }
+    if (t.dataset.rmex !== undefined) {
+      if (!confirm(`Remove ${w.exercises[t.dataset.rmex].name} from this workout?`)) return;
+      w.exercises.splice(t.dataset.rmex, 1); persist(); return workoutActive(el, id);
+    }
+  });
+  el.querySelector('#addEx').onclick = () => exercisePicker(async (name, type) => {
+    await fetchPrev(id, w, [name]);
+    const p = w.prev[name];
+    const count = type === 'cardio' ? 1 : Math.max(1, Math.min(6, p?.sets?.length || 3));
+    w.exercises.push({ name, type, sets: Array.from({ length: count }, () => ({ weight: '', reps: '', duration_min: '', distance: '', done: false })) });
+    persist(); workoutActive(el, id);
+    setTimeout(() => { const cards = el.querySelectorAll('.wx'); cards[cards.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+  });
+  el.querySelector('#discard').onclick = () => { if (!confirm('Discard this workout? Nothing will be saved.')) return; saveActiveWorkout(null); localStorage.removeItem(RKEY()); workoutHome(el, id, false); };
+  el.querySelector('#finish').onclick = run(async () => {
+    const doneSets = w.exercises.reduce((c, ex) => c + ex.sets.filter((s) => s.done).length, 0);
+    if (!doneSets) return toast('Check off at least one set first', true);
+    const open = w.exercises.reduce((c, ex) => c + ex.sets.filter((s) => !s.done).length, 0);
+    if (open && !confirm(`${open} set${open > 1 ? 's are' : ' is'} not checked off and won't be saved. Finish anyway?`)) return;
+    const btn = el.querySelector('#finish'); btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      const r = await api(`/clients/${id}/workouts`, { method: 'POST', body: { name: w.name, program_day_id: w.program_day_id, started_at: w.started_at, exercises: w.exercises } });
+      sessionStorage.setItem('pf_last_summary', JSON.stringify({ id: r.workout.id, prs: r.prs }));
+      saveActiveWorkout(null); localStorage.removeItem(RKEY());
+      location.hash = '#/workout/summary/' + r.workout.id;
+    } finally { btn.disabled = false; btn.textContent = 'Finish'; }
+  });
+}
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(0.2, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5); o.start(); o.stop(ctx.currentTime + 0.5);
+  } catch { /* no audio */ }
+}
+function exercisePicker(onPick) {
+  const lib = exerciseLib || [];
+  const cats = ['All', ...new Set(lib.map((e) => e.category))];
+  modal(`<div class="row spread"><h2 style="margin:0">Add exercise</h2><button type="button" class="ghost sm" data-close>Close</button></div>
+    <input id="exq" placeholder="Search exercises" style="margin:10px 0" autocomplete="off">
+    <div class="chips" id="excats">${cats.map((c, i) => `<button type="button" class="ghost sm ${i ? '' : 'on'}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div id="exres" class="exres"></div>`, (m, close) => {
+    let cat = 'All';
+    const q = m.querySelector('#exq');
+    const draw = () => {
+      const term = q.value.trim().toLowerCase();
+      const list = lib.filter((e) => (cat === 'All' || e.category === cat) && (!term || e.name.toLowerCase().includes(term)));
+      const exact = lib.some((e) => e.name.toLowerCase() === term);
+      m.querySelector('#exres').innerHTML = (term && !exact ? `<button type="button" class="exitem custom" data-custom="strength">+ Add "${esc(q.value.trim())}" (weight × reps)</button>
+        <button type="button" class="exitem custom" data-custom="cardio">+ Add "${esc(q.value.trim())}" (time / distance)</button>` : '')
+        + list.map((e) => `<button type="button" class="exitem" data-pick="${esc(e.name)}" data-type="${e.type}"><span>${esc(e.name)}</span><small>${esc(e.category)}${e.type === 'cardio' ? ' · time/distance' : ''}</small></button>`).join('')
+        + (!list.length && !term ? '<div class="empty">No exercises</div>' : '');
+    };
+    m.querySelector('#excats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; m.querySelectorAll('[data-cat]').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
+    q.addEventListener('input', draw);
+    m.querySelector('#exres').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.pick) { close(); onPick(b.dataset.pick, b.dataset.type); }
+      else if (b.dataset.custom) { close(); onPick(q.value.trim().slice(0, 80), b.dataset.custom); }
+    });
+    draw(); setTimeout(() => q.focus(), 50);
+  });
+}
+function workoutDetailHtml(w) {
+  return `<div class="grid g3m section"><div class="card"><div class="muted small">Duration</div><div class="stat">${fmtDur(w.duration_sec)}</div></div>
+    <div class="card"><div class="muted small">Volume</div><div class="stat">${n(w.total_volume)} <small>lb</small></div></div>
+    <div class="card"><div class="muted small">Sets</div><div class="stat">${w.total_sets}</div></div></div>
+    ${w.exercises.map((ex) => `<div class="card section"><h3>${esc(ex.name)}</h3>${ex.sets.map((s, i) => `<div class="row spread small" style="padding:4px 0;border-bottom:1px solid var(--line)">
+      <span class="muted">Set ${i + 1}</span><span>${setStr(s, ex.type)}${s.is_pr ? ' <span class="pill gold">PR</span>' : ''}</span><span class="muted">${s.e1rm ? 'e1RM ' + n(s.e1rm, 1) : ''}</span></div>`).join('')}</div>`).join('')}`;
+}
+async function workoutSummary(el, id, wid) {
+  const w = await api('/workouts/' + wid);
+  let prs = w.prs.map((p) => ({ ...p, first: false }));
+  try { const s = JSON.parse(sessionStorage.getItem('pf_last_summary') || 'null'); if (s && String(s.id) === String(wid)) prs = s.prs; } catch { /* ignore */ }
+  const real = prs.filter((p) => !p.first); const firsts = prs.filter((p) => p.first);
+  el.innerHTML = `<div class="summary-hero"><div class="trophy">${real.length ? '🏆' : '💪'}</div><h1>Workout complete</h1><div class="muted">${esc(w.name)} · ${fmtDate(w.finished_at.slice(0, 10))}</div></div>
+    ${real.length ? `<div class="card section pr-card"><h2>New personal records</h2>${real.map((p) => `<div class="row spread" style="padding:6px 0"><b>${esc(p.exercise)}</b>
+      <span>${n(p.weight, 1)}×${p.reps} · e1RM <b class="gold">${n(p.e1rm, 1)}</b>${p.previous ? ` <span class="muted small">(was ${n(p.previous, 1)})</span>` : ''}</span></div>`).join('')}</div>` : ''}
+    ${firsts.length ? `<div class="card section"><h3>Baselines set</h3><div class="small muted">First time logging: ${firsts.map((p) => `${esc(p.exercise)} (e1RM ${n(p.e1rm, 1)})`).join(', ')}</div></div>` : ''}
+    ${workoutDetailHtml(w)}
+    <div class="grid" style="gap:8px"><a class="btn big" href="#/workout" style="text-align:center;text-decoration:none">Done</a></div>`;
+}
+async function workoutDetailPage(el, id, wid, isCoach) {
+  const w = await api('/workouts/' + wid);
+  el.innerHTML = `<a href="${isCoach ? `#/client/${id}/workouts` : '#/workout'}" class="small">← Workouts</a><h1 style="margin-top:8px">${esc(w.name)}</h1>
+    <div class="muted section">${fmtTime(w.finished_at.replace('T', ' ').slice(0, 19))}</div>${workoutDetailHtml(w)}
+    ${!isCoach ? '<button class="danger" id="wdel">Delete workout</button>' : ''}`;
+  const d = el.querySelector('#wdel'); if (d) d.onclick = run(async () => { if (!confirm('Delete this workout?')) return; await api('/workouts/' + wid, { method: 'DELETE' }); location.hash = '#/workout'; });
+}
+async function workoutModal(wid, isCoach) {
+  const w = await api('/workouts/' + wid);
+  modal(`<div class="row spread"><h2 style="margin:0">${esc(w.name)}</h2><button class="ghost sm" data-close>Close</button></div>
+    <div class="muted small section">${fmtTime(w.finished_at.replace('T', ' ').slice(0, 19))}</div>${workoutDetailHtml(w)}`);
+}
+async function exerciseHistoryView(el, id, name, isCoach) {
+  const [hist, prs] = await Promise.all([api(`/clients/${id}/exercises/history?name=${encodeURIComponent(name)}`), api(`/clients/${id}/prs`)]);
+  const cardio = hist.length && !hist.some((h) => h.best_e1rm);
+  const back = isCoach ? '' : (loadActiveWorkout() ? '#/workout' : '#/workout');
+  el.innerHTML = `${isCoach ? '<a href="#" id="backW" class="small">← Workouts</a>' : `<a href="${back}" class="small">← Workout</a>`}
+    <div class="row spread" style="margin-top:8px"><h1 style="margin:0">${esc(name)}</h1>
+      <select id="exsel" style="max-width:240px">${[...new Set([name, ...prs.map((p) => p.exercise)])].map((x) => `<option ${x === name ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+    ${hist.length ? `<div class="card section" style="margin-top:12px"><h2>${cardio ? 'Distance (mi)' : 'Estimated 1RM & top weight (lb)'}</h2><canvas id="exc" height="220"></canvas></div>
+      <div class="card"><table><tr><th>Date</th>${cardio ? '<th>Time</th><th>Distance</th>' : '<th>Top weight</th><th>e1RM</th><th>Volume</th>'}<th>Sets</th></tr>
+      ${hist.slice().reverse().map((h) => `<tr><td>${fmtDate(h.finished_at.slice(0, 10))}</td>${cardio ? `<td>${Math.round(h.duration_sec / 60)} min</td><td>${n(h.distance, 2)} mi</td>`
+        : `<td>${n(h.top_weight, 1)}</td><td class="gold">${n(h.best_e1rm, 1)}</td><td>${n(h.volume)}</td>`}<td>${h.sets}</td></tr>`).join('')}</table></div>`
+      : '<div class="empty" style="margin-top:12px">No history for this exercise yet.</div>'}`;
+  if (hist.length) {
+    const labels = hist.map((h) => fmtDate(h.finished_at.slice(0, 10)));
+    chart(el.querySelector('#exc'), { type: 'line', data: { labels, datasets: cardio
+      ? [{ label: 'Distance', data: hist.map((h) => h.distance), borderColor: '#d4af37', backgroundColor: '#d4af3733', fill: true, tension: .3 }]
+      : [{ label: 'e1RM', data: hist.map((h) => h.best_e1rm), borderColor: '#d4af37', backgroundColor: '#d4af3733', fill: true, tension: .3 },
+        { label: 'Top weight', data: hist.map((h) => h.top_weight), borderColor: '#9b978c', borderDash: [5, 5], tension: .3 }] },
+      options: { plugins: { legend: { display: !cardio } }, scales: { y: { beginAtZero: false } } } });
+  }
+  el.querySelector('#exsel').onchange = (e) => { isCoach ? exerciseHistoryView(el, id, e.target.value, true) : (location.hash = '#/workout/exercise/' + encodeURIComponent(e.target.value)); };
+  const bw = el.querySelector('#backW'); if (bw) bw.onclick = (e) => { e.preventDefault(); destroyCharts(); workoutHome(el, id, true); };
 }
 
 // ---------- boot ----------

@@ -34,13 +34,14 @@ function verifyPassword(password, stored) {
 function publicUser(u) {
   if (!u) return null;
   return { id: u.id, email: u.email, role: u.role, name: u.name,
-    display_name: u.display_name || u.name, coach_id: u.coach_id,
+    display_name: u.display_name || u.name, coach_id: u.coach_id, status: u.status || 'active',
     has_login: !!u.password_hash };
 }
 
 function login(email, password) {
   const user = db.prepare('SELECT * FROM users WHERE lower(email) = lower(?)').get(String(email || '').trim());
   if (!user || !verifyPassword(password, user.password_hash)) throw new HttpError(401, 'Wrong email or password');
+  if (user.status === 'declined') throw new HttpError(403, 'This application was not approved. Contact Pantheon Fitness with any questions.');
   const token = crypto.randomBytes(32).toString('hex');
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
   db.prepare('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)').run(token, user.id, expires);
@@ -67,6 +68,7 @@ function requireCoach(user) { if (user.role !== 'coach') throw forbidden(); }
 function assertClientAccess(user, clientId) {
   const client = getUser(Number(clientId));
   if (!client || client.role !== 'client') throw notFound('Client not found');
+  if ((client.status || 'active') !== 'active') throw notFound('Client not found');
   if (user.role === 'coach' && client.coach_id === user.id) return client;
   if (user.role === 'client' && client.id === user.id) return client;
   throw forbidden();
@@ -83,7 +85,7 @@ function listClients(coach) {
   requireCoach(coach);
   const rows = db.prepare(`SELECT u.*, p.age, p.goal_summary, p.status, p.start_weight, p.start_body_fat
     FROM users u LEFT JOIN profiles p ON p.user_id = u.id
-    WHERE u.role = 'client' AND u.coach_id = ? ORDER BY u.name`).all(coach.id);
+    WHERE u.role = 'client' AND u.coach_id = ? AND u.status = 'active' ORDER BY u.name`).all(coach.id);
   return rows.map((r) => {
     const meas = db.prepare('SELECT * FROM measurements WHERE client_id = ? ORDER BY date, id').all(r.id);
     const last = meas.length ? latestOf(meas) : null;
@@ -463,7 +465,7 @@ function getClientOverview(user, clientId) {
 
 module.exports = {
   HttpError, UPLOAD_DIR, hashPassword, verifyPassword, publicUser, login, logout, userForToken, changePassword,
-  listClients, createClient, setClientLogin, getProfile, updateProfile, deleteClient,
+  assertClientAccess, listClients, createClient, setClientLogin, getProfile, updateProfile, deleteClient,
   listGoals, createGoal, updateGoal, deleteGoal,
   listMeasurements, addMeasurement, deleteMeasurement,
   listPrograms, createProgram, updateProgram, deleteProgram,
