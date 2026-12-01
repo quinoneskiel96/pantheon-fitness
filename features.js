@@ -2,7 +2,8 @@
 // v2 features: member sign-up, daily habits, workout logger.
 const { db } = require('./db');
 const S = require('./services');
-const { EXERCISE_LIBRARY, typeOf } = require('./exercise-library');
+const { EXERCISE_LIBRARY, typeOf, canonicalName, namesFor } = require('./exercise-library');
+const inList = (names) => `(${names.map(() => '?').join(',')})`;
 
 const { HttpError } = S;
 const bad = (m) => new HttpError(400, m);
@@ -220,7 +221,8 @@ function saveWorkout(user, clientId, b) {
   if (exercises.length > 40) throw bad('Too many exercises');
   const rows = [];
   exercises.forEach((ex, ei) => {
-    const name = str(ex.name); if (!name || name.length > 80) return;
+    const raw = str(ex.name); if (!raw || raw.length > 80) return;
+    const name = canonicalName(raw);
     const type = ['strength', 'cardio'].includes(ex.type) ? ex.type : (typeOf(name) || 'strength');
     const sets = (Array.isArray(ex.sets) ? ex.sets : []).slice(0, 50).filter((s) => s && s.done);
     sets.forEach((s, si) => {
@@ -252,7 +254,8 @@ function saveWorkout(user, clientId, b) {
   const names = [...new Set(rows.map((r) => r.name))];
   const prev = new Map();
   for (const n of names) {
-    const p = db.prepare(`SELECT MAX(e1rm) best FROM workout_sets WHERE client_id = ? AND lower(exercise) = lower(?) AND done = 1`).get(c.id, n);
+    const ns = namesFor(n);
+    const p = db.prepare(`SELECT MAX(e1rm) best FROM workout_sets WHERE client_id = ? AND lower(exercise) IN ${inList(ns)} AND done = 1`).get(c.id, ...ns);
     prev.set(n, p.best);
   }
   const best = new Map();
@@ -318,21 +321,23 @@ function lastPerformance(user, clientId, names) {
   const c = S.assertClientAccess(user, clientId);
   const out = {};
   for (const n of (names || []).slice(0, 40)) {
+    const ns = namesFor(n);
     const last = db.prepare(`SELECT w.id, w.finished_at FROM workouts w JOIN workout_sets s ON s.workout_id = w.id
-      WHERE w.client_id = ? AND lower(s.exercise) = lower(?) ORDER BY w.finished_at DESC LIMIT 1`).get(c.id, n);
+      WHERE w.client_id = ? AND lower(s.exercise) IN ${inList(ns)} ORDER BY w.finished_at DESC LIMIT 1`).get(c.id, ...ns);
     if (!last) continue;
     out[n] = { date: last.finished_at, sets: db.prepare(`SELECT weight, reps, duration_sec, distance FROM workout_sets
-      WHERE workout_id = ? AND lower(exercise) = lower(?) ORDER BY ex_order, set_order`).all(last.id, n) };
+      WHERE workout_id = ? AND lower(exercise) IN ${inList(ns)} ORDER BY ex_order, set_order`).all(last.id, ...ns) };
   }
   return out;
 }
 function exerciseHistory(user, clientId, name) {
   const c = S.assertClientAccess(user, clientId);
+  const ns = namesFor(name);
   return db.prepare(`SELECT w.id workout_id, w.finished_at, MAX(s.e1rm) best_e1rm, MAX(s.weight) top_weight,
       SUM(COALESCE(s.weight,0) * COALESCE(s.reps,0)) volume, COUNT(*) sets, MAX(s.reps) max_reps,
       SUM(COALESCE(s.duration_sec,0)) duration_sec, SUM(COALESCE(s.distance,0)) distance
     FROM workout_sets s JOIN workouts w ON w.id = s.workout_id
-    WHERE s.client_id = ? AND lower(s.exercise) = lower(?) GROUP BY w.id ORDER BY w.finished_at`).all(c.id, String(name || ''))
+    WHERE s.client_id = ? AND lower(s.exercise) IN ${inList(ns)} GROUP BY w.id ORDER BY w.finished_at`).all(c.id, ...ns)
     .map((r) => ({ ...r, best_e1rm: round1(r.best_e1rm) }));
 }
 function personalRecords(user, clientId) {
@@ -341,8 +346,9 @@ function personalRecords(user, clientId) {
     FROM workout_sets s JOIN workouts w ON w.id = s.workout_id WHERE s.client_id = ?`).all(c.id);
   const by = new Map();
   for (const r of rows) {
-    const k = r.exercise.toLowerCase();
-    const cur = by.get(k) || { exercise: r.exercise, type: r.ex_type, best: null, heaviest: null, longest: null, sessions: new Set() };
+    const disp = canonicalName(r.exercise);
+    const k = disp.toLowerCase();
+    const cur = by.get(k) || { exercise: disp, type: r.ex_type, best: null, heaviest: null, longest: null, sessions: new Set() };
     cur.sessions.add(r.finished_at);
     if (r.e1rm && (!cur.best || r.e1rm > cur.best.e1rm)) cur.best = { weight: r.weight, reps: r.reps, e1rm: round1(r.e1rm), date: r.finished_at };
     if (r.weight && (!cur.heaviest || r.weight > cur.heaviest.weight)) cur.heaviest = { weight: r.weight, reps: r.reps, date: r.finished_at };

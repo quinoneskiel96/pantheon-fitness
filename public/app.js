@@ -913,7 +913,8 @@ function saveActiveWorkout(w) { if (w) localStorage.setItem(WKEY(), JSON.stringi
 const restDefault = () => Number(localStorage.getItem('pf_rest_default')) || 90;
 let exerciseLib = null;
 async function getLibrary() { if (!exerciseLib) exerciseLib = await api('/exercise-library'); return exerciseLib; }
-const libType = (name) => (exerciseLib || []).find((e) => e.name.toLowerCase() === String(name).toLowerCase())?.type || null;
+const libFind = (name) => { const k = String(name || '').trim().toLowerCase(); return (exerciseLib || []).find((e) => e.name.toLowerCase() === k || (e.aliases || []).some((a) => a.toLowerCase() === k)) || null; };
+const libType = (name) => libFind(name)?.type || null;
 const fmtDur = (sec) => { sec = Math.max(0, Math.round(sec || 0)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return h ? `${h}h ${m}m` : `${m}:${String(s).padStart(2, '0')}`; };
 const fmtClock = (sec) => { sec = Math.max(0, Math.round(sec)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; };
 const setStr = (s, type) => type === 'cardio'
@@ -1145,8 +1146,8 @@ function exercisePicker(onPick) {
     const q = m.querySelector('#exq');
     const draw = () => {
       const term = q.value.trim().toLowerCase();
-      const list = lib.filter((e) => (cat === 'All' || e.category === cat) && (!term || e.name.toLowerCase().includes(term)));
-      const exact = lib.some((e) => e.name.toLowerCase() === term);
+      const list = lib.filter((e) => (cat === 'All' || e.category === cat) && (!term || e.name.toLowerCase().includes(term) || (e.aliases || []).some((a) => a.toLowerCase().includes(term))));
+      const exact = !!libFind(term);
       m.querySelector('#exres').innerHTML = (term && !exact ? `<button type="button" class="exitem custom" data-custom="strength">+ Add "${esc(q.value.trim())}" (weight × reps)</button>
         <button type="button" class="exitem custom" data-custom="cardio">+ Add "${esc(q.value.trim())}" (time / distance)</button>` : '')
         + list.map((e) => `<button type="button" class="exitem" data-pick="${esc(e.name)}" data-type="${e.type}"><span>${esc(e.name)}</span><small>${esc(e.category)}${e.type === 'cardio' ? ' · time/distance' : ''}</small></button>`).join('')
