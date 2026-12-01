@@ -145,6 +145,13 @@ addColumn('users', 'status', "TEXT NOT NULL DEFAULT 'active'");
 addColumn('users', 'applied_at', 'TEXT');
 addColumn('users', 'reviewed_at', 'TEXT');
 addColumn('profiles', 'days_available', 'INTEGER');
+// v3: intake form and waiver at sign-up
+addColumn('profiles', 'training_history', 'TEXT');
+addColumn('profiles', 'equipment', 'TEXT');
+addColumn('profiles', 'parq', 'TEXT');          // JSON: { answers: {key: bool}, flagged: bool }
+addColumn('profiles', 'waiver_name', 'TEXT');
+addColumn('profiles', 'waiver_signed_at', 'TEXT');
+addColumn('profiles', 'waiver_version', 'TEXT');
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);

@@ -27,6 +27,18 @@ function requireClientSelf(user, clientId) {
 // =====================================================================
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 const EXPERIENCE = ['Beginner', 'Intermediate', 'Advanced'];
+const EQUIPMENT = ['Full gym', 'Home dumbbells', 'Barbell and rack', 'Kettlebells', 'Bands', 'Bodyweight only'];
+// Health screening questions (PAR-Q style). Any "yes" flags the application for Professor to review before training starts.
+const PARQ = [
+  ['heart', 'Has a doctor ever said you have a heart condition or high blood pressure?'],
+  ['chest_pain', 'Do you feel pain in your chest at rest, during daily activities, or when you exercise?'],
+  ['dizzy', 'Do you lose balance from dizziness, or have you lost consciousness in the last 12 months?'],
+  ['chronic', 'Have you been diagnosed with another chronic medical condition (other than heart disease or high blood pressure)?'],
+  ['meds', 'Are you currently taking prescribed medication for a chronic medical condition?'],
+  ['joint', 'Do you have a bone, joint, or soft tissue problem that could be made worse by becoming more active?'],
+  ['supervised', 'Has a doctor ever said you should only do medically supervised physical activity?'],
+];
+const WAIVER_VERSION = 'draft-2026-12-01';
 
 function signup(body) {
   // Honeypot: real people never see or fill this field. Pretend success, store nothing.
@@ -44,6 +56,21 @@ function signup(body) {
   if (!goal || goal.length > 500) errors.push('Tell us your main goal (up to 500 characters).');
   if (!EXPERIENCE.includes(experience)) errors.push('Pick your training experience.');
   if (days === null || !Number.isInteger(days) || days < 1 || days > 7) errors.push('Days per week must be 1-7.');
+  const history = str(body.training_history); const injuries = str(body.injuries); const medical = str(body.medical);
+  const equipment = (Array.isArray(body.equipment) ? body.equipment : String(body.equipment || '').split(',')).map((x) => String(x).trim()).filter((x) => EQUIPMENT.includes(x));
+  const answers = {}; const pq = body.parq || {};
+  for (const [k] of PARQ) {
+    if (pq[k] === true || pq[k] === 'yes') answers[k] = true; else if (pq[k] === false || pq[k] === 'no') answers[k] = false;
+    else { errors.push('Answer every health screening question.'); break; }
+  }
+  const flagged = Object.values(answers).some(Boolean);
+  const waiverName = str(body.waiver_name);
+  if (!history || history.length > 1000) errors.push('Tell us about your training history (up to 1000 characters).');
+  if (!equipment.length) errors.push('Pick the equipment you have access to.');
+  if (injuries && injuries.length > 1000) errors.push('Injuries can be up to 1000 characters.');
+  if (medical && medical.length > 1000) errors.push('Medical notes can be up to 1000 characters.');
+  if (body.waiver_accept !== true && body.waiver_accept !== 'on') errors.push('Read and accept the waiver.');
+  if (!waiverName || waiverName.toLowerCase() !== (name || '').toLowerCase()) errors.push('Sign the waiver by typing your full name exactly as entered above.');
   if (errors.length) throw bad(errors.join(' '));
   if (db.prepare('SELECT 1 FROM users WHERE lower(email) = lower(?)').get(email)) {
     throw new HttpError(409, 'An account with that email already exists. Try signing in.');
@@ -53,8 +80,10 @@ function signup(body) {
     const info = db.prepare(`INSERT INTO users (email, password_hash, role, name, coach_id, status, applied_at)
       VALUES (?, ?, 'client', ?, NULL, 'pending', datetime('now'))`).run(email, S.hashPassword(password), name);
     const id = Number(info.lastInsertRowid);
-    db.prepare(`INSERT INTO profiles (user_id, age, height_in, start_weight, goal_summary, experience, days_available, training_schedule, status)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'onboarding')`).run(id, age, height, weight, goal, experience, days, `${days} days a week available`);
+    db.prepare(`INSERT INTO profiles (user_id, age, height_in, start_weight, goal_summary, experience, days_available, training_schedule,
+        training_history, equipment, injuries, medical, parq, waiver_name, waiver_signed_at, waiver_version, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), ?, 'onboarding')`).run(id, age, height, weight, goal, experience, days,
+      `${days} days a week available`, history, equipment.join(', '), injuries, medical, JSON.stringify({ answers, flagged }), waiverName, WAIVER_VERSION);
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
   return { ok: true, pending: true, ...S.login(email, password) };
@@ -62,8 +91,14 @@ function signup(body) {
 
 function listApplications(coach) {
   requireCoach(coach);
-  return db.prepare(`SELECT u.id, u.name, u.email, u.applied_at, p.age, p.height_in, p.start_weight, p.goal_summary, p.experience, p.days_available
-    FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE u.role = 'client' AND u.status = 'pending' ORDER BY u.applied_at`).all();
+  return db.prepare(`SELECT u.id, u.name, u.email, u.applied_at, p.age, p.height_in, p.start_weight, p.goal_summary, p.experience, p.days_available,
+      p.training_history, p.equipment, p.injuries, p.medical, p.parq, p.waiver_name, p.waiver_signed_at
+    FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE u.role = 'client' AND u.status = 'pending' ORDER BY u.applied_at`).all()
+    .map((a) => {
+      let pq = null; try { pq = JSON.parse(a.parq || 'null'); } catch { pq = null; }
+      const yes = pq ? PARQ.filter(([k]) => pq.answers && pq.answers[k]).map(([, q]) => q) : [];
+      return { ...a, parq: undefined, health_flagged: !!(pq && pq.flagged), health_yes: yes };
+    });
 }
 function pendingFor(coach, id) {
   requireCoach(coach);
@@ -342,7 +377,7 @@ function seedAmariHabits() {
 }
 
 module.exports = {
-  EXERCISE_LIBRARY, signup, listApplications, approveApplication, declineApplication,
+  EXERCISE_LIBRARY, PARQ, EQUIPMENT, WAIVER_VERSION, signup, listApplications, approveApplication, declineApplication,
   listHabits, createHabit, updateHabit, removeHabit, logHabit, habitsFor,
   saveWorkout, getWorkout, listWorkouts, deleteWorkout, lastPerformance, exerciseHistory, personalRecords, workoutSummaryForClient,
   seedAmariHabits, serverToday,

@@ -131,7 +131,7 @@ function setClientLogin(coach, clientId, body) {
 
 const PROFILE_FIELDS = ['age', 'sex', 'height_in', 'start_weight', 'start_body_fat', 'goal_summary',
   'training_schedule', 'experience', 'injuries', 'medical', 'occupation', 'sleep', 'stress',
-  'preferences', 'motivation', 'phone', 'status'];
+  'preferences', 'motivation', 'phone', 'status', 'training_history', 'equipment'];
 const NUM_FIELDS = new Set(['age', 'height_in', 'start_weight', 'start_body_fat']);
 
 function getProfile(user, clientId) {

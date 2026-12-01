@@ -594,8 +594,8 @@ async function viewMessages(el, id, isCoach) {
 // ---------- Profile ----------
 const PROFILE_FORM = [['age', 'Age', 'number'], ['sex', 'Sex'], ['height_in', 'Height (in)', 'number'], ['phone', 'Phone'],
   ['start_weight', 'Starting weight (lb)', 'number'], ['start_body_fat', 'Starting body fat (%)', 'number'], ['occupation', 'Occupation'],
-  ['experience', 'Training experience'], ['training_schedule', 'Training schedule'], ['sleep', 'Typical sleep'], ['stress', 'Stress level'],
-  ['goal_summary', 'Goals in their words', 'area'], ['motivation', 'Motivation / why', 'area'], ['injuries', 'Injuries & limitations', 'area'],
+  ['experience', 'Training experience'], ['training_schedule', 'Training schedule'], ['equipment', 'Equipment access'], ['sleep', 'Typical sleep'], ['stress', 'Stress level'],
+  ['goal_summary', 'Goals in their words', 'area'], ['motivation', 'Motivation / why', 'area'], ['training_history', 'Training history', 'area'], ['injuries', 'Injuries & limitations', 'area'],
   ['medical', 'Medical notes', 'area'], ['preferences', 'Food preferences / restrictions', 'area']];
 async function viewProfile(el, id, isCoach) {
   const p = await api(`/clients/${id}/profile`);
@@ -702,6 +702,22 @@ async function coachOverview(el, id, _c, o) {
 // =====================================================================
 // v2: member sign-up
 // =====================================================================
+const JOIN_EQUIPMENT = ['Full gym', 'Home dumbbells', 'Barbell and rack', 'Kettlebells', 'Bands', 'Bodyweight only'];
+const JOIN_PARQ = [
+  ['heart', 'Has a doctor ever said you have a heart condition or high blood pressure?'],
+  ['chest_pain', 'Do you feel pain in your chest at rest, during daily activities, or when you exercise?'],
+  ['dizzy', 'Do you lose balance from dizziness, or have you lost consciousness in the last 12 months?'],
+  ['chronic', 'Have you been diagnosed with another chronic medical condition (other than heart disease or high blood pressure)?'],
+  ['meds', 'Are you currently taking prescribed medication for a chronic medical condition?'],
+  ['joint', 'Do you have a bone, joint, or soft tissue problem that could be made worse by becoming more active?'],
+  ['supervised', 'Has a doctor ever said you should only do medically supervised physical activity?'],
+];
+// DRAFT waiver text. Professor should have it reviewed (ideally by an attorney) before real clients sign.
+const JOIN_WAIVER = `I am voluntarily taking part in personal training and fitness coaching with Pantheon Fitness, in person and/or online. I understand that exercise involves risks, including muscle strains, joint injuries, cardiovascular events, and in rare cases serious injury or death.
+
+I confirm that the health information I have given is true and complete, that I will tell my coach about any change in my health, and that I will stop exercising and seek help if I feel pain, dizziness, or shortness of breath. Where my answers or my health call for it, I will get clearance from a physician before starting.
+
+I assume the risks of participating and release Pantheon Fitness and its coaches from liability for injuries arising from my participation, except where caused by gross negligence or willful misconduct. Coaching guidance is not medical advice.`;
 function renderSignup() {
   destroyCharts();
   $app.innerHTML = `<div class="login-wrap hero-wrap">${heroPanel('Join the Pantheon', 'Apply for coaching with Professor.')}<div class="card login join">
@@ -722,16 +738,34 @@ function renderSignup() {
       <label>Training experience</label><div class="seg" data-seg="experience">${['Beginner', 'Intermediate', 'Advanced'].map((x) => `<button type="button" data-v="${x}">${x}</button>`).join('')}</div>
       <label style="margin-top:12px">Days per week you can train</label><div class="seg" data-seg="days_per_week">${[1, 2, 3, 4, 5, 6, 7].map((x) => `<button type="button" data-v="${x}">${x}</button>`).join('')}</div>
       <input type="hidden" name="experience"><input type="hidden" name="days_per_week">
+      <h3 style="margin:20px 0 6px">Training background</h3>
+      <label>Training history<textarea name="training_history" maxlength="1000" required placeholder="What have you done before? Sports, lifting, classes, how long, and any recent breaks"></textarea></label>
+      <label>Equipment you can use (pick all that apply)</label><div class="seg multi" data-multi="equipment" style="flex-wrap:wrap">${JOIN_EQUIPMENT.map((x) => `<button type="button" data-v="${x}" style="flex:1 1 40%">${x}</button>`).join('')}</div>
+      <h3 style="margin:20px 0 6px">Health screening</h3>
+      <p class="muted small">Answer honestly. A "yes" doesn't rule you out; it tells Professor to check in with you (and possibly your doctor) before training starts.</p>
+      ${JOIN_PARQ.map(([k, q]) => `<div style="margin:8px 0"><div class="small">${q}</div><div class="seg" data-seg="parq_${k}" style="max-width:220px;margin-top:4px"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button></div><input type="hidden" name="parq_${k}"></div>`).join('')}
+      <label>Injuries or limitations (optional)<textarea name="injuries" maxlength="1000" placeholder="Past or current injuries, surgeries, pain with certain movements"></textarea></label>
+      <label>Medical notes (optional)<textarea name="medical" maxlength="1000" placeholder="Conditions, medications, pregnancy, anything Professor should know"></textarea></label>
+      <h3 style="margin:20px 0 6px">Waiver</h3>
+      <div class="card small" style="max-height:180px;overflow:auto;white-space:pre-wrap;margin:0 0 8px">${esc(JOIN_WAIVER)}</div>
+      <label class="row" style="gap:8px;align-items:center"><input type="checkbox" name="waiver_accept" style="width:auto"> I have read and accept this waiver.</label>
+      <label>Signature (type your full name)<input name="waiver_name" autocomplete="name" maxlength="80" required></label>
       <div id="joinErr" class="err-box" hidden></div>
       <button class="big" style="width:100%;margin-top:16px" id="joinBtn">Submit application</button>
     </form>
     <p class="small" style="text-align:center;margin:14px 0 0">Already a member? <a href="#/">Sign in</a></p>
   </div></div>`;
   const f = document.getElementById('joinForm');
-  f.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
+  f.querySelectorAll('.seg:not(.multi)').forEach((seg) => seg.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
     f.elements[seg.dataset.seg].value = b.dataset.v;
+  }));
+  const picked = new Set();
+  f.querySelectorAll('.seg.multi').forEach((seg) => seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (picked.has(b.dataset.v)) picked.delete(b.dataset.v); else picked.add(b.dataset.v);
+    b.classList.toggle('on', picked.has(b.dataset.v));
   }));
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -743,8 +777,15 @@ function renderSignup() {
     if (!d.age) problems.push('Enter your age.'); if (!d.weight) problems.push('Enter your weight.');
     if (!d.goal.trim()) problems.push('Tell us your main goal.');
     if (!d.experience) problems.push('Pick your training experience.'); if (!d.days_per_week) problems.push('Pick days per week.');
+    if (!(d.training_history || '').trim()) problems.push('Tell us about your training history.');
+    if (!picked.size) problems.push('Pick the equipment you can use.');
+    if (JOIN_PARQ.some(([k]) => !d['parq_' + k])) problems.push('Answer every health screening question.');
+    const accepted = f.elements.waiver_accept.checked;
+    if (!accepted) problems.push('Read and accept the waiver.');
+    if ((d.waiver_name || '').trim().toLowerCase() !== d.name.trim().toLowerCase()) problems.push('Sign the waiver by typing your full name exactly as above.');
     if (problems.length) { err.hidden = false; err.textContent = problems.join(' '); return; }
-    const body = { ...d, height_in: Number(d.ft) * 12 + Number(d.in), age: Number(d.age), days_per_week: Number(d.days_per_week) };
+    const parq = {}; JOIN_PARQ.forEach(([k]) => { parq[k] = d['parq_' + k] === 'yes'; delete d['parq_' + k]; });
+    const body = { ...d, parq, equipment: [...picked], waiver_accept: accepted, height_in: Number(d.ft) * 12 + Number(d.in), age: Number(d.age), days_per_week: Number(d.days_per_week) };
     delete body.ft; delete body.in;
     btn.disabled = true; btn.textContent = 'Sending…';
     try {
@@ -778,6 +819,12 @@ async function coachMembers(el) {
         <div><span class="muted">Weight</span><br><b>${n(a.start_weight, 1)} lb</b></div><div><span class="muted">Experience</span><br><b>${esc(a.experience)}</b></div>
         <div><span class="muted">Days / week</span><br><b>${n(a.days_available)}</b></div></div>
       <p><b>Goal:</b> ${esc(a.goal_summary)}</p>
+      ${a.health_flagged ? `<div class="banner" style="border-color:#c0392b"><b>Health screening flag.</b> Answered yes to:<ul style="margin:6px 0 0 18px">${a.health_yes.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>Consider asking for physician clearance before training.</div>` : (a.waiver_signed_at ? '<div class="small muted">Health screening: all no.</div>' : '')}
+      ${a.training_history ? `<p class="small"><b>Training history:</b> ${esc(a.training_history)}</p>` : ''}
+      ${a.equipment ? `<p class="small"><b>Equipment:</b> ${esc(a.equipment)}</p>` : ''}
+      ${a.injuries ? `<p class="small"><b>Injuries:</b> ${esc(a.injuries)}</p>` : ''}
+      ${a.medical ? `<p class="small"><b>Medical:</b> ${esc(a.medical)}</p>` : ''}
+      ${a.waiver_signed_at ? `<div class="small muted">Waiver signed by ${esc(a.waiver_name)} · ${fmtTime(a.waiver_signed_at)}</div>` : '<div class="small muted">No waiver on file (applied before the intake form).</div>'}
       <div class="row"><button data-approve="${a.id}">Approve</button><button class="danger" data-decline="${a.id}">Decline</button></div></div>`).join('')}</div>`
       : '<div class="empty">No pending applications. Share the Join page: <b>' + esc(location.origin) + '/#/join</b></div>'}`;
   el.querySelectorAll('[data-approve]').forEach((b) => b.onclick = run(async () => {
