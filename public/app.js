@@ -9,6 +9,7 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 const fmtDate = (d) => d ? new Date(d + (d.length === 10 ? 'T12:00:00' : 'Z')).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
 const fmtTime = (d) => d ? new Date(d.replace(' ', 'T') + 'Z').toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+const localDay = (ts) => { if (!ts) return ''; const t = String(ts).replace(' ', 'T'); const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(t) ? t : t + 'Z'); return isNaN(d) ? String(ts).slice(0, 10) : d.toLocaleDateString('en-CA'); };
 const n = (v, dp = 0) => (v === null || v === undefined || v === '' ? '–' : Number(v).toFixed(dp).replace(/\.0+$/, ''));
 const formData = (form) => Object.fromEntries(new FormData(form).entries());
 function toast(msg, err) {
@@ -30,7 +31,11 @@ const run = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast(
 function destroyCharts() { state.charts.forEach((c) => c.destroy()); state.charts = []; if (state.ticker) { clearInterval(state.ticker); state.ticker = null; } }
 function chart(canvas, cfg) {
   if (!window.Chart || !canvas) return;
-  Chart.defaults.color = '#9b978c'; Chart.defaults.borderColor = '#2c2c35';
+  Chart.defaults.color = '#bcb4a6'; Chart.defaults.borderColor = 'rgba(241,235,224,.08)';
+  Chart.defaults.font.family = 'Montserrat, system-ui, sans-serif';
+  Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(37,37,39,.96)'; Chart.defaults.plugins.tooltip.borderColor = '#B68D4D';
+  Chart.defaults.plugins.tooltip.borderWidth = 1; Chart.defaults.plugins.tooltip.titleColor = '#d8b77c';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
   state.charts.push(new Chart(canvas, cfg));
 }
 function scale(name, value, max = 5) {
@@ -45,6 +50,120 @@ function bindScales(root) {
     s.querySelector('input').value = b.dataset.v;
   }));
 }
+// ---------- Olympian visuals: laurels, medals, colonnade, spinner, celebrations ----------
+const GOLD_DEFS = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3c793"/><stop offset=".5" stop-color="#B68D4D"/><stop offset="1" stop-color="#8a6a3a"/></linearGradient>`;
+let svgSeq = 0;
+function laurelPaths({ cx = 50, cy = 50, r = 40, from = 22, to = 158, count = 8, leaf = 7, fill = 'currentColor' } = {}) {
+  const out = []; const f = (v) => v.toFixed(2);
+  for (const side of [-1, 1]) {
+    const pts = [];
+    for (let i = 0; i <= 20; i++) { const a = (from + (to - from) * i / 20) * Math.PI / 180; pts.push(`${f(cx + side * r * Math.sin(a))} ${f(cy + r * Math.cos(a))}`); }
+    out.push(`<path d="M${pts.join(' L')}" fill="none" stroke="${fill}" stroke-width="${f(leaf * 0.16)}" stroke-linecap="round"/>`);
+    for (let i = 0; i < count; i++) {
+      const a = (from + (to - from) * (i + 0.5) / count) * Math.PI / 180;
+      const x = cx + side * r * Math.sin(a), y = cy + r * Math.cos(a);
+      const tan = Math.atan2(-Math.sin(a), side * Math.cos(a)) * 180 / Math.PI;
+      const size = leaf * (1 - 0.35 * i / count);
+      for (const k of [-1, 1]) {
+        const ox = x + Math.cos((tan + k * 90) * Math.PI / 180) * size * 0.45, oy = y + Math.sin((tan + k * 90) * Math.PI / 180) * size * 0.45;
+        out.push(`<ellipse cx="${f(ox)}" cy="${f(oy)}" rx="${f(size)}" ry="${f(size * 0.38)}" transform="rotate(${f(tan + k * 36)} ${f(ox)} ${f(oy)})" fill="${fill}"/>`);
+      }
+    }
+  }
+  return out.join('');
+}
+/** A number or label framed by a small gold laurel wreath (habit streaks, PR badges). */
+function laurelBadge(content, { size = 44, cls = '' } = {}) {
+  const id = 'lg' + (++svgSeq);
+  return `<span class="laurel-badge ${cls}" style="--s:${size}px"><svg viewBox="0 0 100 100" aria-hidden="true"><defs>${GOLD_DEFS(id)}</defs>${laurelPaths({ r: 38, leaf: 10, count: 6, fill: `url(#${id})` })}</svg><b>${content}</b></span>`;
+}
+function colonnade(cols = 9) {
+  const w = 600, step = w / cols; let c = '';
+  for (let i = 0; i < cols; i++) {
+    const x = step * i + step / 2;
+    c += `<rect x="${x - 11}" y="10" width="22" height="4"/><rect x="${x - 8}" y="15" width="16" height="2" fill="#F1EBE0" opacity=".8"/>`;
+    for (const k of [-6, -2, 2, 6]) c += `<rect x="${x + k - 1.1}" y="18" width="2.2" height="21" fill="#F1EBE0" opacity=".8"/>`;
+    c += `<rect x="${x - 9}" y="40" width="18" height="2.5"/>`;
+  }
+  return `<div class="colonnade" role="presentation"><svg viewBox="0 0 ${w} 52" preserveAspectRatio="none" aria-hidden="true"><defs>${GOLD_DEFS('colG')}</defs><g fill="url(#colG)" opacity=".7"><rect x="0" y="4" width="${w}" height="4"/>${c}<rect x="0" y="44" width="${w}" height="4"/></g></svg></div>`;
+}
+const SPIN = '<div class="loading"><div class="spinner" role="status" aria-label="Loading"></div></div>';
+const GLYPHS = {
+  hermes: '<path d="M30 58c10-2 18-8 22-18-6 2-12 2-18 0 8-2 14-6 18-12-6 1-12 0-16-3 10 0 18-4 22-10 4 14-2 32-14 40-4 3-9 4-14 3z"/><path d="M58 30l14 34" stroke-width="5" stroke-linecap="round" fill="none"/>',
+  poseidon: '<path d="M50 22v56M34 26v16c0 6 7 10 16 10s16-4 16-10V26" fill="none" stroke-width="5" stroke-linecap="round"/><path d="M34 20l-4 8h8zM50 16l-4 8h8zM66 20l-4 8h8z"/>',
+  athena: '<circle cx="40" cy="46" r="9" fill="none" stroke-width="5"/><circle cx="60" cy="46" r="9" fill="none" stroke-width="5"/><path d="M28 32l10 6M72 32l-10 6M46 60l4 6 4-6z" stroke-width="3"/><path d="M30 64c6 10 34 10 40 0" fill="none" stroke-width="4" stroke-linecap="round"/>',
+  apollo: '<circle cx="50" cy="50" r="12"/>' + Array.from({ length: 12 }, (_, i) => { const a = i * 30 * Math.PI / 180; return `<path d="M${(50 + Math.cos(a) * 18).toFixed(1)} ${(50 + Math.sin(a) * 18).toFixed(1)}L${(50 + Math.cos(a) * 27).toFixed(1)} ${(50 + Math.sin(a) * 27).toFixed(1)}" stroke-width="4" stroke-linecap="round"/>`; }).join(''),
+  atlas: '<circle cx="50" cy="40" r="17" fill="none" stroke-width="4"/><ellipse cx="50" cy="40" rx="7" ry="17" fill="none" stroke-width="3"/><path d="M33 40h34" stroke-width="3"/><path d="M28 80c4-12 12-18 22-18s18 6 22 18" fill="none" stroke-width="5" stroke-linecap="round"/>',
+  hercules: '<path d="M40 78l6-40c1-8 14-8 15 0l1 8c1 6-3 8-6 6l-4 26z"/>',
+  nike: '<path d="M22 60c14 0 26-8 34-22 4 8 12 12 22 10-8 10-20 16-34 16-8 0-16-2-22-4z"/><path d="M46 34c4-6 10-10 18-12-2 6-6 10-12 12"/>',
+};
+function medalSVG(key, tier, size = 88) {
+  const id = 'md' + (++svgSeq);
+  const pal = { gold: ['#f1e2bf', '#c9a263', '#7d5d2c'], silver: ['#ffffff', '#c9cdd2', '#6f747a'], bronze: ['#f2c6a0', '#c27a42', '#6b3a17'], locked: ['#66625c', '#45423e', '#2c2b2a'] }[tier || 'locked'];
+  const ink = tier ? '#2a2117' : '#77726a';
+  return `<svg class="medal ${tier || 'locked'}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><defs>${GOLD_DEFS(id + 'g')}
+    <radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${pal[0]}"/><stop offset=".55" stop-color="${pal[1]}"/><stop offset="1" stop-color="${pal[2]}"/></radialGradient></defs>
+    ${laurelPaths({ r: 44, leaf: 9, count: 7, fill: tier ? `url(#${id}g)` : '#57534d' })}
+    <circle cx="50" cy="50" r="31" fill="url(#${id})" stroke="${tier ? '#F1EBE0' : '#66625c'}" stroke-opacity=".6" stroke-width="1.5"/>
+    <circle cx="50" cy="50" r="26" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="1.2"/>
+    <g transform="translate(50 50) scale(.56) translate(-50 -50)" fill="${ink}" stroke="${ink}" fill-opacity=".85" stroke-opacity=".85">${GLYPHS[key] || ''}</g></svg>`;
+}
+const tierLabel = (t) => (t ? t[0].toUpperCase() + t.slice(1) : 'Locked');
+function celebrate(items) {
+  if (!items || !items.length) return Promise.resolve();
+  return new Promise((resolve) => {
+    let i = 0;
+    const bg = document.createElement('div'); bg.className = 'celebrate'; bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-modal', 'true'); bg.setAttribute('aria-live', 'assertive');
+    const draw = () => {
+      const t = items[i];
+      bg.innerHTML = `<div class="celebrate-card"><div class="sparks" aria-hidden="true">${Array.from({ length: 14 }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</div>
+        <div class="small muted caps">A new honor from Olympus</div>${medalSVG(t.key, t.tier, 150)}
+        <h2>${esc(t.name)} · ${tierLabel(t.tier)}</h2><div class="gold caps small">${esc(t.title)}</div><p class="muted">${esc(t.desc)}: <b>${n(t.value)}</b> ${esc(t.unit)}</p>
+        <button class="big" id="celebOk">${i < items.length - 1 ? 'Next honor' : 'Glorious!'}</button></div>`;
+      bg.querySelector('#celebOk').onclick = () => { i++; if (i < items.length) draw(); else { bg.remove(); resolve(); } };
+      setTimeout(() => bg.querySelector('#celebOk')?.focus(), 50);
+    };
+    draw(); document.body.appendChild(bg);
+    if (navigator.vibrate) { try { navigator.vibrate([30, 60, 30]); } catch { /* ignore */ } }
+  });
+}
+let trophyCheck = null;
+/** Client only: fetch trophies, celebrate newly earned tiers, then mark them seen. */
+function checkTrophies() {
+  if (!state.user || state.user.role !== 'client' || (state.user.status || 'active') !== 'active') return Promise.resolve();
+  if (trophyCheck) return trophyCheck;
+  trophyCheck = (async () => {
+    try {
+      const r = await api(`/clients/${state.user.id}/trophies`);
+      if (r.new && r.new.length && !document.querySelector('.celebrate')) { await api(`/clients/${state.user.id}/trophies/seen`, { method: 'POST' }); await celebrate(r.new); }
+    } catch { /* non-critical */ } finally { trophyCheck = null; }
+  })();
+  return trophyCheck;
+}
+function trophyGrid(r) {
+  return `<div class="trophy-grid">${r.trophies.map((t) => `<div class="trophy ${t.tier ? 'earned ' + t.tier : 'locked'}">
+    ${medalSVG(t.key, t.tier, 96)}
+    <div class="tname">${esc(t.name)}</div><div class="ttitle">${esc(t.title)}</div>
+    <div class="tier-pill ${t.tier || ''}">${tierLabel(t.tier)}</div>
+    <div class="small muted tdesc">${esc(t.desc)}</div>
+    <div class="tval"><b>${n(t.value)}</b> ${esc(t.unit)}${t.next ? ` <span class="muted">/ ${n(t.next.threshold)} for ${t.next.tier}</span>` : ' <span class="gold">· max tier</span>'}</div>
+    ${t.next ? `<div class="bar thin"><i style="width:${t.progress}%"></i></div>` : ''}
+    ${t.note ? `<div class="small muted">${esc(t.note)}</div>` : !t.applicable ? '<div class="small muted">Needs a matching habit from Professor</div>' : ''}
+    <div class="tiers">${t.tiers.map((x) => `<span class="${x.tier} ${x.earned ? 'on' : ''}" title="${tierLabel(x.tier)}: ${x.threshold} ${esc(t.unit)}">${x.threshold}</span>`).join('')}</div>
+  </div>`).join('')}</div>`;
+}
+async function viewTrophies(el, id, isCoach) {
+  const r = await api(`/clients/${id}/trophies`);
+  el.innerHTML = `${isCoach ? '' : '<h1>Hall of Olympus</h1><p class="muted">Earn the favor of the gods. Bronze, silver and gold honors unlock from your habits, journal and training.</p>'}
+    <div class="olympus-head">${laurelBadge(String(r.earned), { size: 64 })}<div><b>${r.earned} of ${r.total}</b> honors earned</div></div>
+    ${trophyGrid(r)}`;
+  if (!isCoach && r.new && r.new.length) { await api(`/clients/${id}/trophies/seen`, { method: 'POST' }); celebrate(r.new); }
+}
+function heroPanel(title, sub) {
+  return `<div class="hero" aria-hidden="true"><img src="/img/hero-apollo-560.webp" srcset="/img/hero-apollo-560.webp 560w, /img/hero-apollo.webp 1100w" sizes="(max-width: 820px) 100vw, 55vw" alt="" width="1100" height="796" decoding="async" fetchpriority="high">
+    <div class="hero-glow"></div><div class="hero-copy"><div class="hero-title">${esc(title)}</div>${sub ? `<div class="hero-sub">${esc(sub)}</div>` : ''}</div></div>`;
+}
+
 function modal(html, onMount) {
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="card modal">${html}</div>`;
@@ -91,7 +210,7 @@ function signOut(silent) {
 function renderLogin() {
   destroyCharts();
   const demos = state.config.demoLogins || [];
-  $app.innerHTML = `<div class="login-wrap"><div class="card login">
+  $app.innerHTML = `<div class="login-wrap hero-wrap">${heroPanel('Forge your legend', 'Coaching, training and habits with Professor.')}<div class="card login">
     <div class="brand"><img src="/logo.svg" alt=""><div><b>PANTHEON FITNESS</b><span>COACH · CLIENT PORTAL</span></div></div>
     <form id="loginForm">
       <label>Email<input name="email" type="email" autocomplete="username" required></label>
@@ -114,7 +233,7 @@ function renderLogin() {
 }
 
 // ---------- shell ----------
-const CLIENT_NAV = [['home', 'Today'], ['workout', 'Workout'], ['progress', 'Goals & Progress'], ['program', 'My Program'], ['nutrition', 'Nutrition'],
+const CLIENT_NAV = [['home', 'Today'], ['workout', 'Workout'], ['trophies', 'Olympus'], ['progress', 'Goals & Progress'], ['program', 'My Program'], ['nutrition', 'Nutrition'],
   ['checkins', 'Check-ins'], ['journal', 'Daily Journal'], ['messages', 'Messages'], ['profile', 'My Profile']];
 const COACH_TABS = [['overview', 'Overview'], ['profile', 'Profile'], ['progress', 'Goals & Progress'], ['program', 'Program'],
   ['habits', 'Habits'], ['workouts', 'Workouts'], ['nutrition', 'Nutrition'], ['checkins', 'Check-ins'], ['journal', 'Journal'], ['messages', 'Messages']];
@@ -164,11 +283,12 @@ async function renderClient(parts) {
   const me = await api('/me'); state.user = me.user;
   if (me.user.status !== 'active') return renderPending();
   const nav = CLIENT_NAV.map(([k, label]) => `<a href="#/${k}" class="${k === tab ? 'active' : ''}">${label}${k === 'messages' && me.unread ? `<span class="badge">${me.unread}</span>` : ''}</a>`).join('');
-  const main = shell(nav, '<div class="muted">Loading…</div>');
+  const main = shell(nav, SPIN);
   const id = state.user.id;
   const views = { home: viewHome, progress: viewProgress, program: viewProgram, nutrition: viewNutrition, checkins: viewCheckins,
     journal: viewJournal, messages: viewMessages, profile: viewProfile };
   if (tab === 'workout') return viewWorkout(main, id, false, parts.slice(1));
+  if (tab === 'trophies') return viewTrophies(main, id, false);
   await (views[tab] || viewHome)(main, id, false);
 }
 
@@ -201,6 +321,7 @@ async function viewHome(el, id) {
     </div>
     <div class="card section" style="margin-top:16px"><h2>Goals</h2>${goalsList(o.goals)}</div>`;
   await renderHabitChecklist(el.querySelector('#habitsCard'), id);
+  checkTrophies();
 }
 function programPreview(p) {
   const days = p.days || []; if (!days.length) return '';
@@ -250,11 +371,11 @@ async function viewProgress(el, id, isCoach) {
   const line = (key, color, goal) => {
     const pts = meas.filter((m) => m[key] != null);
     const ds = [{ label: key, data: pts.map((m) => m[key]), borderColor: color, backgroundColor: color + '33', fill: true, tension: .3, pointRadius: 3 }];
-    if (goal) ds.push({ label: 'Target', data: pts.map(() => goal.target_value), borderColor: '#9b978c', borderDash: [6, 6], pointRadius: 0 });
+    if (goal) ds.push({ label: 'Target', data: pts.map(() => goal.target_value), borderColor: '#a39b8e', borderDash: [6, 6], pointRadius: 0 });
     return { type: 'line', data: { labels: pts.map((m) => fmtDate(m.date)), datasets: ds }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: false } } } };
   };
-  chart(el.querySelector('#cw'), line('weight', '#d4af37', goals.find((g) => g.metric === 'weight' && g.status === 'active')));
-  chart(el.querySelector('#cb'), line('body_fat', '#f1d67a', goals.find((g) => g.metric === 'body_fat' && g.status === 'active')));
+  chart(el.querySelector('#cw'), line('weight', '#B68D4D', goals.find((g) => g.metric === 'weight' && g.status === 'active')));
+  chart(el.querySelector('#cb'), line('body_fat', '#d8b77c', goals.find((g) => g.metric === 'body_fat' && g.status === 'active')));
   el.querySelector('#mf').addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/clients/${id}/measurements`, { method: 'POST', body: formData(e.target) }); toast('Saved'); viewProgress(el, id, isCoach); }));
   el.querySelectorAll('[data-mdel]').forEach((b) => b.addEventListener('click', run(async () => { if (!confirm('Delete this entry?')) return; await api('/measurements/' + b.dataset.mdel, { method: 'DELETE' }); viewProgress(el, id, isCoach); })));
   const refresh = () => viewProgress(el, id, isCoach);
@@ -384,8 +505,8 @@ async function viewNutrition(el, id, isCoach, date) {
           : (showT && t.notes ? `<p class="small muted">Coach notes: ${esc(t.notes)}</p>` : '')}</div></div>`;
   const again = (dt) => viewNutrition(el, id, isCoach, dt || date);
   el.querySelector('#nd').onchange = (e) => again(e.target.value);
-  chart(el.querySelector('#nh'), { type: 'bar', data: { labels: hist.map((h) => fmtDate(h.date)), datasets: [{ data: hist.map((h) => h.calories), backgroundColor: '#d4af37aa' },
-    ...(showT && t.calories ? [{ type: 'line', data: hist.map(() => t.calories), borderColor: '#9b978c', borderDash: [6, 6], pointRadius: 0 }] : [])] }, options: { plugins: { legend: { display: false } } } });
+  chart(el.querySelector('#nh'), { type: 'bar', data: { labels: hist.map((h) => fmtDate(h.date)), datasets: [{ data: hist.map((h) => h.calories), backgroundColor: 'rgba(182,141,77,.75)' },
+    ...(showT && t.calories ? [{ type: 'line', data: hist.map(() => t.calories), borderColor: '#a39b8e', borderDash: [6, 6], pointRadius: 0 }] : [])] }, options: { plugins: { legend: { display: false } } } });
   el.querySelector('#ff').addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/clients/${id}/nutrition/food`, { method: 'POST', body: { ...formData(e.target), date } }); again(); }));
   el.querySelector('#wf').addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/clients/${id}/nutrition/water`, { method: 'POST', body: { oz: e.target.oz.value, date } }); again(); }));
   el.querySelectorAll('[data-w]').forEach((b) => b.onclick = run(async () => { await api(`/clients/${id}/nutrition/water`, { method: 'POST', body: { oz: b.dataset.w, date } }); again(); }));
@@ -425,7 +546,7 @@ async function viewCheckins(el, id, isCoach) {
   });
   cf.addEventListener('submit', run(async (e) => {
     e.preventDefault(); const btn = el.querySelector('#csub'); btn.disabled = true; btn.textContent = 'Sending…';
-    try { await api(`/clients/${id}/checkins`, { method: 'POST', body: { ...formData(cf), photos } }); toast('Check-in sent to Professor'); viewCheckins(el, id, isCoach); }
+    try { await api(`/clients/${id}/checkins`, { method: 'POST', body: { ...formData(cf), photos } }); toast('Check-in sent to Professor'); viewCheckins(el, id, isCoach); checkTrophies(); }
     finally { btn.disabled = false; btn.textContent = 'Send check-in'; }
   }));
 }
@@ -452,7 +573,7 @@ async function viewJournal(el, id, isCoach) {
   el.querySelectorAll('[data-jc]').forEach((f) => f.addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/journal/${f.dataset.jc}/comment`, { method: 'PUT', body: formData(f) }); toast('Comment saved'); })));
   const jf = el.querySelector('#jf'); if (jf) jf.addEventListener('submit', run(async (e) => {
     e.preventDefault(); const b = formData(jf); b.workout_done = jf.workout_done.checked;
-    await api(`/clients/${id}/journal/${today()}`, { method: 'PUT', body: b }); toast('Journal saved'); viewJournal(el, id, isCoach);
+    await api(`/clients/${id}/journal/${today()}`, { method: 'PUT', body: b }); toast('Journal saved'); viewJournal(el, id, isCoach); checkTrophies();
   }));
 }
 
@@ -501,7 +622,7 @@ async function renderCoach(parts) {
   const nav = `<a href="#/clients" class="${section === 'clients' ? 'active' : ''}">Clients</a>
     <a href="#/members" class="${section === 'members' ? 'active' : ''}">New members${me.pending_members ? `<span class="badge">${me.pending_members}</span>` : ''}</a>
     <a href="#/inbox" class="${section === 'inbox' ? 'active' : ''}">Inbox${me.unread ? `<span class="badge">${me.unread}</span>` : ''}</a>`;
-  const main = shell(nav, '<div class="muted">Loading…</div>');
+  const main = shell(nav, SPIN);
   if (section === 'client' && parts[1]) return coachClient(main, Number(parts[1]), parts[2] || 'overview');
   if (section === 'inbox') return coachInbox(main);
   if (section === 'members') return coachMembers(main);
@@ -517,7 +638,7 @@ async function coachRoster(el) {
     <div class="row small" style="margin-top:6px">${c.habits && c.habits.total ? `<span class="pill ${pctClass(c.habits.pct7)}">Habits 7d ${c.habits.pct7 ?? '–'}%</span><span class="muted">30d ${c.habits.pct30 ?? '–'}% · today ${c.habits.done_today}/${c.habits.total}</span>` : '<span class="muted">No habits assigned</span>'}
     <span class="muted">${c.last_workout ? 'Last workout ' + fmtDate(c.last_workout.slice(0, 10)) + ` · ${c.workouts_7d} this week` : 'No logged workouts'}</span></div></div>`;
   el.innerHTML = `<div class="row spread section"><div><h1>Clients</h1><div class="muted">Signed in as <span class="gold">${esc(state.user.display_name)}</span></div></div><button id="addC">Add client</button></div>
-    <div class="grid g3">${clients.map(card).join('') || '<div class="empty">No clients yet.</div>'}</div>`;
+    ${colonnade()}<div class="grid g3">${clients.map(card).join('') || '<div class="empty">No clients yet.</div>'}</div>`;
   el.querySelectorAll('[data-open]').forEach((c) => c.onclick = () => { location.hash = `#/client/${c.dataset.open}/overview`; });
   el.querySelector('#addC').onclick = () => modal(`<h2>Add client</h2><form class="grid g2" style="gap:0 12px">
     <label>Name<input name="name" required></label><label>Email (their login)<input name="email" type="email" required></label>
@@ -542,7 +663,7 @@ async function coachClient(el, id, tab) {
   el.innerHTML = `<a href="#/clients" class="small">← All clients</a>
     <div class="row spread" style="margin-top:8px"><h1 style="margin:0">${esc(o.client.name)}</h1>
     <span class="row"><span class="pill gold">${esc(o.profile.status || 'active')}</span></span></div>
-    <div class="tabs">${COACH_TABS.map(([k, l]) => `<a href="#/client/${id}/${k}" class="${k === tab ? 'active' : ''}">${l}${k === 'messages' && o.unread ? ` <span class="badge">${o.unread}</span>` : ''}</a>`).join('')}</div>
+    ${colonnade(12)}<div class="tabs">${COACH_TABS.map(([k, l]) => `<a href="#/client/${id}/${k}" class="${k === tab ? 'active' : ''}">${l}${k === 'messages' && o.unread ? ` <span class="badge">${o.unread}</span>` : ''}</a>`).join('')}</div>
     <div id="tab"></div>`;
   const t = el.querySelector('#tab');
   const views = { overview: coachOverview, profile: viewProfile, progress: viewProgress, program: viewProgram, nutrition: viewNutrition,
@@ -553,6 +674,8 @@ async function coachClient(el, id, tab) {
   if (tab === 'profile') {
     const box = document.createElement('div'); box.className = 'section'; t.prepend(box);
     await habitAdherenceCard(box, id);
+    const tb = document.createElement('div'); tb.className = 'card section'; tb.innerHTML = `<h2>Hall of Olympus</h2>${SPIN}`; box.after(tb);
+    const inner = document.createElement('div'); await viewTrophies(inner, id, true); tb.innerHTML = '<h2>Hall of Olympus</h2>'; tb.append(...inner.childNodes);
   }
 }
 async function coachOverview(el, id, _c, o) {
@@ -581,7 +704,7 @@ async function coachOverview(el, id, _c, o) {
 // =====================================================================
 function renderSignup() {
   destroyCharts();
-  $app.innerHTML = `<div class="login-wrap"><div class="card login join">
+  $app.innerHTML = `<div class="login-wrap hero-wrap">${heroPanel('Join the Pantheon', 'Apply for coaching with Professor.')}<div class="card login join">
     <div class="brand"><img src="/logo.svg" alt=""><div><b>JOIN PANTHEON FITNESS</b><span>NEW MEMBER APPLICATION</span></div></div>
     <p class="muted small" style="text-align:center">Tell Professor about you. Once your application is approved you'll get your own client portal.</p>
     <form id="joinForm" novalidate>
@@ -635,7 +758,7 @@ function renderPending(u) {
   destroyCharts();
   u = u || state.user || {};
   const declined = u.status === 'declined';
-  $app.innerHTML = `<div class="login-wrap"><div class="card login" style="text-align:center">
+  $app.innerHTML = `<div class="login-wrap hero-wrap">${heroPanel('Your journey begins', '')}<div class="card login" style="text-align:center">
     <div class="brand"><img src="/logo.svg" alt=""><div><b>PANTHEON FITNESS</b></div></div>
     <h2>${declined ? 'Application closed' : `Thanks${u.name ? ', ' + esc(u.name.split(' ')[0]) : ''}!`}</h2>
     <p>${declined ? 'Your application was not approved. Contact Pantheon Fitness with any questions.' : 'Professor will review your application. You\'ll get full access to your client portal as soon as it is approved.'}</p>
@@ -680,13 +803,14 @@ async function renderHabitChecklist(box, id, data) {
     <div class="small muted" style="margin:4px 0 10px">7-day ${s.pct7 ?? '–'}% · 30-day ${s.pct30 ?? '–'}%</div>
     <div class="habits">${d.habits.map((h) => `<button type="button" class="habit ${h.done_today ? 'done' : ''}" data-habit="${h.id}" aria-pressed="${h.done_today}">
       <span class="tick">${h.done_today ? '✓' : ''}</span><span class="hname">${esc(h.name)}${h.target != null ? `<small>Target ${habitTarget(h)}</small>` : ''}</span>
-      <span class="streak">${h.streak ? `🔥 ${h.streak}` : ''}<small>${h.d7.pct ?? '–'}% 7d</small></span></button>`).join('')}</div></div>`;
+      <span class="streak">${h.streak ? laurelBadge(h.streak, { size: 40 }) : ''}<small>${h.d7.pct ?? '–'}% 7d</small></span></button>`).join('')}</div></div>`;
   box.querySelectorAll('[data-habit]').forEach((b) => b.addEventListener('click', run(async () => {
     const h = d.habits.find((x) => x.id == b.dataset.habit);
     b.classList.toggle('done'); b.disabled = true;
     const nd = await api(`/habits/${h.id}/log/${today()}`, { method: 'PUT', body: { done: !h.done_today } });
     if (!h.done_today && navigator.vibrate) navigator.vibrate(15);
     renderHabitChecklist(box, id, nd);
+    checkTrophies();
   })));
 }
 function habitTable(d) {
@@ -778,7 +902,7 @@ async function workoutHome(el, id, isCoach) {
       <button class="${todayDay && todayDay.type !== 'rest' ? 'ghost' : ''} big" id="startEmpty" style="width:100%;margin-top:10px">Start empty workout</button></div>` : ''}
     <div class="grid g2">
       <div class="card"><h2>Recent workouts</h2>${workouts.length ? workouts.slice(0, 20).map((w) => `<a class="wrow" href="${base.startsWith('#/client') ? '#/client/' + id + '/workouts' : base}" data-wview="${w.id}">
-        <div class="row spread"><b>${esc(w.name)}</b><span class="small muted">${fmtDate(w.finished_at.slice(0, 10))}</span></div>
+        <div class="row spread"><b>${esc(w.name)}</b><span class="small muted">${fmtDate(localDay(w.finished_at))}</span></div>
         <div class="small muted">${fmtDur(w.duration_sec)} · ${n(w.total_volume)} lb volume · ${w.total_sets} sets${w.pr_count ? ` · <span class="gold">🏆 ${w.pr_count} PR${w.pr_count > 1 ? 's' : ''}</span>` : ''}</div>
         <div class="small">${w.exercises.map((e) => `${esc(e.exercise)} ×${e.sets}`).join(' · ')}</div></a>`).join('') : '<div class="empty">No workouts logged yet.</div>'}</div>
       <div class="card"><h2>Personal records</h2>${prList(prs, id, isCoach)}</div>
@@ -996,19 +1120,20 @@ function workoutDetailHtml(w) {
     <div class="card"><div class="muted small">Volume</div><div class="stat">${n(w.total_volume)} <small>lb</small></div></div>
     <div class="card"><div class="muted small">Sets</div><div class="stat">${w.total_sets}</div></div></div>
     ${w.exercises.map((ex) => `<div class="card section"><h3>${esc(ex.name)}</h3>${ex.sets.map((s, i) => `<div class="row spread small" style="padding:4px 0;border-bottom:1px solid var(--line)">
-      <span class="muted">Set ${i + 1}</span><span>${setStr(s, ex.type)}${s.is_pr ? ' <span class="pill gold">PR</span>' : ''}</span><span class="muted">${s.e1rm ? 'e1RM ' + n(s.e1rm, 1) : ''}</span></div>`).join('')}</div>`).join('')}`;
+      <span class="muted">Set ${i + 1}</span><span>${setStr(s, ex.type)}${s.is_pr ? ' ' + laurelBadge('PR', { size: 34, cls: 'pr' }) : ''}</span><span class="muted">${s.e1rm ? 'e1RM ' + n(s.e1rm, 1) : ''}</span></div>`).join('')}</div>`).join('')}`;
 }
 async function workoutSummary(el, id, wid) {
   const w = await api('/workouts/' + wid);
   let prs = w.prs.map((p) => ({ ...p, first: false }));
   try { const s = JSON.parse(sessionStorage.getItem('pf_last_summary') || 'null'); if (s && String(s.id) === String(wid)) prs = s.prs; } catch { /* ignore */ }
   const real = prs.filter((p) => !p.first); const firsts = prs.filter((p) => p.first);
-  el.innerHTML = `<div class="summary-hero"><div class="trophy">${real.length ? '🏆' : '💪'}</div><h1>Workout complete</h1><div class="muted">${esc(w.name)} · ${fmtDate(w.finished_at.slice(0, 10))}</div></div>
+  el.innerHTML = `<div class="summary-hero">${laurelBadge(real.length ? String(real.length) : '✓', { size: 120, cls: 'hero-laurel' })}<div class="small caps gold">${real.length ? `${real.length} new PR${real.length > 1 ? 's' : ''}` : 'Labor complete'}</div><h1>Workout complete</h1><div class="muted">${esc(w.name)} · ${fmtDate(localDay(w.finished_at))}</div></div>
     ${real.length ? `<div class="card section pr-card"><h2>New personal records</h2>${real.map((p) => `<div class="row spread" style="padding:6px 0"><b>${esc(p.exercise)}</b>
       <span>${n(p.weight, 1)}×${p.reps} · e1RM <b class="gold">${n(p.e1rm, 1)}</b>${p.previous ? ` <span class="muted small">(was ${n(p.previous, 1)})</span>` : ''}</span></div>`).join('')}</div>` : ''}
     ${firsts.length ? `<div class="card section"><h3>Baselines set</h3><div class="small muted">First time logging: ${firsts.map((p) => `${esc(p.exercise)} (e1RM ${n(p.e1rm, 1)})`).join(', ')}</div></div>` : ''}
     ${workoutDetailHtml(w)}
     <div class="grid" style="gap:8px"><a class="btn big" href="#/workout" style="text-align:center;text-decoration:none">Done</a></div>`;
+  checkTrophies();
 }
 async function workoutDetailPage(el, id, wid, isCoach) {
   const w = await api('/workouts/' + wid);
@@ -1031,15 +1156,15 @@ async function exerciseHistoryView(el, id, name, isCoach) {
       <select id="exsel" style="max-width:240px">${[...new Set([name, ...prs.map((p) => p.exercise)])].map((x) => `<option ${x === name ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
     ${hist.length ? `<div class="card section" style="margin-top:12px"><h2>${cardio ? 'Distance (mi)' : 'Estimated 1RM & top weight (lb)'}</h2><canvas id="exc" height="220"></canvas></div>
       <div class="card"><table><tr><th>Date</th>${cardio ? '<th>Time</th><th>Distance</th>' : '<th>Top weight</th><th>e1RM</th><th>Volume</th>'}<th>Sets</th></tr>
-      ${hist.slice().reverse().map((h) => `<tr><td>${fmtDate(h.finished_at.slice(0, 10))}</td>${cardio ? `<td>${Math.round(h.duration_sec / 60)} min</td><td>${n(h.distance, 2)} mi</td>`
+      ${hist.slice().reverse().map((h) => `<tr><td>${fmtDate(localDay(h.finished_at))}</td>${cardio ? `<td>${Math.round(h.duration_sec / 60)} min</td><td>${n(h.distance, 2)} mi</td>`
         : `<td>${n(h.top_weight, 1)}</td><td class="gold">${n(h.best_e1rm, 1)}</td><td>${n(h.volume)}</td>`}<td>${h.sets}</td></tr>`).join('')}</table></div>`
       : '<div class="empty" style="margin-top:12px">No history for this exercise yet.</div>'}`;
   if (hist.length) {
-    const labels = hist.map((h) => fmtDate(h.finished_at.slice(0, 10)));
+    const labels = hist.map((h) => fmtDate(localDay(h.finished_at)));
     chart(el.querySelector('#exc'), { type: 'line', data: { labels, datasets: cardio
-      ? [{ label: 'Distance', data: hist.map((h) => h.distance), borderColor: '#d4af37', backgroundColor: '#d4af3733', fill: true, tension: .3 }]
-      : [{ label: 'e1RM', data: hist.map((h) => h.best_e1rm), borderColor: '#d4af37', backgroundColor: '#d4af3733', fill: true, tension: .3 },
-        { label: 'Top weight', data: hist.map((h) => h.top_weight), borderColor: '#9b978c', borderDash: [5, 5], tension: .3 }] },
+      ? [{ label: 'Distance', data: hist.map((h) => h.distance), borderColor: '#B68D4D', backgroundColor: 'rgba(182,141,77,.18)', fill: true, tension: .3 }]
+      : [{ label: 'e1RM', data: hist.map((h) => h.best_e1rm), borderColor: '#B68D4D', backgroundColor: 'rgba(182,141,77,.18)', fill: true, tension: .3 },
+        { label: 'Top weight', data: hist.map((h) => h.top_weight), borderColor: '#a39b8e', borderDash: [5, 5], tension: .3 }] },
       options: { plugins: { legend: { display: !cardio } }, scales: { y: { beginAtZero: false } } } });
   }
   el.querySelector('#exsel').onchange = (e) => { isCoach ? exerciseHistoryView(el, id, e.target.value, true) : (location.hash = '#/workout/exercise/' + encodeURIComponent(e.target.value)); };

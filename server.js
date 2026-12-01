@@ -4,6 +4,7 @@ const path = require('node:path');
 const express = require('express');
 const S = require('./services');
 const F = require('./features');
+const R = require('./rewards');
 const { DB_PATH } = require('./db');
 const { seedIfEmpty, removeRetiredDemoClients, DEV_PASSWORDS } = require('./seed');
 
@@ -78,6 +79,8 @@ api.post('/applications/:id/approve', auth, wrap((req) => F.approveApplication(r
 api.post('/applications/:id/decline', auth, wrap((req) => F.declineApplication(req.user, req.params.id)));
 
 // habits
+api.get('/clients/:id/trophies', auth, wrap((req) => R.getTrophies(req.user, req.params.id)));
+api.post('/clients/:id/trophies/seen', auth, wrap((req) => R.markSeen(req.user, req.params.id)));
 api.get('/clients/:id/habits', auth, wrap((req) => F.listHabits(req.user, req.params.id, req.query.date)));
 api.post('/clients/:id/habits', auth, wrap((req) => F.createHabit(req.user, req.params.id, req.body)));
 api.put('/habits/:hid', auth, wrap((req) => F.updateHabit(req.user, req.params.hid, req.body)));
@@ -148,7 +151,10 @@ api.put('/journal/:jid/comment', auth, wrap((req) => S.journalComment(req.user, 
 api.use((req, res) => res.status(404).json({ error: 'Not found' }));
 app.use('/api', api);
 
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: PROD ? '1h' : 0, index: 'index.html' }));
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: PROD ? '1h' : 0, index: 'index.html',
+  setHeaders: (res, file) => { if (/\.(html|webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'no-cache'); },
+}));
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
 // error handler

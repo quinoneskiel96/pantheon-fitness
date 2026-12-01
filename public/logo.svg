@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pantheon Fitness">
-  <rect width="64" height="64" rx="12" fill="#0d0d0f"/>
-  <g fill="#d4af37">
-    <path d="M32 8 L54 20 H10 Z"/>
-    <rect x="10" y="22" width="44" height="4" rx="1"/>
-    <rect x="14" y="28" width="6" height="20" rx="1"/>
-    <rect x="25" y="28" width="6" height="20" rx="1"/>
-    <rect x="36" y="28" width="6" height="20" rx="1"/>
-    <rect x="44" y="28" width="6" height="20" rx="1"/>
-    <rect x="8" y="50" width="48" height="5" rx="1"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Pantheon Fitness"><defs><linearGradient id="pfGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d2ae72"/><stop offset=".5" stop-color="#B68D4D"/><stop offset="1" stop-color="#9a7740"/></linearGradient></defs><g transform="translate(0 0) scale(1)"><g><rect x="40.71" y="14.00" width="46.75" height="6.68" fill="url(#pfGold)"/><rect x="45.16" y="22.27" width="37.84" height="4.45" fill="#F1EBE0"/><rect x="47.54" y="30.06" width="4.61" height="67.10" fill="#F1EBE0"/><rect x="56.92" y="30.06" width="4.61" height="67.10" fill="#F1EBE0"/><rect x="66.46" y="30.06" width="4.61" height="67.10" fill="#F1EBE0"/><rect x="76.00" y="30.06" width="4.61" height="67.10" fill="#F1EBE0"/><rect x="43.73" y="100.66" width="40.55" height="4.77" fill="url(#pfGold)"/><rect x="39.28" y="107.17" width="49.45" height="6.68" fill="url(#pfGold)"/></g></g></svg>

@@ -3,16 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d0d0f">
+  <meta name="theme-color" content="#252527">
+  <meta name="description" content="Pantheon Fitness: coaching, programs, habits and workout logging.">
   <title>Pantheon Fitness</title>
-  <link rel="icon" href="/logo.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/logo.svg">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pantheon">
+  <link rel="preload" href="/fonts/cinzel-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/montserrat-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css?v=5">
+  <link rel="stylesheet" href="/olympian.css?v=5">
 </head>
 <body>
-  <div id="app"><div class="boot">Loading Pantheon Fitness…</div></div>
+  <div id="app"><div class="boot"><div class="spinner" role="status" aria-label="Loading"></div><div>Entering the Pantheon…</div></div></div>
   <div id="toast" class="toast" hidden></div>
   <script src="/vendor/chart.umd.min.js"></script>
-  <script src="/app.js"></script>
+  <script src="/app.js?v=5"></script>
 </body>
 </html>

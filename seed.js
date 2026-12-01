@@ -131,7 +131,7 @@ function seedIfEmpty() {
 
 function resetAndSeed() {
   db.exec('PRAGMA foreign_keys = OFF');
-  for (const t of ['workout_sets', 'workouts', 'habit_logs', 'habits', 'meta', 'checkin_photos', 'checkins', 'journal_entries', 'messages', 'water_logs', 'food_logs', 'nutrition_targets',
+  for (const t of ['trophy_awards', 'workout_sets', 'workouts', 'habit_logs', 'habits', 'meta', 'checkin_photos', 'checkins', 'journal_entries', 'messages', 'water_logs', 'food_logs', 'nutrition_targets',
     'exercises', 'program_days', 'programs', 'measurements', 'goals', 'profiles', 'sessions', 'users']) db.exec(`DELETE FROM ${t}`);
   db.exec("DELETE FROM sqlite_sequence");
   db.exec('PRAGMA foreign_keys = ON');

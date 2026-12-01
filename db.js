@@ -190,6 +190,12 @@ CREATE TABLE IF NOT EXISTS workout_sets (
 );
 CREATE INDEX IF NOT EXISTS idx_wsets_client_ex ON workout_sets(client_id, exercise);
 CREATE INDEX IF NOT EXISTS idx_workouts_client ON workouts(client_id, finished_at);
+CREATE TABLE IF NOT EXISTS trophy_awards (
+  client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  trophy_key TEXT NOT NULL, tier TEXT NOT NULL,
+  earned_at TEXT NOT NULL DEFAULT (datetime('now')), seen_at TEXT,
+  PRIMARY KEY (client_id, trophy_key, tier)
+);
 `);
 
 module.exports = { db, DB_PATH };

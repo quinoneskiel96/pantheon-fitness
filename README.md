@@ -17,6 +17,40 @@ Coach + client portal for Pantheon Fitness. The coach ("Professor") manages clie
   per-exercise history charts and a PR list. In-progress workouts are kept in the browser (localStorage) so a refresh doesn't lose them. Coaches see clients' workouts and PRs.
 - Role-based access: a coach only sees their own clients; a client only sees their own data. Drafts (programs, nutrition targets) stay hidden from clients until activated.
 
+## Olympian look and the Hall of Olympus
+
+- **Brand palette:** charcoal `#252527` base with a subtle self-hosted marble texture (`public/img/marble.webp`, 2.5 KB), gold `#B68D4D` (gold-leaf gradients and a sheen on primary buttons and headings), and off-white `#F1EBE0` text. Text and UI colors meet WCAG AA contrast on the charcoal panels.
+- **Type:** Montserrat for body and UI text, Cinzel for display headings. Both are self-hosted in `public/fonts`.
+- **Greek details, all SVG:** a meander (Greek key) border under page headers and along card tops, laurel wreaths around habit streaks and PR badges, and colonnade dividers on the coach dashboard.
+- **Logo mark:** a geometric gold-and-cream Doric column after the brand mark (`public/logo.svg`). It is also used for the favicon, the app icons (`public/img/icon*.png`, with a laurel accent), the web manifest for Add to Home Screen, and the loading spinner (the column with a rotating laurel).
+- **Rewards:** the server computes them in `rewards.js`. Each comes in bronze, silver and gold tiers:
+
+  | Honor | Earned by | Bronze / silver / gold |
+  |---|---|---|
+  | Hermes | Longest streak on a step habit | 7 / 30 / 100 days |
+  | Poseidon | Longest streak on a water habit | 7 / 30 / 100 days |
+  | Athena | Longest daily journal streak | 7 / 30 / 100 days |
+  | Apollo | 30-day habit completion (needs 14+ days of habits) | 60 / 80 / 95 % |
+  | Atlas | Best deadlift e1RM (excludes Romanian and stiff-leg) | 225 / 315 / 405 lb |
+  | Hercules | Total workouts logged | 10 / 50 / 150 |
+  | Nike | Personal records broken | 5 / 25 / 75 |
+
+  - Earned tiers are stored in the additive `trophy_awards` table, and an honor is kept once won.
+  - Clients see the Hall of Olympus (Olympus tab). A laurel celebration plays when a new tier is earned after a habit tick, a finished workout, a journal save or a check-in.
+  - Coaches see the same Hall on the client's Profile tab.
+  - The API is `GET /api/clients/:id/trophies` and `POST /api/clients/:id/trophies/seen` (client only). Both follow the usual access rules.
+- **Motion:** every animation is switched off under `prefers-reduced-motion: reduce`.
+
+### Credits and licenses
+
+- **Hero image:** "Belvedere Apollo Pio-Clementino Inv1015.jpg" by Marie-Lan Nguyen (2009), Wikimedia Commons, **public domain**.
+  - Source: https://commons.wikimedia.org/wiki/File:Belvedere_Apollo_Pio-Clementino_Inv1015.jpg
+  - The image was cropped above the hips, gold-toned on charcoal with a vignette and glow, and saved as WebP (`public/img/hero-apollo.webp`, `hero-apollo-560.webp`).
+- **Fonts:** both are from the @fontsource 5.3 packages, under the SIL Open Font License 1.1. The license texts are in `public/fonts/`.
+  - Cinzel by Natanael Gama
+  - Montserrat by Julieta Ulanovsky and The Montserrat Project Authors
+- **Marble texture, meander, laurels, medals and logo:** original SVG/procedural artwork made for this project.
+
 ## Stack
 Node 24 + Express, built-in `node:sqlite`, vanilla JS single-page app, Chart.js (vendored in `public/vendor/`). Passwords are hashed with scrypt; session tokens are stored in the database.
 

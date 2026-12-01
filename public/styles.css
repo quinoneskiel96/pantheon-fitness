@@ -3,7 +3,7 @@
   --text: #ece9e1; --muted: #9b978c; --gold: #d4af37; --gold-2: #f1d67a; --gold-dim: #8a7426;
   --ok: #4fbf7f; --warn: #e5a23a; --bad: #e0605a;
   --radius: 12px; --shadow: 0 6px 24px rgba(0,0,0,.35);
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
