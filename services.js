@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { db } = require('./db');
+const { serverToday, addDays } = require('./dates');
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -77,7 +78,7 @@ function coachOf(client) { return client.coach_id ? getUser(client.coach_id) : n
 
 const num = (v) => (v === '' || v === null || v === undefined || isNaN(Number(v)) ? null : Number(v));
 const str = (v) => (v === undefined || v === null ? null : String(v).trim() || null);
-const today = () => new Date().toISOString().slice(0, 10);
+const today = serverToday;
 const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
 
 // ---------- clients ----------
@@ -313,8 +314,9 @@ function nutritionDay(user, clientId, date) {
 }
 function nutritionHistory(user, clientId, days = 14) {
   const c = assertClientAccess(user, clientId);
+  const since = addDays(serverToday(), -Number(days) || 14);
   return db.prepare(`SELECT date, SUM(calories) calories, SUM(protein) protein, SUM(carbs) carbs, SUM(fat) fat
-    FROM food_logs WHERE client_id = ? AND date >= date('now', ?) GROUP BY date ORDER BY date`).all(c.id, `-${Number(days)} days`);
+    FROM food_logs WHERE client_id = ? AND date >= ? GROUP BY date ORDER BY date`).all(c.id, since);
 }
 function addFood(user, clientId, b) {
   const c = assertClientAccess(user, clientId);

@@ -14,3 +14,5 @@ services:
         value: "24"
       - key: SEED_COACH_PASSWORD
         sync: false
+      - key: APP_TZ
+        value: America/New_York

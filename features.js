@@ -2,6 +2,7 @@
 // v2 features: member sign-up, daily habits, workout logger.
 const { db } = require('./db');
 const S = require('./services');
+const { serverToday, addDays } = require('./dates');
 const { EXERCISE_LIBRARY, typeOf, canonicalName, namesFor } = require('./exercise-library');
 const inList = (names) => `(${names.map(() => '?').join(',')})`;
 
@@ -12,10 +13,6 @@ const notFound = (m = 'Not found') => new HttpError(404, m);
 const num = (v) => (v === '' || v === null || v === undefined || isNaN(Number(v)) ? null : Number(v));
 const str = (v) => (v === undefined || v === null ? null : String(v).trim() || null);
 const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && !isNaN(Date.parse(d + 'T00:00:00Z'));
-const serverToday = () => new Date().toISOString().slice(0, 10);
-function addDays(date, n) {
-  const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);
-}
 function requireCoach(u) { if (u.role !== 'coach') throw forbidden(); }
 function requireClientSelf(user, clientId) {
   const c = S.assertClientAccess(user, clientId);
@@ -223,10 +220,15 @@ function saveWorkout(user, clientId, b) {
   exercises.forEach((ex, ei) => {
     const raw = str(ex.name); if (!raw || raw.length > 80) return;
     const name = canonicalName(raw);
-    const type = ['strength', 'cardio'].includes(ex.type) ? ex.type : (typeOf(name) || 'strength');
+    const type = ['strength', 'cardio', 'timed'].includes(ex.type) ? ex.type : (typeOf(name) || 'strength');
     const sets = (Array.isArray(ex.sets) ? ex.sets : []).slice(0, 50).filter((s) => s && s.done);
     sets.forEach((s, si) => {
-      if (type === 'cardio') {
+      if (type === 'timed') {
+        const secs = num(s.duration_sec) ?? (num(s.duration_min) != null ? Math.round(num(s.duration_min) * 60) : null);
+        if (secs === null || secs <= 0) return;
+        if (secs > 24 * 3600) throw bad(`Check the numbers for ${name}`);
+        rows.push({ name, type, ei, si, weight: null, reps: null, duration_sec: Math.round(secs), distance: null, e1rm: null });
+      } else if (type === 'cardio') {
         const mins = num(s.duration_min); const dist = num(s.distance);
         if ((mins === null || mins <= 0) && (dist === null || dist <= 0)) return;
         if ((mins !== null && mins > 1440) || (dist !== null && dist > 500)) throw bad(`Check the numbers for ${name}`);
@@ -352,7 +354,11 @@ function personalRecords(user, clientId) {
     cur.sessions.add(r.finished_at);
     if (r.e1rm && (!cur.best || r.e1rm > cur.best.e1rm)) cur.best = { weight: r.weight, reps: r.reps, e1rm: round1(r.e1rm), date: r.finished_at };
     if (r.weight && (!cur.heaviest || r.weight > cur.heaviest.weight)) cur.heaviest = { weight: r.weight, reps: r.reps, date: r.finished_at };
-    if (r.distance && (!cur.longest || r.distance > cur.longest.distance)) cur.longest = { distance: r.distance, duration_sec: r.duration_sec, date: r.finished_at };
+    if (r.ex_type === 'timed' && r.duration_sec && (!cur.longest || r.duration_sec > (cur.longest.duration_sec || 0))) {
+      cur.longest = { distance: null, duration_sec: r.duration_sec, date: r.finished_at };
+    } else if (r.distance && (!cur.longest || r.distance > cur.longest.distance)) {
+      cur.longest = { distance: r.distance, duration_sec: r.duration_sec, date: r.finished_at };
+    }
     by.set(k, cur);
   }
   return [...by.values()].map((x) => ({ ...x, sessions: x.sessions.size }))

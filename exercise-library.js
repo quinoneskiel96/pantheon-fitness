@@ -1,10 +1,10 @@
 'use strict';
 // Exercise master library (built by Hephaestus, library/exercises.json).
-// `type` is the logger type the app uses ('strength' = weight x reps, 'cardio' = time/distance);
-// `kind` keeps the library's own type ('strength' | 'cardio' | 'timed').
+// `type` is the logger type: 'strength' (weight × reps), 'cardio' (time/distance), or 'timed' (a hold, in seconds).
+// `kind` is the same value, kept for older callers.
 const RAW = require('./library/exercises.json');
 
-const LIB = RAW.map((e) => ({ ...e, kind: e.type, type: e.type === 'strength' ? 'strength' : 'cardio' }));
+const LIB = RAW.map((e) => ({ ...e, kind: e.type, type: e.type }));
 const BY_KEY = new Map();
 for (const e of LIB) {
   BY_KEY.set(e.name.toLowerCase(), e);

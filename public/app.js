@@ -917,9 +917,18 @@ const libFind = (name) => { const k = String(name || '').trim().toLowerCase(); r
 const libType = (name) => libFind(name)?.type || null;
 const fmtDur = (sec) => { sec = Math.max(0, Math.round(sec || 0)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return h ? `${h}h ${m}m` : `${m}:${String(s).padStart(2, '0')}`; };
 const fmtClock = (sec) => { sec = Math.max(0, Math.round(sec)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; };
-const setStr = (s, type) => type === 'cardio'
-  ? [s.duration_sec ? Math.round(s.duration_sec / 60) + ' min' : '', s.distance ? n(s.distance, 2) + ' mi' : ''].filter(Boolean).join(' / ')
-  : `${n(s.weight, 1)}×${n(s.reps)}`;
+const fmtHold = (sec) => {
+  sec = Math.max(0, Math.round(Number(sec) || 0));
+  if (!sec) return '';
+  if (sec < 60) return sec + ' sec';
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return s ? `${m}:${String(s).padStart(2, '0')}` : m + ' min';
+};
+const setStr = (s, type) => {
+  if (type === 'timed') return fmtHold(s.duration_sec ?? (s.duration_min != null && s.duration_min !== '' ? Number(s.duration_min) * 60 : 0)) || '–';
+  if (type === 'cardio') return [s.duration_sec ? Math.round(s.duration_sec / 60) + ' min' : '', s.distance ? n(s.distance, 2) + ' mi' : ''].filter(Boolean).join(' / ');
+  return `${n(s.weight, 1)}×${n(s.reps)}`;
+};
 const firstInt = (v) => { const m = /\d+/.exec(String(v || '')); return m ? Number(m[0]) : null; };
 
 async function viewWorkout(el, id, isCoach, parts) {
@@ -964,7 +973,7 @@ async function workoutHome(el, id, isCoach) {
       const type = libType(e.name) || (day.type === 'cardio' ? 'cardio' : 'strength');
       const count = Math.min(10, Math.max(1, firstInt(e.sets) || 3));
       w.exercises.push({ name: e.name, type, target: [e.sets && e.sets + ' sets', e.reps, e.load].filter(Boolean).join(' · '), targetReps: firstInt(e.reps),
-        sets: Array.from({ length: type === 'cardio' ? 1 : count }, () => ({ weight: '', reps: '', duration_min: '', distance: '', done: false })) });
+        sets: Array.from({ length: type === 'cardio' ? 1 : count }, () => ({ weight: '', reps: '', duration_min: '', duration_sec: '', distance: '', done: false })) });
     }
     await fetchPrev(id, w, w.exercises.map((e) => e.name));
     saveActiveWorkout(w);
@@ -976,10 +985,13 @@ async function workoutHome(el, id, isCoach) {
 }
 function prList(prs, id, isCoach) {
   const strength = prs.filter((p) => p.best);
-  const cardio = prs.filter((p) => !p.best && p.longest);
+  const timed = prs.filter((p) => p.type === 'timed' && p.longest);
+  const cardio = prs.filter((p) => p.type !== 'timed' && !p.best && p.longest);
   if (!prs.length) return '<div class="empty">PRs show up after your first logged workout.</div>';
   return `<table><tr><th>Exercise</th><th>Best set</th><th>e1RM</th><th></th></tr>
     ${strength.map((p) => `<tr><td>${esc(p.exercise)}</td><td>${n(p.best.weight, 1)}×${p.best.reps}<div class="small muted">${fmtDate(p.best.date.slice(0, 10))}</div></td><td><b class="gold">${n(p.best.e1rm, 1)}</b></td>
+      <td><a href="#" data-exhist="${esc(p.exercise)}" class="small">History</a></td></tr>`).join('')}
+    ${timed.map((p) => `<tr><td>${esc(p.exercise)}</td><td>${fmtHold(p.longest.duration_sec)}</td><td class="muted">–</td>
       <td><a href="#" data-exhist="${esc(p.exercise)}" class="small">History</a></td></tr>`).join('')}
     ${cardio.map((p) => `<tr><td>${esc(p.exercise)}</td><td>${n(p.longest.distance, 2)} mi${p.longest.duration_sec ? ' · ' + Math.round(p.longest.duration_sec / 60) + ' min' : ''}</td><td class="muted">–</td>
       <td><a href="#" data-exhist="${esc(p.exercise)}" class="small">History</a></td></tr>`).join('')}</table>
@@ -997,6 +1009,12 @@ function workoutActive(el, id) {
   const restLen = restDefault();
   const rowHtml = (ex, ei, s, si) => {
     const p = w.prev[ex.name]?.sets?.[si];
+    if (ex.type === 'timed') {
+      return `<div class="set ${s.done ? 'done' : ''}" data-ei="${ei}" data-si="${si}"><span class="sn">${si + 1}</span><span class="prev">${p ? setStr(p, 'timed') : '–'}</span>
+        <input data-f="duration_sec" inputmode="numeric" type="number" placeholder="${p?.duration_sec ?? 'sec'}" value="${esc(s.duration_sec)}" aria-label="seconds">
+        <span class="muted small">sec</span>
+        <button type="button" class="chk" data-done aria-label="Mark set done">✓</button></div>`;
+    }
     if (ex.type === 'cardio') {
       return `<div class="set ${s.done ? 'done' : ''}" data-ei="${ei}" data-si="${si}"><span class="sn">${si + 1}</span><span class="prev">${p ? setStr(p, 'cardio') : '–'}</span>
         <input data-f="duration_min" inputmode="decimal" type="number" step="any" placeholder="${p?.duration_sec ? Math.round(p.duration_sec / 60) : 'min'}" value="${esc(s.duration_min)}" aria-label="minutes">
@@ -1023,7 +1041,7 @@ function workoutActive(el, id) {
         <button type="button" class="danger sm" data-rmex="${ei}" aria-label="Remove exercise">Remove</button></div>
       ${ex.target ? `<div class="small gold">Plan: ${esc(ex.target)}</div>` : ''}
       <div class="small last">${lastLine(ex)}</div>
-      <div class="set head"><span>Set</span><span>Previous</span><span>${ex.type === 'cardio' ? 'Min' : 'lb'}</span><span>${ex.type === 'cardio' ? 'Miles' : 'Reps'}</span><span>✓</span></div>
+      <div class="set head"><span>Set</span><span>Previous</span><span>${ex.type === 'timed' ? 'Hold' : ex.type === 'cardio' ? 'Min' : 'lb'}</span><span>${ex.type === 'timed' ? '' : ex.type === 'cardio' ? 'Miles' : 'Reps'}</span><span>✓</span></div>
       ${ex.sets.map((s, si) => rowHtml(ex, ei, s, si)).join('')}
       <div class="row" style="margin-top:8px"><button type="button" class="ghost grow" data-addset="${ei}">+ Add set</button><button type="button" class="ghost" data-rmset="${ei}" ${ex.sets.length ? '' : 'disabled'}>− Set</button></div>
     </div>`).join('') || '<div class="empty">Add your first exercise.</div>'}</div>
@@ -1078,7 +1096,10 @@ function workoutActive(el, id) {
       const row = t.closest('.set'); const ex = w.exercises[row.dataset.ei]; const s = ex.sets[row.dataset.si];
       if (!s.done) {
         const p = w.prev[ex.name]?.sets?.[row.dataset.si];
-        if (ex.type === 'cardio') {
+        if (ex.type === 'timed') {
+          if (s.duration_sec === '' && p?.duration_sec) s.duration_sec = String(p.duration_sec);
+          if (!(Number(s.duration_sec) > 0) && !(Number(s.duration_min) > 0)) return toast('Enter seconds first', true);
+        } else if (ex.type === 'cardio') {
           if (s.duration_min === '' && p?.duration_sec) s.duration_min = String(Math.round(p.duration_sec / 60));
           if (s.distance === '' && p?.distance) s.distance = String(p.distance);
           if (!(Number(s.duration_min) > 0) && !(Number(s.distance) > 0)) return toast('Enter minutes or miles first', true);
@@ -1096,7 +1117,7 @@ function workoutActive(el, id) {
     }
     if (t.dataset.addset !== undefined) {
       const ex = w.exercises[t.dataset.addset]; const last = ex.sets[ex.sets.length - 1] || {};
-      ex.sets.push({ weight: last.weight || '', reps: last.reps || '', duration_min: last.duration_min || '', distance: last.distance || '', done: false });
+      ex.sets.push({ weight: last.weight || '', reps: last.reps || '', duration_min: last.duration_min || '', duration_sec: last.duration_sec || '', distance: last.distance || '', done: false });
       persist(); return workoutActive(el, id);
     }
     if (t.dataset.rmset !== undefined) { w.exercises[t.dataset.rmset].sets.pop(); persist(); return workoutActive(el, id); }
@@ -1109,7 +1130,7 @@ function workoutActive(el, id) {
     await fetchPrev(id, w, [name]);
     const p = w.prev[name];
     const count = type === 'cardio' ? 1 : Math.max(1, Math.min(6, p?.sets?.length || 3));
-    w.exercises.push({ name, type, sets: Array.from({ length: count }, () => ({ weight: '', reps: '', duration_min: '', distance: '', done: false })) });
+    w.exercises.push({ name, type, sets: Array.from({ length: count }, () => ({ weight: '', reps: '', duration_min: '', duration_sec: '', distance: '', done: false })) });
     persist(); workoutActive(el, id);
     setTimeout(() => { const cards = el.querySelectorAll('.wx'); cards[cards.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
   });
@@ -1150,7 +1171,7 @@ function exercisePicker(onPick) {
       const exact = !!libFind(term);
       m.querySelector('#exres').innerHTML = (term && !exact ? `<button type="button" class="exitem custom" data-custom="strength">+ Add "${esc(q.value.trim())}" (weight × reps)</button>
         <button type="button" class="exitem custom" data-custom="cardio">+ Add "${esc(q.value.trim())}" (time / distance)</button>` : '')
-        + list.map((e) => `<button type="button" class="exitem" data-pick="${esc(e.name)}" data-type="${e.type}"><span>${esc(e.name)}</span><small>${esc(e.category)}${e.type === 'cardio' ? ' · time/distance' : ''}</small></button>`).join('')
+        + list.map((e) => `<button type="button" class="exitem" data-pick="${esc(e.name)}" data-type="${e.type}"><span>${esc(e.name)}</span><small>${esc(e.category)}${e.type === 'cardio' ? ' · time/distance' : e.type === 'timed' ? ' · hold' : ''}</small></button>`).join('')
         + (!list.length && !term ? '<div class="empty">No exercises</div>' : '');
     };
     m.querySelector('#excats').addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; m.querySelectorAll('[data-cat]').forEach((x) => x.classList.toggle('on', x === b)); draw(); });
@@ -1197,23 +1218,27 @@ async function workoutModal(wid, isCoach) {
 }
 async function exerciseHistoryView(el, id, name, isCoach) {
   const [hist, prs] = await Promise.all([api(`/clients/${id}/exercises/history?name=${encodeURIComponent(name)}`), api(`/clients/${id}/prs`)]);
-  const cardio = hist.length && !hist.some((h) => h.best_e1rm);
+  const typ = libType(name) || (hist.some((h) => h.best_e1rm) ? 'strength' : hist.some((h) => h.distance) ? 'cardio' : hist.some((h) => h.duration_sec) ? 'timed' : 'strength');
+  const cardio = typ === 'cardio';
+  const timed = typ === 'timed';
   const back = isCoach ? '' : (loadActiveWorkout() ? '#/workout' : '#/workout');
   el.innerHTML = `${isCoach ? '<a href="#" id="backW" class="small">← Workouts</a>' : `<a href="${back}" class="small">← Workout</a>`}
     <div class="row spread" style="margin-top:8px"><h1 style="margin:0">${esc(name)}</h1>
       <select id="exsel" style="max-width:240px">${[...new Set([name, ...prs.map((p) => p.exercise)])].map((x) => `<option ${x === name ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
-    ${hist.length ? `<div class="card section" style="margin-top:12px"><h2>${cardio ? 'Distance (mi)' : 'Estimated 1RM & top weight (lb)'}</h2><canvas id="exc" height="220"></canvas></div>
-      <div class="card"><table><tr><th>Date</th>${cardio ? '<th>Time</th><th>Distance</th>' : '<th>Top weight</th><th>e1RM</th><th>Volume</th>'}<th>Sets</th></tr>
-      ${hist.slice().reverse().map((h) => `<tr><td>${fmtDate(localDay(h.finished_at))}</td>${cardio ? `<td>${Math.round(h.duration_sec / 60)} min</td><td>${n(h.distance, 2)} mi</td>`
+    ${hist.length ? `<div class="card section" style="margin-top:12px"><h2>${timed ? 'Hold time (sec)' : cardio ? 'Distance (mi)' : 'Estimated 1RM & top weight (lb)'}</h2><canvas id="exc" height="220"></canvas></div>
+      <div class="card"><table><tr><th>Date</th>${timed ? '<th>Hold</th>' : cardio ? '<th>Time</th><th>Distance</th>' : '<th>Top weight</th><th>e1RM</th><th>Volume</th>'}<th>Sets</th></tr>
+      ${hist.slice().reverse().map((h) => `<tr><td>${fmtDate(localDay(h.finished_at))}</td>${timed ? `<td>${fmtHold(h.duration_sec)}</td>` : cardio ? `<td>${Math.round(h.duration_sec / 60)} min</td><td>${n(h.distance, 2)} mi</td>`
         : `<td>${n(h.top_weight, 1)}</td><td class="gold">${n(h.best_e1rm, 1)}</td><td>${n(h.volume)}</td>`}<td>${h.sets}</td></tr>`).join('')}</table></div>`
       : '<div class="empty" style="margin-top:12px">No history for this exercise yet.</div>'}`;
   if (hist.length) {
     const labels = hist.map((h) => fmtDate(localDay(h.finished_at)));
-    chart(el.querySelector('#exc'), { type: 'line', data: { labels, datasets: cardio
+    chart(el.querySelector('#exc'), { type: 'line', data: { labels, datasets: timed
+      ? [{ label: 'Seconds', data: hist.map((h) => h.duration_sec), borderColor: '#B68D4D', backgroundColor: 'rgba(182,141,77,.18)', fill: true, tension: .3 }]
+      : cardio
       ? [{ label: 'Distance', data: hist.map((h) => h.distance), borderColor: '#B68D4D', backgroundColor: 'rgba(182,141,77,.18)', fill: true, tension: .3 }]
       : [{ label: 'e1RM', data: hist.map((h) => h.best_e1rm), borderColor: '#B68D4D', backgroundColor: 'rgba(182,141,77,.18)', fill: true, tension: .3 },
         { label: 'Top weight', data: hist.map((h) => h.top_weight), borderColor: '#a39b8e', borderDash: [5, 5], tension: .3 }] },
-      options: { plugins: { legend: { display: !cardio } }, scales: { y: { beginAtZero: false } } } });
+      options: { plugins: { legend: { display: !cardio && !timed } }, scales: { y: { beginAtZero: false } } } });
   }
   el.querySelector('#exsel').onchange = (e) => { isCoach ? exerciseHistoryView(el, id, e.target.value, true) : (location.hash = '#/workout/exercise/' + encodeURIComponent(e.target.value)); };
   const bw = el.querySelector('#backW'); if (bw) bw.onclick = (e) => { e.preventDefault(); destroyCharts(); workoutHome(el, id, true); };

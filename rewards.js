@@ -2,6 +2,7 @@
 // Myth-themed rewards ("Hall of Olympus"). Computed server-side from habits, journal and workouts.
 const { db } = require('./db');
 const S = require('./services');
+const { serverToday, addDays } = require('./dates');
 
 const TIERS = ['bronze', 'silver', 'gold'];
 const TROPHIES = [
@@ -14,7 +15,6 @@ const TROPHIES = [
   { key: 'nike', name: 'Nike', title: 'Goddess of Victory', desc: 'Personal records broken', unit: 'PRs', tiers: [5, 25, 75] },
 ];
 
-function addDays(date, n) { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function longestRun(dates) {
   const sorted = [...new Set(dates)].sort();
   let best = 0, run = 0, prev = null;
@@ -31,7 +31,7 @@ function habitStreak(clientId, re) {
 function consistency(clientId) {
   const habits = db.prepare('SELECT id, start_date FROM habits WHERE client_id = ? AND active = 1').all(clientId);
   if (!habits.length) return { value: 0, applicable: false };
-  const ref = new Date().toISOString().slice(0, 10);
+  const ref = serverToday();
   let eligible = 0, done = 0, maxDays = 0;
   for (const h of habits) {
     const logs = new Set(db.prepare('SELECT date FROM habit_logs WHERE habit_id = ? AND done = 1 AND date >= ?').all(h.id, addDays(ref, -30)).map((r) => r.date));
