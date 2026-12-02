@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { db } = require('./db');
 const { serverToday, addDays } = require('./dates');
+const Tpl = require('./program-templates');
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -284,6 +285,28 @@ function updateProgram(user, id, b) {
 }
 function deleteProgram(user, id) { requireCoach(user); const p = programFor(user, id); db.prepare('DELETE FROM programs WHERE id = ?').run(p.id); }
 
+function listProgramTemplates(user, filters) {
+  requireCoach(user);
+  return Tpl.listTemplates(filters || {}, { full: false });
+}
+function getProgramTemplate(user, slug) {
+  requireCoach(user);
+  const t = Tpl.getTemplate(slug);
+  if (!t) throw notFound('Starter program not found');
+  return Tpl.publicTemplate(t, { full: true });
+}
+function applyStarterProgram(user, clientId, slug) {
+  requireCoach(user);
+  const t = Tpl.getTemplate(slug);
+  if (!t) throw notFound('Starter program not found');
+  return createProgram(user, clientId, {
+    name: t.name,
+    description: Tpl.buildProgramDescription(t),
+    status: 'draft',
+    days: Tpl.daysForProgram(t),
+  });
+}
+
 // ---------- nutrition ----------
 function getTargets(user, clientId) {
   const c = assertClientAccess(user, clientId);
@@ -471,6 +494,7 @@ module.exports = {
   listGoals, createGoal, updateGoal, deleteGoal,
   listMeasurements, addMeasurement, deleteMeasurement,
   listPrograms, createProgram, updateProgram, deleteProgram,
+  listProgramTemplates, getProgramTemplate, applyStarterProgram,
   getTargets, setTargets, nutritionDay, nutritionHistory, addFood, deleteFood, addWater,
   conversation, sendMessage, unreadCount,
   listCheckins, createCheckin, checkinFeedback, photoFile,

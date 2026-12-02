@@ -408,7 +408,7 @@ function goalModal(clientId, g, done) {
 function programView(p) {
   return `<div class="row spread"><div><h2 style="margin:0">${esc(p.name)}</h2><div class="small muted">${p.start_date ? 'Started ' + fmtDate(p.start_date) : ''}</div></div>
     <span class="pill ${p.status === 'active' ? 'ok' : p.status === 'draft' ? 'warn' : ''}">${esc(p.status)}</span></div>
-    ${p.description ? `<p class="muted">${esc(p.description)}</p>` : ''}
+    ${p.description ? `<p class="muted prog-desc">${esc(p.description)}</p>` : ''}
     ${p.days.map((d) => `<div class="day"><h3><span class="type-${esc(d.type)}">●</span>${esc(d.name)} <span class="pill">${esc(d.type)}</span></h3>
       ${d.notes ? `<p class="small muted">${esc(d.notes)}</p>` : ''}
       ${d.exercises.length ? `<table><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Load</th><th>Rest</th><th>Notes</th></tr>
@@ -420,17 +420,108 @@ async function viewProgram(el, id, isCoach) {
     el.innerHTML = `<h1>My Program</h1>${programs.length ? `<div class="card">${programView(programs[0])}</div>` : '<div class="empty">Your coach is finalizing your program. It will show up here once it is active.</div>'}`;
     return;
   }
-  el.innerHTML = `<div class="row spread section"><div class="muted">Clients only see the <b>active</b> program. Drafts stay private.</div><button id="newProg">New program</button></div>
+  el.innerHTML = `<div class="row spread section"><div class="muted">Clients only see the <b>active</b> program. Drafts stay private.</div>
+      <div class="row"><button class="ghost" id="applyTpl">Apply starter program</button><button id="newProg">New program</button></div></div>
     ${programs.length ? programs.map((p) => `<div class="card section">${programView(p)}<div class="row" style="margin-top:10px">
       <button class="sm" data-pedit="${p.id}">Edit</button>
       ${p.status !== 'active' ? `<button class="sm ghost" data-pact="${p.id}">Activate</button>` : `<button class="sm ghost" data-parch="${p.id}">Archive</button>`}
       <button class="sm danger" data-pdel="${p.id}">Delete</button></div></div>`).join('') : '<div class="empty">No programs yet.</div>'}`;
   const refresh = () => viewProgram(el, id, true);
+  el.querySelector('#applyTpl').onclick = () => starterProgramPicker(el, id, refresh);
   el.querySelector('#newProg').onclick = () => programEditor(el, id, { name: '', description: '', status: 'draft', days: [{ name: 'Day 1', type: 'lift', exercises: [{}] }] }, refresh);
   el.querySelectorAll('[data-pedit]').forEach((b) => b.onclick = () => programEditor(el, id, structuredClone(programs.find((p) => p.id == b.dataset.pedit)), refresh));
   el.querySelectorAll('[data-pact]').forEach((b) => b.onclick = run(async () => { await api('/programs/' + b.dataset.pact, { method: 'PUT', body: { status: 'active', start_date: today() } }); toast('Program activated: client can see it now'); refresh(); }));
   el.querySelectorAll('[data-parch]').forEach((b) => b.onclick = run(async () => { await api('/programs/' + b.dataset.parch, { method: 'PUT', body: { status: 'archived' } }); refresh(); }));
   el.querySelectorAll('[data-pdel]').forEach((b) => b.onclick = run(async () => { if (!confirm('Delete this program?')) return; await api('/programs/' + b.dataset.pdel, { method: 'DELETE' }); refresh(); }));
+}
+
+function starterProgramPicker(_el, clientId, done) {
+  const filters = { goal: '', level: '', days_per_week: '' };
+  let templates = [];
+  let selected = null;
+  const labelGoal = (g) => ({ 'fat-loss': 'Fat loss', 'muscle-gain': 'Muscle gain', 'gen-strength': 'General strength' }[g] || g);
+  const labelLevel = (l) => (l ? l.charAt(0).toUpperCase() + l.slice(1) : l);
+  const matches = () => templates.filter((t) =>
+    (!filters.goal || t.goal === filters.goal) &&
+    (!filters.level || t.level === filters.level) &&
+    (!filters.days_per_week || String(t.days_per_week) === String(filters.days_per_week)));
+  const previewHtml = (t) => {
+    if (!t) return '<div class="empty">Choose a starter program to preview it.</div>';
+    const plan = (t.weekly_plan || []).map((w) =>
+      `<div class="tpl-week"><b>Week ${esc(w.week)}${w.focus ? ' — ' + esc(w.focus) : ''}</b>
+        <div class="small">${esc(w.work || '')}</div>${w.effort ? `<div class="small muted">${esc(w.effort)}</div>` : ''}</div>`).join('');
+    return `<div class="row spread" style="align-items:flex-start"><div>
+        <h3 style="margin:0">${esc(t.name)}</h3>
+        <div class="row" style="margin:8px 0">${[`<span class="pill gold">${esc(t.goal_label || labelGoal(t.goal))}</span>`,
+          `<span class="pill">${esc(t.level_label || labelLevel(t.level))}</span>`,
+          `<span class="pill">${esc(t.days_per_week)} days / week</span>`,
+          t.weeks ? `<span class="pill">${esc(t.weeks)} weeks</span>` : ''].join('')}</div>
+      </div></div>
+      <p class="muted prog-desc">${esc(t.description)}</p>
+      ${t.phase ? `<p class="small"><b>Phase:</b> ${esc(t.phase)}</p>` : ''}
+      ${plan ? `<h3>Weekly plan</h3><div class="tpl-plan">${plan}</div>` : ''}
+      ${(t.days || []).map((d) => `<div class="day"><h3><span class="type-${esc(d.type)}">●</span>${esc(d.name)} <span class="pill">${esc(d.type)}</span></h3>
+        ${d.exercises && d.exercises.length ? `<table><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Load</th><th>Rest</th></tr>
+        ${d.exercises.map((e) => `<tr><td>${esc(e.name)}</td><td>${esc(e.sets)}</td><td>${esc(e.reps)}</td><td>${esc(e.load)}</td><td>${esc(e.rest)}</td></tr>`).join('')}</table>` : ''}</div>`).join('')}
+      ${t.progression ? `<h3>Progression</h3><p class="muted small prog-desc">${esc(t.progression)}</p>` : ''}
+      ${t.home_substitutions ? `<h3>Home substitutions</h3><p class="muted small prog-desc">${esc(t.home_substitutions)}</p>` : ''}`;
+  };
+  const drawList = (root) => {
+    const list = matches();
+    const box = root.querySelector('#tpl-list');
+    box.innerHTML = list.length ? list.map((t) => `<button type="button" class="tpl-card ${selected && selected.slug === t.slug ? 'on' : ''}" data-slug="${esc(t.slug)}">
+        <b>${esc(t.name)}</b>
+        <div class="row" style="margin-top:8px">${[`<span class="pill gold">${esc(t.goal_label || labelGoal(t.goal))}</span>`,
+          `<span class="pill">${esc(t.level_label || labelLevel(t.level))}</span>`,
+          `<span class="pill">${esc(t.days_per_week)} days</span>`].join('')}</div>
+        <div class="small muted" style="margin-top:8px">${esc(t.description)}</div>
+      </button>`).join('') : '<div class="empty">No starter programs match those filters.</div>';
+    box.querySelectorAll('[data-slug]').forEach((b) => b.onclick = async () => {
+      selected = templates.find((t) => t.slug === b.dataset.slug);
+      try { selected = await api('/program-templates/' + encodeURIComponent(b.dataset.slug)); } catch (e) { toast(e.message, true); }
+      drawList(root);
+      root.querySelector('#tpl-preview').innerHTML = previewHtml(selected);
+      const apply = root.querySelector('#tpl-apply');
+      apply.disabled = !selected;
+    });
+  };
+  modal(`<h2>Apply starter program</h2>
+    <p class="muted">Copies a 4-week template in as a <b>draft</b>. You can edit it, then activate when it is ready. The client will not see it until then.</p>
+    <div class="tpl-filters">
+      <label>Goal<select id="tf-goal"><option value="">All goals</option>
+        <option value="fat-loss">Fat loss</option><option value="muscle-gain">Muscle gain</option><option value="gen-strength">General strength</option></select></label>
+      <label>Level<select id="tf-level"><option value="">All levels</option>
+        <option value="beginner">Beginner</option><option value="intermediate">Intermediate</option></select></label>
+      <label>Days per week<select id="tf-days"><option value="">Any</option>
+        <option value="3">3 days</option><option value="4">4 days</option></select></label>
+    </div>
+    <div id="tpl-list" class="tpl-grid"></div>
+    <div id="tpl-preview" class="tpl-preview"><div class="empty">Choose a starter program to preview it.</div></div>
+    <div class="tpl-actions"><span style="flex:1"></span>
+      <button type="button" class="ghost" data-close>Cancel</button>
+      <button type="button" id="tpl-apply" disabled>Apply as draft</button></div>`, async (m, close) => {
+    m.classList.add('modal-wide');
+    try { templates = await api('/program-templates'); } catch (e) { toast(e.message, true); templates = []; }
+    const bind = () => {
+      filters.goal = m.querySelector('#tf-goal').value;
+      filters.level = m.querySelector('#tf-level').value;
+      filters.days_per_week = m.querySelector('#tf-days').value;
+      if (selected && !matches().some((t) => t.slug === selected.slug)) {
+        selected = null;
+        m.querySelector('#tpl-preview').innerHTML = previewHtml(null);
+        m.querySelector('#tpl-apply').disabled = true;
+      }
+      drawList(m);
+    };
+    m.querySelectorAll('#tf-goal, #tf-level, #tf-days').forEach((s) => s.onchange = bind);
+    bind();
+    m.querySelector('#tpl-apply').onclick = run(async () => {
+      if (!selected) return;
+      await api(`/clients/${clientId}/programs/from-template`, { method: 'POST', body: { slug: selected.slug } });
+      toast('Draft saved: ' + selected.name + '. Edit it, then activate when ready.');
+      close(); done();
+    });
+  });
 }
 function programEditor(el, clientId, p, done) {
   const draw = () => {

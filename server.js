@@ -119,8 +119,11 @@ api.get('/clients/:id/measurements', auth, wrap((req) => S.listMeasurements(req.
 api.post('/clients/:id/measurements', auth, wrap((req) => S.addMeasurement(req.user, req.params.id, req.body)));
 api.delete('/measurements/:mid', auth, wrap((req) => { S.deleteMeasurement(req.user, req.params.mid); return { ok: true }; }));
 
+api.get('/program-templates', auth, wrap((req) => S.listProgramTemplates(req.user, req.query)));
+api.get('/program-templates/:slug', auth, wrap((req) => S.getProgramTemplate(req.user, req.params.slug)));
 api.get('/clients/:id/programs', auth, wrap((req) => S.listPrograms(req.user, req.params.id)));
 api.post('/clients/:id/programs', auth, wrap((req) => S.createProgram(req.user, req.params.id, req.body)));
+api.post('/clients/:id/programs/from-template', auth, wrap((req) => S.applyStarterProgram(req.user, req.params.id, (req.body || {}).slug)));
 api.put('/programs/:pid', auth, wrap((req) => S.updateProgram(req.user, req.params.pid, req.body)));
 api.delete('/programs/:pid', auth, wrap((req) => { S.deleteProgram(req.user, req.params.pid); return { ok: true }; }));
 
@@ -164,7 +167,11 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   res.status(status).json({ error: status >= 500 ? 'Something went wrong' : err.message });
 });
 
-removeRetiredDemoClients();
-seedIfEmpty();
-F.seedAmariHabits();
-app.listen(PORT, () => console.log(`Pantheon Fitness running on port ${PORT} (${PROD ? 'production' : 'development'}), db ${DB_PATH}`));
+module.exports = { app };
+
+if (require.main === module) {
+  removeRetiredDemoClients();
+  seedIfEmpty();
+  F.seedAmariHabits();
+  app.listen(PORT, () => console.log(`Pantheon Fitness running on port ${PORT} (${PROD ? 'production' : 'development'}), db ${DB_PATH}`));
+}

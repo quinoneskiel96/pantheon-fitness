@@ -1,0 +1,3996 @@
+[
+  {
+    "slug": "fat-loss-beginner-3day",
+    "name": "Beginner Fat Loss, 3-Day",
+    "description": "A 4-week beginner fat loss block. Three full-body days a week, with a rest day between. You start with slow, controlled reps to build stable joints and good movement, then move into strength endurance. Short rests, steady effort and an easy-to-repeat finisher keep your heart rate up while you build strength. A starting point. Professor adjusts it to your goals, schedule and history.",
+    "goal": "fat-loss",
+    "level": "beginner",
+    "days_per_week": 3,
+    "weeks": 4,
+    "phase": "NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance), with steady cardio",
+    "progression": "Phase: NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance), with steady cardio. Week 1 (Stabilization endurance): 2 sets of 12-15 on every lift. Tempo 4-2-1 (4s lowering, 2s pause, 1s lifting). Rest 30-45s. Finisher: 10 min steady. RPE 5-6 (3-4 reps in reserve). Learn the moves. Week 2 (Stabilization endurance): 3 sets of 12-15 on the first two lifts of each day. Rest 30-45s. Finisher: 12 min steady. RPE 6. When every set hits 15 clean reps, add the smallest weight jump. Week 3 (Strength endurance): 3 sets of 10-12 on the main lifts. Tempo 2-0-2. Do lifts in pairs: finish one, rest 30s, do the next. Finisher: 12 min with 1 min brisk every 4 min. RPE 6-7 (3 reps in reserve). Week 4 (Strength endurance, heavier): 3 sets of 10-12 on all lifts, a little more weight. Rest 30-45s. Finisher: 15 min with 1 min brisk every 3 min. RPE 7 (2-3 reps in reserve). Finish the block, then Professor reassesses. Rule of thumb: if every set of a lift hits the top of the rep range with clean form, add the smallest weight jump next session. If a rep looks sloppy, keep the weight.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Stabilization endurance",
+        "work": "2 sets of 12-15 on every lift. Tempo 4-2-1 (4s lowering, 2s pause, 1s lifting). Rest 30-45s. Finisher: 10 min steady.",
+        "effort": "RPE 5-6 (3-4 reps in reserve). Learn the moves."
+      },
+      {
+        "week": "2",
+        "focus": "Stabilization endurance",
+        "work": "3 sets of 12-15 on the first two lifts of each day. Rest 30-45s. Finisher: 12 min steady.",
+        "effort": "RPE 6. When every set hits 15 clean reps, add the smallest weight jump."
+      },
+      {
+        "week": "3",
+        "focus": "Strength endurance",
+        "work": "3 sets of 10-12 on the main lifts. Tempo 2-0-2. Do lifts in pairs: finish one, rest 30s, do the next. Finisher: 12 min with 1 min brisk every 4 min.",
+        "effort": "RPE 6-7 (3 reps in reserve)."
+      },
+      {
+        "week": "4",
+        "focus": "Strength endurance, heavier",
+        "work": "3 sets of 10-12 on all lifts, a little more weight. Rest 30-45s. Finisher: 15 min with 1 min brisk every 3 min.",
+        "effort": "RPE 7 (2-3 reps in reserve). Finish the block, then Professor reassesses."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Seated Cable Row → Dumbbell Row; Cable Pull-Through → Glute Bridge; Incline Walk → Walking; Lat Pulldown → Dumbbell Row; Stationary Bike → Walking; Incline Machine Chest Press → Incline Dumbbell Press; Kettlebell Deadlift → Dumbbell Romanian Deadlift. Anything not listed already works with dumbbells, bands or bodyweight. No pull-up bar? Use the dumbbell row swap and keep the same sets and reps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Full Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "goblet-squat",
+            "name": "Goblet Squat",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weight tight to your chest. Easier: Bodyweight Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "dumbbell-bench-press",
+            "name": "Dumbbell Bench Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Sit and kick the dumbbells up one at a time. Easier: Dumbbell Floor Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "seated-cable-row",
+            "name": "Seated Cable Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Sit tall with your knees soft. Easier: Seated Machine Row."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "plank",
+            "name": "Plank",
+            "sets": "2",
+            "reps": "20s",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "30s",
+            "notes": "Add 5s each week. Cue: Place your elbows under your shoulders."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "cable-pull-through",
+            "name": "Cable Pull-Through",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Face away from the low pulley. Easier: Bodyweight Hip Hinge."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "incline-walk",
+            "name": "Incline Walk",
+            "sets": "1",
+            "reps": "10 min",
+            "load": "Steady. RPE 5-6. You can talk in short sentences.",
+            "rest": "None",
+            "notes": "Add 2 minutes in week 2 and week 4. Cue: Stand tall with a small forward lean."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Full Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Set up on hands and knees."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "wall-slide",
+            "name": "Wall Slide",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Stand with your back and forearms on the wall."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "dumbbell-romanian-deadlift",
+            "name": "Dumbbell Romanian Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weights in front of your thighs. Easier: Bodyweight Hip Hinge."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "seated-dumbbell-shoulder-press",
+            "name": "Seated Dumbbell Shoulder Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Sit tall with your back against the pad. Easier: Machine Shoulder Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "lat-pulldown",
+            "name": "Lat Pulldown",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Grip just wider than your shoulders. Easier: Neutral-Grip Lat Pulldown."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "10 each side",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "30s",
+            "notes": "Cue: Lie on your back with arms up and knees bent."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "reverse-lunge",
+            "name": "Reverse Lunge",
+            "sets": "2",
+            "reps": "12-15 each side",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Stand tall and brace. Easier: Split Squat."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "stationary-bike",
+            "name": "Stationary Bike",
+            "sets": "1",
+            "reps": "10 min",
+            "load": "Steady. RPE 5-6. You can talk in short sentences.",
+            "rest": "None",
+            "notes": "Add 2 minutes in week 2 and week 4. Cue: Set the seat so your knee is slightly bent at the bottom."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Full Body C",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "split-squat",
+            "name": "Split Squat",
+            "sets": "2",
+            "reps": "12-15 each side",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Take a split stance and stay tall."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "incline-machine-chest-press",
+            "name": "Incline Machine Chest Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Adjust the seat so the handles sit at upper chest. Easier: Machine Chest Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "chest-supported-row",
+            "name": "Chest-Supported Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Lie chest down on an incline bench."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "side-plank-knees-bent",
+            "name": "Side Plank (Knees Bent)",
+            "sets": "2",
+            "reps": "20s",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "30s",
+            "notes": "Add 5s each week. Cue: Lie on your side with knees bent."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "kettlebell-deadlift",
+            "name": "Kettlebell Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Stand with the bell between your feet. Easier: Bodyweight Hip Hinge."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "farmer-carry",
+            "name": "Farmer Carry",
+            "sets": "3",
+            "reps": "30 m",
+            "load": "Moderate. RPE 6. Stand tall.",
+            "rest": "60s",
+            "notes": "Add 5-10 m each week if your form holds. Cue: Stand tall with the weights at your sides."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "fat-loss-beginner-4day",
+    "name": "Beginner Fat Loss, 4-Day",
+    "description": "A 4-week beginner fat loss block. Four days a week: lower body, upper body, a conditioning day and a full-body day. You start with slow, controlled reps to build stable joints and good movement, then move into strength endurance. Short rests, steady effort and an easy-to-repeat finisher keep your heart rate up while you build strength. A starting point. Professor adjusts it to your goals, schedule and history.",
+    "goal": "fat-loss",
+    "level": "beginner",
+    "days_per_week": 4,
+    "weeks": 4,
+    "phase": "NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance), with steady cardio",
+    "progression": "Phase: NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance), with steady cardio. Week 1 (Stabilization endurance): 2 sets of 12-15 on every lift. Tempo 4-2-1 (4s lowering, 2s pause, 1s lifting). Rest 30-45s. Finisher: 10 min steady. RPE 5-6 (3-4 reps in reserve). Learn the moves. Week 2 (Stabilization endurance): 3 sets of 12-15 on the first two lifts of each day. Rest 30-45s. Finisher: 12 min steady. RPE 6. When every set hits 15 clean reps, add the smallest weight jump. Week 3 (Strength endurance): 3 sets of 10-12 on the main lifts. Tempo 2-0-2. Do lifts in pairs: finish one, rest 30s, do the next. Finisher: 12 min with 1 min brisk every 4 min. RPE 6-7 (3 reps in reserve). Week 4 (Strength endurance, heavier): 3 sets of 10-12 on all lifts, a little more weight. Rest 30-45s. Finisher: 15 min with 1 min brisk every 3 min. RPE 7 (2-3 reps in reserve). Finish the block, then Professor reassesses. Rule of thumb: if every set of a lift hits the top of the rep range with clean form, add the smallest weight jump next session. If a rep looks sloppy, keep the weight.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Stabilization endurance",
+        "work": "2 sets of 12-15 on every lift. Tempo 4-2-1 (4s lowering, 2s pause, 1s lifting). Rest 30-45s. Finisher: 10 min steady.",
+        "effort": "RPE 5-6 (3-4 reps in reserve). Learn the moves."
+      },
+      {
+        "week": "2",
+        "focus": "Stabilization endurance",
+        "work": "3 sets of 12-15 on the first two lifts of each day. Rest 30-45s. Finisher: 12 min steady.",
+        "effort": "RPE 6. When every set hits 15 clean reps, add the smallest weight jump."
+      },
+      {
+        "week": "3",
+        "focus": "Strength endurance",
+        "work": "3 sets of 10-12 on the main lifts. Tempo 2-0-2. Do lifts in pairs: finish one, rest 30s, do the next. Finisher: 12 min with 1 min brisk every 4 min.",
+        "effort": "RPE 6-7 (3 reps in reserve)."
+      },
+      {
+        "week": "4",
+        "focus": "Strength endurance, heavier",
+        "work": "3 sets of 10-12 on all lifts, a little more weight. Rest 30-45s. Finisher: 15 min with 1 min brisk every 3 min.",
+        "effort": "RPE 7 (2-3 reps in reserve). Finish the block, then Professor reassesses."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Stationary Bike → Walking; Seated Cable Row → Dumbbell Row; Lat Pulldown → Dumbbell Row; Incline Walk → Walking; Leg Press → Split Squat; Incline Machine Chest Press → Incline Dumbbell Press; Kettlebell Deadlift → Dumbbell Romanian Deadlift; Elliptical → Walking. Anything not listed already works with dumbbells, bands or bodyweight. No pull-up bar? Use the dumbbell row swap and keep the same sets and reps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Lower Body",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Place the band above your knees."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "goblet-squat",
+            "name": "Goblet Squat",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weight tight to your chest. Easier: Bodyweight Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "dumbbell-romanian-deadlift",
+            "name": "Dumbbell Romanian Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weights in front of your thighs. Easier: Bodyweight Hip Hinge."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "reverse-lunge",
+            "name": "Reverse Lunge",
+            "sets": "2",
+            "reps": "12-15 each side",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Stand tall and brace. Easier: Split Squat."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "plank",
+            "name": "Plank",
+            "sets": "2",
+            "reps": "20s",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "30s",
+            "notes": "Add 5s each week. Cue: Place your elbows under your shoulders."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "stationary-bike",
+            "name": "Stationary Bike",
+            "sets": "1",
+            "reps": "10 min",
+            "load": "Steady. RPE 5-6. You can talk in short sentences.",
+            "rest": "None",
+            "notes": "Add 2 minutes in week 2 and week 4. Cue: Set the seat so your knee is slightly bent at the bottom."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Upper Body",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: upper back, lats, chest. Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "wall-slide",
+            "name": "Wall Slide",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Stand with your back and forearms on the wall."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "dumbbell-bench-press",
+            "name": "Dumbbell Bench Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Sit and kick the dumbbells up one at a time. Easier: Dumbbell Floor Press."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "seated-cable-row",
+            "name": "Seated Cable Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Sit tall with your knees soft. Easier: Seated Machine Row."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "seated-dumbbell-shoulder-press",
+            "name": "Seated Dumbbell Shoulder Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Sit tall with your back against the pad. Easier: Machine Shoulder Press."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "lat-pulldown",
+            "name": "Lat Pulldown",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Grip just wider than your shoulders. Easier: Neutral-Grip Lat Pulldown."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "10 each side",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "30s",
+            "notes": "Cue: Lie on your back with arms up and knees bent."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "farmer-carry",
+            "name": "Farmer Carry",
+            "sets": "3",
+            "reps": "30 m",
+            "load": "Moderate. RPE 6. Stand tall.",
+            "rest": "60s",
+            "notes": "Add 5-10 m each week if your form holds. Cue: Stand tall with the weights at your sides."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Conditioning",
+        "type": "cardio",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "inchworm",
+            "name": "Inchworm",
+            "sets": "2",
+            "reps": "5",
+            "load": "Light. Move slowly.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, hips. Warm-up. Walk your hands out and back with control. Cue: Stand tall and hinge down."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "jumping-jack",
+            "name": "Jumping Jack",
+            "sets": "2",
+            "reps": "30s",
+            "load": "Easy. RPE 3.",
+            "rest": "30s",
+            "notes": "Warm-up. Land softly. Swap for a step-out version if jumping bothers you. Cue: Stand tall with feet together."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "incline-walk",
+            "name": "Incline Walk",
+            "sets": "1",
+            "reps": "20 min",
+            "load": "Steady. RPE 5-6. You can talk in short sentences.",
+            "rest": "None",
+            "notes": "Week 2: 22 min. Week 3: 25 min. Week 4: 25 min, with 1 min brisk (RPE 7) every 5 min. Cue: Stand tall with a small forward lean."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "stationary-bike",
+            "name": "Stationary Bike",
+            "sets": "5",
+            "reps": "1 min brisk / 2 min easy",
+            "load": "Brisk = RPE 7. Easy = RPE 3-4.",
+            "rest": "The easy 2 minutes",
+            "notes": "Week 2: 6 rounds. Week 3: 7 rounds. Week 4: 8 rounds. If you feel dizzy or unwell, stop and talk to your coach or a medical professional. Cue: Set the seat so your knee is slightly bent at the bottom."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "farmer-carry",
+            "name": "Farmer Carry",
+            "sets": "3",
+            "reps": "30 m",
+            "load": "Moderate. RPE 6.",
+            "rest": "60s",
+            "notes": "Week 3: 40 m. Week 4: 40 m with a little more weight. Cue: Stand tall with the weights at your sides."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight. Slow.",
+            "rest": "30s",
+            "notes": "Cool-down. Move slowly and breathe. Cue: Set up on hands and knees."
+          }
+        ]
+      },
+      {
+        "day_order": 4,
+        "name": "Full Body",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Set up on hands and knees."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "leg-press",
+            "name": "Leg Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Place your feet shoulder-width on the platform. Easier: Bodyweight Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "incline-machine-chest-press",
+            "name": "Incline Machine Chest Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Adjust the seat so the handles sit at upper chest. Easier: Machine Chest Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "chest-supported-row",
+            "name": "Chest-Supported Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Lie chest down on an incline bench."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "kettlebell-deadlift",
+            "name": "Kettlebell Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "30-45s",
+            "notes": "Tempo 4-2-1. Cue: Stand with the bell between your feet. Easier: Bodyweight Hip Hinge."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "side-plank-knees-bent",
+            "name": "Side Plank (Knees Bent)",
+            "sets": "2",
+            "reps": "20s",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "30s",
+            "notes": "Add 5s each week. Cue: Lie on your side with knees bent."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "elliptical",
+            "name": "Elliptical",
+            "sets": "1",
+            "reps": "10 min",
+            "load": "Steady. RPE 5-6. You can talk in short sentences.",
+            "rest": "None",
+            "notes": "Add 2 minutes in week 2 and week 4. Cue: Stand tall and keep your weight over your feet."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "fat-loss-intermediate-3day",
+    "name": "Intermediate Fat Loss, 3-Day",
+    "description": "A 4-week intermediate fat loss block. Three full-body days a week, with a rest day between. You start with strength endurance, then build into heavier lifting with interval conditioning. Short rests, steady effort and an easy-to-repeat finisher keep your heart rate up while you build strength. A starting point. Professor adjusts it to your goals, schedule and history.",
+    "goal": "fat-loss",
+    "level": "intermediate",
+    "days_per_week": 3,
+    "weeks": 4,
+    "phase": "NASM Phase 2 (Strength Endurance) into Phase 3 (Hypertrophy), with interval conditioning",
+    "progression": "Phase: NASM Phase 2 (Strength Endurance) into Phase 3 (Hypertrophy), with interval conditioning. Week 1 (Strength endurance): 3 sets of 12-15 on the main lifts, 2 sets on accessories. Tempo 2-0-2. Rest 45s. Finisher: 6 rounds of 30s hard, 60s easy. RPE 7 (3 reps in reserve). Set your starting weights. Week 2 (Strength endurance): Same sets and reps. Add load where you hit 15 on every set. Finisher: 7 rounds of 30s hard, 60s easy. RPE 7-8 (2-3 reps in reserve). Week 3 (Hypertrophy): 3-4 sets of 10-12 on the main lifts. Rest 45-60s. Finisher: 8 rounds of 30s hard, 60s easy. RPE 8 (2 reps in reserve). Week 4 (Heavier strength, keep the muscle): 3 sets of 8-10 on the main lifts with heavier weights. Rest 60-75s. Finisher: 8 rounds of 40s hard, 50s easy. RPE 8 (1-2 reps in reserve). Professor reviews your numbers. Rule of thumb: if every set of a lift hits the top of the rep range with clean form, add the smallest weight jump next session. If a rep looks sloppy, keep the weight.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Strength endurance",
+        "work": "3 sets of 12-15 on the main lifts, 2 sets on accessories. Tempo 2-0-2. Rest 45s. Finisher: 6 rounds of 30s hard, 60s easy.",
+        "effort": "RPE 7 (3 reps in reserve). Set your starting weights."
+      },
+      {
+        "week": "2",
+        "focus": "Strength endurance",
+        "work": "Same sets and reps. Add load where you hit 15 on every set. Finisher: 7 rounds of 30s hard, 60s easy.",
+        "effort": "RPE 7-8 (2-3 reps in reserve)."
+      },
+      {
+        "week": "3",
+        "focus": "Hypertrophy",
+        "work": "3-4 sets of 10-12 on the main lifts. Rest 45-60s. Finisher: 8 rounds of 30s hard, 60s easy.",
+        "effort": "RPE 8 (2 reps in reserve)."
+      },
+      {
+        "week": "4",
+        "focus": "Heavier strength, keep the muscle",
+        "work": "3 sets of 8-10 on the main lifts with heavier weights. Rest 60-75s. Finisher: 8 rounds of 40s hard, 50s easy.",
+        "effort": "RPE 8 (1-2 reps in reserve). Professor reviews your numbers."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Barbell Back Squat → Goblet Squat; Barbell Bench Press → Dumbbell Bench Press; Barbell Row → Bent-Over Dumbbell Row; Hanging Knee Raise → Lying Leg Raise; Kettlebell Swing → Dumbbell Hang Clean; Assault Bike → Jump Rope; Romanian Deadlift → Dumbbell Romanian Deadlift; Barbell Overhead Press → Standing Dumbbell Shoulder Press; Pull-Up → Bent-Over Dumbbell Row; Pallof Press → Side Plank (Knees Bent); Rowing Machine → Mountain Climber; Single-Arm Cable Row → Dumbbell Row; Barbell Hip Thrust → Glute Bridge; Stair Climber → Dumbbell Step-Up. Anything not listed already works with dumbbells, bands or bodyweight. No pull-up bar? Use the dumbbell row swap and keep the same sets and reps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Full Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Set up on hands and knees."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "barbell-back-squat",
+            "name": "Barbell Back Squat",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Set the bar on your upper back and brace. Easier: Goblet Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "barbell-bench-press",
+            "name": "Barbell Bench Press",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Plant your feet and pinch your shoulder blades back. Easier: Dumbbell Bench Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "barbell-row",
+            "name": "Barbell Row",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Hinge until your torso is near parallel. Easier: Chest-Supported Row."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "hanging-knee-raise",
+            "name": "Hanging Knee Raise",
+            "sets": "3",
+            "reps": "12",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "30s",
+            "notes": "Cue: Hang with your shoulders packed down."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "kettlebell-swing",
+            "name": "Kettlebell Swing",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Hike the bell back like a football. Easier: Kettlebell Deadlift."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "assault-bike",
+            "name": "Assault Bike",
+            "sets": "1",
+            "reps": "6 rounds x 30s hard / 60s easy",
+            "load": "Hard = RPE 8. Easy = RPE 3-4.",
+            "rest": "The easy minute is your rest",
+            "notes": "Add one round each week for weeks 2-3. Week 4: 40s hard, 50s easy. Cue: Sit tall and set your feet."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Full Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-external-rotation",
+            "name": "Band External Rotation",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Tuck your elbow to your side."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "barbell-romanian-deadlift",
+            "name": "Romanian Deadlift",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with the bar at your thighs. Easier: Dumbbell Romanian Deadlift."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "barbell-overhead-press",
+            "name": "Barbell Overhead Press",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Squeeze your glutes and brace your core. Easier: Standing Dumbbell Shoulder Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "pull-up",
+            "name": "Pull-Up",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Hang with your shoulders packed down. Easier: Machine-Assisted Pull-Up."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "pallof-press",
+            "name": "Pallof Press",
+            "sets": "3",
+            "reps": "12",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "30s",
+            "notes": "Cue: Stand side-on to the cable."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "walking-lunge",
+            "name": "Walking Lunge",
+            "sets": "3",
+            "reps": "12-15 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Take a long step and stay tall. Easier: Reverse Lunge."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "rowing-machine",
+            "name": "Rowing Machine",
+            "sets": "1",
+            "reps": "6 rounds x 30s hard / 60s easy",
+            "load": "Hard = RPE 8. Easy = RPE 3-4.",
+            "rest": "The easy minute is your rest",
+            "notes": "Add one round each week for weeks 2-3. Week 4: 40s hard, 50s easy. Cue: Push with your legs first."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Full Body C",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Place the band above your knees."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "bulgarian-split-squat",
+            "name": "Bulgarian Split Squat",
+            "sets": "3",
+            "reps": "12-15 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Set your back foot on a bench. Easier: Split Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "incline-dumbbell-press",
+            "name": "Incline Dumbbell Press",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Set the bench to a low incline. Easier: Dumbbell Bench Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "single-arm-cable-row",
+            "name": "Single-Arm Cable Row",
+            "sets": "3",
+            "reps": "12-15 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Stand or sit tall and brace. Easier: Seated Cable Row."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "side-plank",
+            "name": "Side Plank",
+            "sets": "3",
+            "reps": "30s",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "30s",
+            "notes": "Add 5s each week. Cue: Place your elbow under your shoulder."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "barbell-hip-thrust",
+            "name": "Barbell Hip Thrust",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Set your upper back on a bench. Easier: Glute Bridge."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "stair-climber",
+            "name": "Stair Climber",
+            "sets": "1",
+            "reps": "6 rounds x 30s hard / 60s easy",
+            "load": "Hard = RPE 8. Easy = RPE 3-4.",
+            "rest": "The easy minute is your rest",
+            "notes": "Add one round each week for weeks 2-3. Week 4: 40s hard, 50s easy. Cue: Stand tall and use the rails lightly."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "fat-loss-intermediate-4day",
+    "name": "Intermediate Fat Loss, 4-Day",
+    "description": "A 4-week intermediate fat loss block. Four days a week: lower body, upper body, a conditioning day and a full-body day. You start with strength endurance, then build into heavier lifting with interval conditioning. Short rests, steady effort and an easy-to-repeat finisher keep your heart rate up while you build strength. A starting point. Professor adjusts it to your goals, schedule and history.",
+    "goal": "fat-loss",
+    "level": "intermediate",
+    "days_per_week": 4,
+    "weeks": 4,
+    "phase": "NASM Phase 2 (Strength Endurance) into Phase 3 (Hypertrophy), with interval conditioning",
+    "progression": "Phase: NASM Phase 2 (Strength Endurance) into Phase 3 (Hypertrophy), with interval conditioning. Week 1 (Strength endurance): 3 sets of 12-15 on the main lifts, 2 sets on accessories. Tempo 2-0-2. Rest 45s. Finisher: 6 rounds of 30s hard, 60s easy. RPE 7 (3 reps in reserve). Set your starting weights. Week 2 (Strength endurance): Same sets and reps. Add load where you hit 15 on every set. Finisher: 7 rounds of 30s hard, 60s easy. RPE 7-8 (2-3 reps in reserve). Week 3 (Hypertrophy): 3-4 sets of 10-12 on the main lifts. Rest 45-60s. Finisher: 8 rounds of 30s hard, 60s easy. RPE 8 (2 reps in reserve). Week 4 (Heavier strength, keep the muscle): 3 sets of 8-10 on the main lifts with heavier weights. Rest 60-75s. Finisher: 8 rounds of 40s hard, 50s easy. RPE 8 (1-2 reps in reserve). Professor reviews your numbers. Rule of thumb: if every set of a lift hits the top of the rep range with clean form, add the smallest weight jump next session. If a rep looks sloppy, keep the weight.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Strength endurance",
+        "work": "3 sets of 12-15 on the main lifts, 2 sets on accessories. Tempo 2-0-2. Rest 45s. Finisher: 6 rounds of 30s hard, 60s easy.",
+        "effort": "RPE 7 (3 reps in reserve). Set your starting weights."
+      },
+      {
+        "week": "2",
+        "focus": "Strength endurance",
+        "work": "Same sets and reps. Add load where you hit 15 on every set. Finisher: 7 rounds of 30s hard, 60s easy.",
+        "effort": "RPE 7-8 (2-3 reps in reserve)."
+      },
+      {
+        "week": "3",
+        "focus": "Hypertrophy",
+        "work": "3-4 sets of 10-12 on the main lifts. Rest 45-60s. Finisher: 8 rounds of 30s hard, 60s easy.",
+        "effort": "RPE 8 (2 reps in reserve)."
+      },
+      {
+        "week": "4",
+        "focus": "Heavier strength, keep the muscle",
+        "work": "3 sets of 8-10 on the main lifts with heavier weights. Rest 60-75s. Finisher: 8 rounds of 40s hard, 50s easy.",
+        "effort": "RPE 8 (1-2 reps in reserve). Professor reviews your numbers."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Barbell Back Squat → Goblet Squat; Romanian Deadlift → Dumbbell Romanian Deadlift; Hanging Knee Raise → Lying Leg Raise; Sled Push → Walking Lunge; Barbell Bench Press → Dumbbell Bench Press; Pull-Up → Bent-Over Dumbbell Row; Pallof Press → Side Plank (Knees Bent); Ski Erg → Mountain Climber; Assault Bike → Jump Rope; Rowing Machine → Mountain Climber; Kettlebell Swing → Dumbbell Hang Clean; Trap Bar Deadlift → Dumbbell Romanian Deadlift; Single-Arm Cable Row → Dumbbell Row; Stair Climber → Dumbbell Step-Up. Anything not listed already works with dumbbells, bands or bodyweight. No pull-up bar? Use the dumbbell row swap and keep the same sets and reps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Lower Body",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Place the band above your knees."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "barbell-back-squat",
+            "name": "Barbell Back Squat",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Set the bar on your upper back and brace. Easier: Goblet Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "barbell-romanian-deadlift",
+            "name": "Romanian Deadlift",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with the bar at your thighs. Easier: Dumbbell Romanian Deadlift."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "walking-lunge",
+            "name": "Walking Lunge",
+            "sets": "3",
+            "reps": "12-15 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Take a long step and stay tall. Easier: Reverse Lunge."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "hanging-knee-raise",
+            "name": "Hanging Knee Raise",
+            "sets": "3",
+            "reps": "12",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "30s",
+            "notes": "Cue: Hang with your shoulders packed down."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "sled-push",
+            "name": "Sled Push",
+            "sets": "1",
+            "reps": "6 x 20 m",
+            "load": "Moderate load. Steady pace. RPE 7.",
+            "rest": "Walk back as your rest",
+            "notes": "Week 3: 8 trips. Week 4: 8 trips with a little more weight. Cue: Hold the sled with straight arms and lean in."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Upper Body",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: upper back, lats, chest. Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-external-rotation",
+            "name": "Band External Rotation",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Tuck your elbow to your side."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "barbell-bench-press",
+            "name": "Barbell Bench Press",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Plant your feet and pinch your shoulder blades back. Easier: Dumbbell Bench Press."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "bent-over-dumbbell-row",
+            "name": "Bent-Over Dumbbell Row",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Hinge with a flat back. Easier: Dumbbell Row."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "standing-dumbbell-shoulder-press",
+            "name": "Standing Dumbbell Shoulder Press",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with your feet hip-width. Easier: Seated Dumbbell Shoulder Press."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "pull-up",
+            "name": "Pull-Up",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Hang with your shoulders packed down. Easier: Machine-Assisted Pull-Up."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "pallof-press",
+            "name": "Pallof Press",
+            "sets": "3",
+            "reps": "12",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "30s",
+            "notes": "Cue: Stand side-on to the cable."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "ski-erg",
+            "name": "Ski Erg",
+            "sets": "1",
+            "reps": "6 rounds x 30s hard / 60s easy",
+            "load": "Hard = RPE 8. Easy = RPE 3-4.",
+            "rest": "The easy minute is your rest",
+            "notes": "Add one round each week for weeks 2-3. Week 4: 40s hard, 50s easy. Cue: Reach tall and grab the handles."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Conditioning",
+        "type": "cardio",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "inchworm",
+            "name": "Inchworm",
+            "sets": "2",
+            "reps": "6",
+            "load": "Light. Move slowly.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, hips. Warm-up. Walk your hands out and back with control. Cue: Stand tall and hinge down."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "jumping-jack",
+            "name": "Jumping Jack",
+            "sets": "2",
+            "reps": "30s",
+            "load": "Easy. RPE 3.",
+            "rest": "30s",
+            "notes": "Warm-up. Land softly. Cue: Stand tall with feet together."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "assault-bike",
+            "name": "Assault Bike",
+            "sets": "6",
+            "reps": "30s hard / 90s easy",
+            "load": "Hard = RPE 8-9. Easy = RPE 3.",
+            "rest": "The easy 90s",
+            "notes": "Week 2: 7 rounds. Week 3: 8 rounds. Week 4: 8 rounds of 40s hard, 80s easy. If you feel dizzy or unwell, stop and talk to your coach or a medical professional. Cue: Sit tall and set your feet."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "rowing-machine",
+            "name": "Rowing Machine",
+            "sets": "1",
+            "reps": "10 min",
+            "load": "Steady. RPE 6. Hold an even stroke rate.",
+            "rest": "None",
+            "notes": "Week 2: 12 min. Week 3: 12 min. Week 4: 15 min. Cue: Push with your legs first."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "kettlebell-swing",
+            "name": "Kettlebell Swing",
+            "sets": "4",
+            "reps": "15",
+            "load": "Moderate. RPE 7. Snap the hips, keep the arms loose.",
+            "rest": "45s",
+            "notes": "Week 3: add a fifth set. Week 4: 5 sets, a little more weight. Cue: Hike the bell back like a football."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "farmer-carry",
+            "name": "Farmer Carry",
+            "sets": "3",
+            "reps": "40 m",
+            "load": "Heavy but steady. RPE 7.",
+            "rest": "60s",
+            "notes": "Stand tall. Short, quick steps. Cue: Stand tall with the weights at your sides."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight. Slow.",
+            "rest": "30s",
+            "notes": "Cool-down. Exhale as you reach. Cue: Lie on your back with arms up and knees bent."
+          }
+        ]
+      },
+      {
+        "day_order": 4,
+        "name": "Full Body",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Set up on hands and knees."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "trap-bar-deadlift",
+            "name": "Trap Bar Deadlift",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Stand in the center of the bar. Easier: Kettlebell Deadlift."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "incline-dumbbell-press",
+            "name": "Incline Dumbbell Press",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Set the bench to a low incline. Easier: Dumbbell Bench Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "single-arm-cable-row",
+            "name": "Single-Arm Cable Row",
+            "sets": "3",
+            "reps": "12-15 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Stand or sit tall and brace. Easier: Seated Cable Row."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "bulgarian-split-squat",
+            "name": "Bulgarian Split Squat",
+            "sets": "3",
+            "reps": "12-15 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "45s",
+            "notes": "Tempo 2-0-2. Cue: Set your back foot on a bench. Easier: Split Squat."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "side-plank",
+            "name": "Side Plank",
+            "sets": "3",
+            "reps": "30s",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "30s",
+            "notes": "Add 5s each week. Cue: Place your elbow under your shoulder."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "stair-climber",
+            "name": "Stair Climber",
+            "sets": "1",
+            "reps": "6 rounds x 30s hard / 60s easy",
+            "load": "Hard = RPE 8. Easy = RPE 3-4.",
+            "rest": "The easy minute is your rest",
+            "notes": "Add one round each week for weeks 2-3. Week 4: 40s hard, 50s easy. Cue: Stand tall and use the rails lightly."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "muscle-gain-beginner-3day",
+    "name": "Beginner Muscle Gain, 3-Day",
+    "description": "A 4-week beginner muscle gain block. Three full-body days a week, with a rest day between. You start with slow, controlled reps to build stable joints and good movement, then move into strength endurance. Volume builds a little each week, with extra arm, shoulder and leg work to round it out. A starting point. Professor adjusts it to your goals, schedule and history.",
+    "goal": "muscle-gain",
+    "level": "beginner",
+    "days_per_week": 3,
+    "weeks": 4,
+    "phase": "NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance)",
+    "progression": "Phase: NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance). Week 1 (Stabilization endurance): 2 sets of 12-15 on every lift. Tempo 4-2-1 (4s lowering, 2s pause, 1s lifting). Rest 45-60s. RPE 5-6 (3-4 reps in reserve). Learn the moves. Week 2 (Stabilization endurance): 3 sets of 12-15 on every lift. Same tempo. RPE 6. When every set hits 15 clean reps, add the smallest weight jump. Week 3 (Strength endurance): 3 sets of 10-12 on every lift, plus a fourth set on the first lift of each day. Tempo 2-0-2. Rest 60s. RPE 6-7 (3 reps in reserve). Add load, keep the form. Week 4 (Strength endurance, building volume): 3 sets of 10-12, and 4 sets on the first two lifts. Tempo 2-0-2. Rest 60-75s. RPE 7-8 (2 reps in reserve). Finish the block, then Professor reassesses. Rule of thumb: if every set of a lift hits the top of the rep range with clean form, add the smallest weight jump next session. If a rep looks sloppy, keep the weight.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Stabilization endurance",
+        "work": "2 sets of 12-15 on every lift. Tempo 4-2-1 (4s lowering, 2s pause, 1s lifting). Rest 45-60s.",
+        "effort": "RPE 5-6 (3-4 reps in reserve). Learn the moves."
+      },
+      {
+        "week": "2",
+        "focus": "Stabilization endurance",
+        "work": "3 sets of 12-15 on every lift. Same tempo.",
+        "effort": "RPE 6. When every set hits 15 clean reps, add the smallest weight jump."
+      },
+      {
+        "week": "3",
+        "focus": "Strength endurance",
+        "work": "3 sets of 10-12 on every lift, plus a fourth set on the first lift of each day. Tempo 2-0-2. Rest 60s.",
+        "effort": "RPE 6-7 (3 reps in reserve). Add load, keep the form."
+      },
+      {
+        "week": "4",
+        "focus": "Strength endurance, building volume",
+        "work": "3 sets of 10-12, and 4 sets on the first two lifts. Tempo 2-0-2. Rest 60-75s.",
+        "effort": "RPE 7-8 (2 reps in reserve). Finish the block, then Professor reassesses."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Seated Cable Row → Dumbbell Row; Lat Pulldown → Dumbbell Row; Incline Machine Chest Press → Incline Dumbbell Press; Standing Calf Raise → Single-Leg Calf Raise; Rope Pushdown → Triceps Kickback. Anything not listed already works with dumbbells, bands or bodyweight. No pull-up bar? Use the dumbbell row swap and keep the same sets and reps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Full Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "goblet-squat",
+            "name": "Goblet Squat",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weight tight to your chest. Easier: Bodyweight Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "dumbbell-bench-press",
+            "name": "Dumbbell Bench Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Sit and kick the dumbbells up one at a time. Easier: Dumbbell Floor Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "seated-cable-row",
+            "name": "Seated Cable Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Sit tall with your knees soft. Easier: Seated Machine Row."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "plank",
+            "name": "Plank",
+            "sets": "2",
+            "reps": "20s",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "45s",
+            "notes": "Add 5s each week. Cue: Place your elbows under your shoulders."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dumbbell-curl",
+            "name": "Dumbbell Curl",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Stand tall with palms facing forward."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "triceps-kickback",
+            "name": "Triceps Kickback",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Hinge with a flat back."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Full Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Set up on hands and knees."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "wall-slide",
+            "name": "Wall Slide",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Stand with your back and forearms on the wall."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "dumbbell-romanian-deadlift",
+            "name": "Dumbbell Romanian Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weights in front of your thighs. Easier: Bodyweight Hip Hinge."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "seated-dumbbell-shoulder-press",
+            "name": "Seated Dumbbell Shoulder Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Sit tall with your back against the pad. Easier: Machine Shoulder Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "lat-pulldown",
+            "name": "Lat Pulldown",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Grip just wider than your shoulders. Easier: Neutral-Grip Lat Pulldown."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "10 each side",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "45s",
+            "notes": "Cue: Lie on your back with arms up and knees bent."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dumbbell-lateral-raise",
+            "name": "Dumbbell Lateral Raise",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Stand tall with a soft bend in your elbows."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "hammer-curl",
+            "name": "Hammer Curl",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weights with palms facing in."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Full Body C",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "split-squat",
+            "name": "Split Squat",
+            "sets": "2",
+            "reps": "12-15 each side",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Take a split stance and stay tall."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "incline-machine-chest-press",
+            "name": "Incline Machine Chest Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Adjust the seat so the handles sit at upper chest. Easier: Machine Chest Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "chest-supported-row",
+            "name": "Chest-Supported Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Lie chest down on an incline bench."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "side-plank-knees-bent",
+            "name": "Side Plank (Knees Bent)",
+            "sets": "2",
+            "reps": "20s",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "45s",
+            "notes": "Add 5s each week. Cue: Lie on your side with knees bent."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "standing-calf-raise",
+            "name": "Standing Calf Raise",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Place the balls of your feet on the edge."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "rope-pushdown",
+            "name": "Rope Pushdown",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Stand tall with your elbows at your sides."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "muscle-gain-beginner-4day",
+    "name": "Beginner Muscle Gain, 4-Day",
+    "description": "A 4-week beginner muscle gain block. Four days a week: an upper and lower body split, done twice. You start with slow, controlled reps to build stable joints and good movement, then move into strength endurance. Volume builds a little each week, with extra arm, shoulder and leg work to round it out. A starting point. Professor adjusts it to your goals, schedule and history.",
+    "goal": "muscle-gain",
+    "level": "beginner",
+    "days_per_week": 4,
+    "weeks": 4,
+    "phase": "NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance)",
+    "progression": "Phase: NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance). Week 1 (Stabilization endurance): 2 sets of 12-15 on every lift. Tempo 4-2-1 (4s lowering, 2s pause, 1s lifting). Rest 45-60s. RPE 5-6 (3-4 reps in reserve). Learn the moves. Week 2 (Stabilization endurance): 3 sets of 12-15 on every lift. Same tempo. RPE 6. When every set hits 15 clean reps, add the smallest weight jump. Week 3 (Strength endurance): 3 sets of 10-12 on every lift, plus a fourth set on the first lift of each day. Tempo 2-0-2. Rest 60s. RPE 6-7 (3 reps in reserve). Add load, keep the form. Week 4 (Strength endurance, building volume): 3 sets of 10-12, and 4 sets on the first two lifts. Tempo 2-0-2. Rest 60-75s. RPE 7-8 (2 reps in reserve). Finish the block, then Professor reassesses. Rule of thumb: if every set of a lift hits the top of the rep range with clean form, add the smallest weight jump next session. If a rep looks sloppy, keep the weight.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Stabilization endurance",
+        "work": "2 sets of 12-15 on every lift. Tempo 4-2-1 (4s lowering, 2s pause, 1s lifting). Rest 45-60s.",
+        "effort": "RPE 5-6 (3-4 reps in reserve). Learn the moves."
+      },
+      {
+        "week": "2",
+        "focus": "Stabilization endurance",
+        "work": "3 sets of 12-15 on every lift. Same tempo.",
+        "effort": "RPE 6. When every set hits 15 clean reps, add the smallest weight jump."
+      },
+      {
+        "week": "3",
+        "focus": "Strength endurance",
+        "work": "3 sets of 10-12 on every lift, plus a fourth set on the first lift of each day. Tempo 2-0-2. Rest 60s.",
+        "effort": "RPE 6-7 (3 reps in reserve). Add load, keep the form."
+      },
+      {
+        "week": "4",
+        "focus": "Strength endurance, building volume",
+        "work": "3 sets of 10-12, and 4 sets on the first two lifts. Tempo 2-0-2. Rest 60-75s.",
+        "effort": "RPE 7-8 (2 reps in reserve). Finish the block, then Professor reassesses."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Seated Cable Row → Dumbbell Row; Lat Pulldown → Dumbbell Row; Rope Pushdown → Triceps Kickback; Seated Leg Curl → Slider Leg Curl; Standing Calf Raise → Single-Leg Calf Raise; Incline Machine Chest Press → Incline Dumbbell Press; Neutral-Grip Lat Pulldown → Dumbbell Row; Leg Press → Split Squat; Kettlebell Deadlift → Dumbbell Romanian Deadlift; Lying Leg Curl → Slider Leg Curl; Seated Calf Raise → Single-Leg Calf Raise. Anything not listed already works with dumbbells, bands or bodyweight. No pull-up bar? Use the dumbbell row swap and keep the same sets and reps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Upper Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: upper back, lats, chest. Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "wall-slide",
+            "name": "Wall Slide",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Stand with your back and forearms on the wall."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "dumbbell-bench-press",
+            "name": "Dumbbell Bench Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Sit and kick the dumbbells up one at a time. Easier: Dumbbell Floor Press."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "seated-cable-row",
+            "name": "Seated Cable Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Sit tall with your knees soft. Easier: Seated Machine Row."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "seated-dumbbell-shoulder-press",
+            "name": "Seated Dumbbell Shoulder Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Sit tall with your back against the pad. Easier: Machine Shoulder Press."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "lat-pulldown",
+            "name": "Lat Pulldown",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Grip just wider than your shoulders. Easier: Neutral-Grip Lat Pulldown."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dumbbell-curl",
+            "name": "Dumbbell Curl",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Stand tall with palms facing forward."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "rope-pushdown",
+            "name": "Rope Pushdown",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Stand tall with your elbows at your sides."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Lower Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Place the band above your knees."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "goblet-squat",
+            "name": "Goblet Squat",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weight tight to your chest. Easier: Bodyweight Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "dumbbell-romanian-deadlift",
+            "name": "Dumbbell Romanian Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weights in front of your thighs. Easier: Bodyweight Hip Hinge."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "split-squat",
+            "name": "Split Squat",
+            "sets": "2",
+            "reps": "12-15 each side",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Take a split stance and stay tall."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "plank",
+            "name": "Plank",
+            "sets": "2",
+            "reps": "20s",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "45s",
+            "notes": "Add 5s each week. Cue: Place your elbows under your shoulders."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "seated-leg-curl",
+            "name": "Seated Leg Curl",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Set the pad just above your heels."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "standing-calf-raise",
+            "name": "Standing Calf Raise",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Place the balls of your feet on the edge."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Upper Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: upper back, lats, chest. Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "scapular-push-up",
+            "name": "Scapular Push-Up",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Start in a plank with straight arms."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "incline-machine-chest-press",
+            "name": "Incline Machine Chest Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Adjust the seat so the handles sit at upper chest. Easier: Machine Chest Press."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "chest-supported-row",
+            "name": "Chest-Supported Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Lie chest down on an incline bench."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "dumbbell-lateral-raise",
+            "name": "Dumbbell Lateral Raise",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Stand tall with a soft bend in your elbows."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "neutral-grip-lat-pulldown",
+            "name": "Neutral-Grip Lat Pulldown",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Grip the handles with palms facing in."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "hammer-curl",
+            "name": "Hammer Curl",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weights with palms facing in."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "triceps-kickback",
+            "name": "Triceps Kickback",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Hinge with a flat back."
+          }
+        ]
+      },
+      {
+        "day_order": 4,
+        "name": "Lower Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "clamshell",
+            "name": "Clamshell",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Lie on your side with knees bent."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "leg-press",
+            "name": "Leg Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Place your feet shoulder-width on the platform. Easier: Bodyweight Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "kettlebell-deadlift",
+            "name": "Kettlebell Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Stand with the bell between your feet. Easier: Bodyweight Hip Hinge."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "reverse-lunge",
+            "name": "Reverse Lunge",
+            "sets": "2",
+            "reps": "12-15 each side",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Stand tall and brace. Easier: Split Squat."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "10 each side",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "45s",
+            "notes": "Cue: Lie on your back with arms up and knees bent."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "lying-leg-curl",
+            "name": "Lying Leg Curl",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Lie face down with the pad above your heels."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "seated-calf-raise",
+            "name": "Seated Calf Raise",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "45s",
+            "notes": "Tempo 4-2-1. Cue: Set the pad on your lower thighs."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "muscle-gain-intermediate-3day",
+    "name": "Intermediate Muscle Gain, 3-Day",
+    "description": "A 4-week intermediate muscle gain block. Three full-body days a week, with a rest day between. You start with strength endurance, then build into hypertrophy work. Volume builds a little each week, with extra arm, shoulder and leg work to round it out. A starting point. Professor adjusts it to your goals, schedule and history.",
+    "goal": "muscle-gain",
+    "level": "intermediate",
+    "days_per_week": 3,
+    "weeks": 4,
+    "phase": "NASM Phase 2 (Strength Endurance) into Phase 3 (Hypertrophy)",
+    "progression": "Phase: NASM Phase 2 (Strength Endurance) into Phase 3 (Hypertrophy). Week 1 (Strength endurance): 3 sets of 10-12 on the main lifts, 3 sets of 12-15 on accessories. Tempo 2-0-2. Rest 60-90s. RPE 7 (3 reps in reserve). Set your starting weights. Week 2 (Hypertrophy): 3 sets of 8-12 on the main lifts. Add a set to one accessory per day. Rest 90s. RPE 7-8 (2-3 reps in reserve). Add load when you hit the top of the range on every set. Week 3 (Hypertrophy): 4 sets of 8-10 on the first two lifts of each day. Other lifts: 3 sets of 8-12. Tempo 2-0-2. Rest 90s. RPE 8 (1-2 reps in reserve). Week 4 (Hypertrophy, peak week): Same sets as week 3. Use your heaviest weights in the 8-10 range. Last set of each lift gets to 1 rep in reserve. A lighter week follows before the next block. RPE 8-9 on the last set, with clean form. Professor reviews your numbers. Rule of thumb: if every set of a lift hits the top of the rep range with clean form, add the smallest weight jump next session. If a rep looks sloppy, keep the weight.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Strength endurance",
+        "work": "3 sets of 10-12 on the main lifts, 3 sets of 12-15 on accessories. Tempo 2-0-2. Rest 60-90s.",
+        "effort": "RPE 7 (3 reps in reserve). Set your starting weights."
+      },
+      {
+        "week": "2",
+        "focus": "Hypertrophy",
+        "work": "3 sets of 8-12 on the main lifts. Add a set to one accessory per day. Rest 90s.",
+        "effort": "RPE 7-8 (2-3 reps in reserve). Add load when you hit the top of the range on every set."
+      },
+      {
+        "week": "3",
+        "focus": "Hypertrophy",
+        "work": "4 sets of 8-10 on the first two lifts of each day. Other lifts: 3 sets of 8-12. Tempo 2-0-2. Rest 90s.",
+        "effort": "RPE 8 (1-2 reps in reserve)."
+      },
+      {
+        "week": "4",
+        "focus": "Hypertrophy, peak week",
+        "work": "Same sets as week 3. Use your heaviest weights in the 8-10 range. Last set of each lift gets to 1 rep in reserve. A lighter week follows before the next block.",
+        "effort": "RPE 8-9 on the last set, with clean form. Professor reviews your numbers."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Barbell Back Squat → Goblet Squat; Barbell Bench Press → Dumbbell Bench Press; Barbell Row → Bent-Over Dumbbell Row; Hanging Knee Raise → Lying Leg Raise; Rope Pushdown → Triceps Kickback; Romanian Deadlift → Dumbbell Romanian Deadlift; Barbell Overhead Press → Standing Dumbbell Shoulder Press; Pull-Up → Bent-Over Dumbbell Row; Pallof Press → Side Plank (Knees Bent); Single-Arm Cable Row → Dumbbell Row; Barbell Hip Thrust → Glute Bridge; Lying Leg Curl → Slider Leg Curl. Anything not listed already works with dumbbells, bands or bodyweight. No pull-up bar? Use the dumbbell row swap and keep the same sets and reps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Full Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Set up on hands and knees."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "barbell-back-squat",
+            "name": "Barbell Back Squat",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Set the bar on your upper back and brace. Easier: Goblet Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "barbell-bench-press",
+            "name": "Barbell Bench Press",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Plant your feet and pinch your shoulder blades back. Easier: Dumbbell Bench Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "barbell-row",
+            "name": "Barbell Row",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Hinge until your torso is near parallel. Easier: Chest-Supported Row."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "hanging-knee-raise",
+            "name": "Hanging Knee Raise",
+            "sets": "3",
+            "reps": "12",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "45s",
+            "notes": "Cue: Hang with your shoulders packed down."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dumbbell-curl",
+            "name": "Dumbbell Curl",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with palms facing forward."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "rope-pushdown",
+            "name": "Rope Pushdown",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with your elbows at your sides."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Full Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-external-rotation",
+            "name": "Band External Rotation",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Tuck your elbow to your side."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "barbell-romanian-deadlift",
+            "name": "Romanian Deadlift",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with the bar at your thighs. Easier: Dumbbell Romanian Deadlift."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "barbell-overhead-press",
+            "name": "Barbell Overhead Press",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Squeeze your glutes and brace your core. Easier: Standing Dumbbell Shoulder Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "pull-up",
+            "name": "Pull-Up",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Hang with your shoulders packed down. Easier: Machine-Assisted Pull-Up."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "pallof-press",
+            "name": "Pallof Press",
+            "sets": "3",
+            "reps": "12",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "45s",
+            "notes": "Cue: Stand side-on to the cable."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dumbbell-lateral-raise",
+            "name": "Dumbbell Lateral Raise",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with a soft bend in your elbows."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "hammer-curl",
+            "name": "Hammer Curl",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Hold the weights with palms facing in."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Full Body C",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Place the band above your knees."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "bulgarian-split-squat",
+            "name": "Bulgarian Split Squat",
+            "sets": "3",
+            "reps": "10-12 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Set your back foot on a bench. Easier: Split Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "incline-dumbbell-press",
+            "name": "Incline Dumbbell Press",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Set the bench to a low incline. Easier: Dumbbell Bench Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "single-arm-cable-row",
+            "name": "Single-Arm Cable Row",
+            "sets": "3",
+            "reps": "10-12 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Stand or sit tall and brace. Easier: Seated Cable Row."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "side-plank",
+            "name": "Side Plank",
+            "sets": "3",
+            "reps": "30s",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "45s",
+            "notes": "Add 5s each week. Cue: Place your elbow under your shoulder."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "barbell-hip-thrust",
+            "name": "Barbell Hip Thrust",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Set your upper back on a bench."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "lying-leg-curl",
+            "name": "Lying Leg Curl",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Lie face down with the pad above your heels."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "muscle-gain-intermediate-4day",
+    "name": "Intermediate Muscle Gain, 4-Day",
+    "description": "A 4-week intermediate muscle gain block. Four days a week: an upper and lower body split, done twice. You start with strength endurance, then build into hypertrophy work. Volume builds a little each week, with extra arm, shoulder and leg work to round it out. A starting point. Professor adjusts it to your goals, schedule and history.",
+    "goal": "muscle-gain",
+    "level": "intermediate",
+    "days_per_week": 4,
+    "weeks": 4,
+    "phase": "NASM Phase 2 (Strength Endurance) into Phase 3 (Hypertrophy)",
+    "progression": "Phase: NASM Phase 2 (Strength Endurance) into Phase 3 (Hypertrophy). Week 1 (Strength endurance): 3 sets of 10-12 on the main lifts, 3 sets of 12-15 on accessories. Tempo 2-0-2. Rest 60-90s. RPE 7 (3 reps in reserve). Set your starting weights. Week 2 (Hypertrophy): 3 sets of 8-12 on the main lifts. Add a set to one accessory per day. Rest 90s. RPE 7-8 (2-3 reps in reserve). Add load when you hit the top of the range on every set. Week 3 (Hypertrophy): 4 sets of 8-10 on the first two lifts of each day. Other lifts: 3 sets of 8-12. Tempo 2-0-2. Rest 90s. RPE 8 (1-2 reps in reserve). Week 4 (Hypertrophy, peak week): Same sets as week 3. Use your heaviest weights in the 8-10 range. Last set of each lift gets to 1 rep in reserve. A lighter week follows before the next block. RPE 8-9 on the last set, with clean form. Professor reviews your numbers. Rule of thumb: if every set of a lift hits the top of the rep range with clean form, add the smallest weight jump next session. If a rep looks sloppy, keep the weight.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Strength endurance",
+        "work": "3 sets of 10-12 on the main lifts, 3 sets of 12-15 on accessories. Tempo 2-0-2. Rest 60-90s.",
+        "effort": "RPE 7 (3 reps in reserve). Set your starting weights."
+      },
+      {
+        "week": "2",
+        "focus": "Hypertrophy",
+        "work": "3 sets of 8-12 on the main lifts. Add a set to one accessory per day. Rest 90s.",
+        "effort": "RPE 7-8 (2-3 reps in reserve). Add load when you hit the top of the range on every set."
+      },
+      {
+        "week": "3",
+        "focus": "Hypertrophy",
+        "work": "4 sets of 8-10 on the first two lifts of each day. Other lifts: 3 sets of 8-12. Tempo 2-0-2. Rest 90s.",
+        "effort": "RPE 8 (1-2 reps in reserve)."
+      },
+      {
+        "week": "4",
+        "focus": "Hypertrophy, peak week",
+        "work": "Same sets as week 3. Use your heaviest weights in the 8-10 range. Last set of each lift gets to 1 rep in reserve. A lighter week follows before the next block.",
+        "effort": "RPE 8-9 on the last set, with clean form. Professor reviews your numbers."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Barbell Bench Press → Dumbbell Bench Press; Barbell Row → Bent-Over Dumbbell Row; Pull-Up → Bent-Over Dumbbell Row; Straight-Bar Pushdown → Triceps Kickback; Barbell Back Squat → Goblet Squat; Romanian Deadlift → Dumbbell Romanian Deadlift; Hanging Knee Raise → Lying Leg Raise; Lying Leg Curl → Slider Leg Curl; Standing Calf Raise → Single-Leg Calf Raise; Neutral-Grip Lat Pulldown → Dumbbell Row; Single-Arm Cable Row → Dumbbell Row; Cable Lateral Raise → Dumbbell Lateral Raise; Cable Overhead Triceps Extension → Overhead Triceps Extension; Trap Bar Deadlift → Dumbbell Romanian Deadlift; Hack Squat → Goblet Squat; Barbell Hip Thrust → Glute Bridge; Leg Extension → Split Squat; Seated Calf Raise → Single-Leg Calf Raise. Anything not listed already works with dumbbells, bands or bodyweight. No pull-up bar? Use the dumbbell row swap and keep the same sets and reps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Upper Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: upper back, lats, chest. Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-external-rotation",
+            "name": "Band External Rotation",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Tuck your elbow to your side."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "barbell-bench-press",
+            "name": "Barbell Bench Press",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Plant your feet and pinch your shoulder blades back. Easier: Dumbbell Bench Press."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "barbell-row",
+            "name": "Barbell Row",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Hinge until your torso is near parallel. Easier: Chest-Supported Row."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "standing-dumbbell-shoulder-press",
+            "name": "Standing Dumbbell Shoulder Press",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with your feet hip-width. Easier: Seated Dumbbell Shoulder Press."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "pull-up",
+            "name": "Pull-Up",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Hang with your shoulders packed down. Easier: Machine-Assisted Pull-Up."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dumbbell-curl",
+            "name": "Dumbbell Curl",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with palms facing forward."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "straight-bar-pushdown",
+            "name": "Straight-Bar Pushdown",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with your elbows at your sides."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Lower Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Place the band above your knees."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "barbell-back-squat",
+            "name": "Barbell Back Squat",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Set the bar on your upper back and brace. Easier: Goblet Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "barbell-romanian-deadlift",
+            "name": "Romanian Deadlift",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with the bar at your thighs. Easier: Dumbbell Romanian Deadlift."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "bulgarian-split-squat",
+            "name": "Bulgarian Split Squat",
+            "sets": "3",
+            "reps": "10-12 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Set your back foot on a bench. Easier: Split Squat."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "hanging-knee-raise",
+            "name": "Hanging Knee Raise",
+            "sets": "3",
+            "reps": "12",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "45s",
+            "notes": "Cue: Hang with your shoulders packed down."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "lying-leg-curl",
+            "name": "Lying Leg Curl",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Lie face down with the pad above your heels."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "standing-calf-raise",
+            "name": "Standing Calf Raise",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Place the balls of your feet on the edge."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Upper Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: upper back, lats, chest. Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "wall-slide",
+            "name": "Wall Slide",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Stand with your back and forearms on the wall."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "incline-dumbbell-press",
+            "name": "Incline Dumbbell Press",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Set the bench to a low incline. Easier: Dumbbell Bench Press."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "neutral-grip-lat-pulldown",
+            "name": "Neutral-Grip Lat Pulldown",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Grip the handles with palms facing in."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "single-arm-cable-row",
+            "name": "Single-Arm Cable Row",
+            "sets": "3",
+            "reps": "10-12 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Stand or sit tall and brace. Easier: Seated Cable Row."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "cable-lateral-raise",
+            "name": "Cable Lateral Raise",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Stand side-on to the pulley. Easier: Dumbbell Lateral Raise."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "hammer-curl",
+            "name": "Hammer Curl",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Hold the weights with palms facing in."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "cable-overhead-triceps-extension",
+            "name": "Cable Overhead Triceps Extension",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Face away from the pulley with the rope behind your head."
+          }
+        ]
+      },
+      {
+        "day_order": 4,
+        "name": "Lower Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes. Cue: Set up on hands and knees."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "trap-bar-deadlift",
+            "name": "Trap Bar Deadlift",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Stand in the center of the bar. Easier: Kettlebell Deadlift."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "hack-squat",
+            "name": "Hack Squat",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Place your feet shoulder-width on the plate. Easier: Leg Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "barbell-hip-thrust",
+            "name": "Barbell Hip Thrust",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Set your upper back on a bench. Easier: Glute Bridge."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "side-plank",
+            "name": "Side Plank",
+            "sets": "3",
+            "reps": "30s",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "45s",
+            "notes": "Add 5s each week. Cue: Place your elbow under your shoulder."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "leg-extension",
+            "name": "Leg Extension",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Set the pad just above your ankles."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "seated-calf-raise",
+            "name": "Seated Calf Raise",
+            "sets": "3",
+            "reps": "12-15",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Set the pad on your lower thighs."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "gen-strength-beginner-3day",
+    "name": "Beginner General Strength, 3-Day",
+    "description": "A 4-week beginner general strength block. Three full-body days a week, with a rest day between. You start with slow, controlled reps to build stable joints and good movement, then move into strength endurance. Big, simple lifts, longer rests and steady weight jumps build strength you can use. A starting point. Professor adjusts it to your goals, schedule and history.",
+    "goal": "gen-strength",
+    "level": "beginner",
+    "days_per_week": 3,
+    "weeks": 4,
+    "phase": "NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance)",
+    "progression": "Phase: NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance). Week 1 (Stabilization endurance): 2 sets of 12-15 on every lift. Tempo 4-2-1 (4s lowering, 2s pause, 1s lifting). Rest 60s. RPE 5-6 (3-4 reps in reserve). Learn the moves. Week 2 (Stabilization endurance): Add a third set to the first two lifts of each day. Everything else stays at 2 sets. Same tempo. RPE 6. When every set hits 15 clean reps, add the smallest weight jump. Week 3 (Strength endurance): 3 sets of 10-12 on the main lifts, 2 sets on the rest. Tempo 2-0-2. Rest 60-75s. RPE 6-7 (3 reps in reserve). Add load, keep the form. Week 4 (Strength endurance, heavier): 3 sets of 8-10 on the main lifts. Rest 90s on the first two lifts. Tempo 2-0-2. RPE 7 (2-3 reps in reserve). Finish the block, then Professor reassesses. Rule of thumb: if every set of a lift hits the top of the rep range with clean form, add the smallest weight jump next session. If a rep looks sloppy, keep the weight.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Stabilization endurance",
+        "work": "2 sets of 12-15 on every lift. Tempo 4-2-1 (4s lowering, 2s pause, 1s lifting). Rest 60s.",
+        "effort": "RPE 5-6 (3-4 reps in reserve). Learn the moves."
+      },
+      {
+        "week": "2",
+        "focus": "Stabilization endurance",
+        "work": "Add a third set to the first two lifts of each day. Everything else stays at 2 sets. Same tempo.",
+        "effort": "RPE 6. When every set hits 15 clean reps, add the smallest weight jump."
+      },
+      {
+        "week": "3",
+        "focus": "Strength endurance",
+        "work": "3 sets of 10-12 on the main lifts, 2 sets on the rest. Tempo 2-0-2. Rest 60-75s.",
+        "effort": "RPE 6-7 (3 reps in reserve). Add load, keep the form."
+      },
+      {
+        "week": "4",
+        "focus": "Strength endurance, heavier",
+        "work": "3 sets of 8-10 on the main lifts. Rest 90s on the first two lifts. Tempo 2-0-2.",
+        "effort": "RPE 7 (2-3 reps in reserve). Finish the block, then Professor reassesses."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Seated Cable Row → Dumbbell Row; Cable Pull-Through → Glute Bridge; Lat Pulldown → Dumbbell Row; Incline Machine Chest Press → Incline Dumbbell Press; Kettlebell Deadlift → Dumbbell Romanian Deadlift. Anything not listed already works with dumbbells, bands or bodyweight. No pull-up bar? Use the dumbbell row swap and keep the same sets and reps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Full Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "goblet-squat",
+            "name": "Goblet Squat",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weight tight to your chest. Easier: Bodyweight Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "dumbbell-bench-press",
+            "name": "Dumbbell Bench Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Sit and kick the dumbbells up one at a time. Easier: Dumbbell Floor Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "seated-cable-row",
+            "name": "Seated Cable Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Sit tall with your knees soft. Easier: Seated Machine Row."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "plank",
+            "name": "Plank",
+            "sets": "2",
+            "reps": "20s",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "45s",
+            "notes": "Add 5s each week. Cue: Place your elbows under your shoulders."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "cable-pull-through",
+            "name": "Cable Pull-Through",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Face away from the low pulley."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Full Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Set up on hands and knees."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "wall-slide",
+            "name": "Wall Slide",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Stand with your back and forearms on the wall."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "dumbbell-romanian-deadlift",
+            "name": "Dumbbell Romanian Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weights in front of your thighs. Easier: Bodyweight Hip Hinge."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "seated-dumbbell-shoulder-press",
+            "name": "Seated Dumbbell Shoulder Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Sit tall with your back against the pad. Easier: Machine Shoulder Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "lat-pulldown",
+            "name": "Lat Pulldown",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Grip just wider than your shoulders. Easier: Neutral-Grip Lat Pulldown."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "10 each side",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "45s",
+            "notes": "Cue: Lie on your back with arms up and knees bent."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "reverse-lunge",
+            "name": "Reverse Lunge",
+            "sets": "2",
+            "reps": "12-15 each side",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Stand tall and brace."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Full Body C",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "split-squat",
+            "name": "Split Squat",
+            "sets": "2",
+            "reps": "12-15 each side",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Take a split stance and stay tall."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "incline-machine-chest-press",
+            "name": "Incline Machine Chest Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Adjust the seat so the handles sit at upper chest. Easier: Machine Chest Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "chest-supported-row",
+            "name": "Chest-Supported Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Lie chest down on an incline bench."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "side-plank-knees-bent",
+            "name": "Side Plank (Knees Bent)",
+            "sets": "2",
+            "reps": "20s",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "45s",
+            "notes": "Add 5s each week. Cue: Lie on your side with knees bent."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "kettlebell-deadlift",
+            "name": "Kettlebell Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Stand with the bell between your feet."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "gen-strength-beginner-4day",
+    "name": "Beginner General Strength, 4-Day",
+    "description": "A 4-week beginner general strength block. Four days a week: an upper and lower body split, done twice. You start with slow, controlled reps to build stable joints and good movement, then move into strength endurance. Big, simple lifts, longer rests and steady weight jumps build strength you can use. A starting point. Professor adjusts it to your goals, schedule and history.",
+    "goal": "gen-strength",
+    "level": "beginner",
+    "days_per_week": 4,
+    "weeks": 4,
+    "phase": "NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance)",
+    "progression": "Phase: NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance). Week 1 (Stabilization endurance): 2 sets of 12-15 on every lift. Tempo 4-2-1 (4s lowering, 2s pause, 1s lifting). Rest 60s. RPE 5-6 (3-4 reps in reserve). Learn the moves. Week 2 (Stabilization endurance): Add a third set to the first two lifts of each day. Everything else stays at 2 sets. Same tempo. RPE 6. When every set hits 15 clean reps, add the smallest weight jump. Week 3 (Strength endurance): 3 sets of 10-12 on the main lifts, 2 sets on the rest. Tempo 2-0-2. Rest 60-75s. RPE 6-7 (3 reps in reserve). Add load, keep the form. Week 4 (Strength endurance, heavier): 3 sets of 8-10 on the main lifts. Rest 90s on the first two lifts. Tempo 2-0-2. RPE 7 (2-3 reps in reserve). Finish the block, then Professor reassesses. Rule of thumb: if every set of a lift hits the top of the rep range with clean form, add the smallest weight jump next session. If a rep looks sloppy, keep the weight.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Stabilization endurance",
+        "work": "2 sets of 12-15 on every lift. Tempo 4-2-1 (4s lowering, 2s pause, 1s lifting). Rest 60s.",
+        "effort": "RPE 5-6 (3-4 reps in reserve). Learn the moves."
+      },
+      {
+        "week": "2",
+        "focus": "Stabilization endurance",
+        "work": "Add a third set to the first two lifts of each day. Everything else stays at 2 sets. Same tempo.",
+        "effort": "RPE 6. When every set hits 15 clean reps, add the smallest weight jump."
+      },
+      {
+        "week": "3",
+        "focus": "Strength endurance",
+        "work": "3 sets of 10-12 on the main lifts, 2 sets on the rest. Tempo 2-0-2. Rest 60-75s.",
+        "effort": "RPE 6-7 (3 reps in reserve). Add load, keep the form."
+      },
+      {
+        "week": "4",
+        "focus": "Strength endurance, heavier",
+        "work": "3 sets of 8-10 on the main lifts. Rest 90s on the first two lifts. Tempo 2-0-2.",
+        "effort": "RPE 7 (2-3 reps in reserve). Finish the block, then Professor reassesses."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Seated Cable Row → Dumbbell Row; Lat Pulldown → Dumbbell Row; Cable Face Pull → Band Pull-Apart; Standing Calf Raise → Single-Leg Calf Raise; Incline Machine Chest Press → Incline Dumbbell Press; Neutral-Grip Lat Pulldown → Dumbbell Row; Leg Press → Split Squat; Kettlebell Deadlift → Dumbbell Romanian Deadlift. Anything not listed already works with dumbbells, bands or bodyweight. No pull-up bar? Use the dumbbell row swap and keep the same sets and reps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Upper Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: upper back, lats, chest. Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "wall-slide",
+            "name": "Wall Slide",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Stand with your back and forearms on the wall."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "dumbbell-bench-press",
+            "name": "Dumbbell Bench Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Sit and kick the dumbbells up one at a time. Easier: Dumbbell Floor Press."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "seated-cable-row",
+            "name": "Seated Cable Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Sit tall with your knees soft. Easier: Seated Machine Row."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "seated-dumbbell-shoulder-press",
+            "name": "Seated Dumbbell Shoulder Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Sit tall with your back against the pad. Easier: Machine Shoulder Press."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "lat-pulldown",
+            "name": "Lat Pulldown",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Grip just wider than your shoulders. Easier: Neutral-Grip Lat Pulldown."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "cable-face-pull",
+            "name": "Cable Face Pull",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Set the rope at upper chest height."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Lower Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Place the band above your knees."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "goblet-squat",
+            "name": "Goblet Squat",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weight tight to your chest. Easier: Bodyweight Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "dumbbell-romanian-deadlift",
+            "name": "Dumbbell Romanian Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Hold the weights in front of your thighs. Easier: Bodyweight Hip Hinge."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "split-squat",
+            "name": "Split Squat",
+            "sets": "2",
+            "reps": "12-15 each side",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Take a split stance and stay tall."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "plank",
+            "name": "Plank",
+            "sets": "2",
+            "reps": "20s",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "45s",
+            "notes": "Add 5s each week. Cue: Place your elbows under your shoulders."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "standing-calf-raise",
+            "name": "Standing Calf Raise",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Place the balls of your feet on the edge."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Upper Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: upper back, lats, chest. Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "scapular-push-up",
+            "name": "Scapular Push-Up",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Start in a plank with straight arms."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "incline-machine-chest-press",
+            "name": "Incline Machine Chest Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Adjust the seat so the handles sit at upper chest. Easier: Machine Chest Press."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "chest-supported-row",
+            "name": "Chest-Supported Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Lie chest down on an incline bench."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "dumbbell-lateral-raise",
+            "name": "Dumbbell Lateral Raise",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Stand tall with a soft bend in your elbows."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "neutral-grip-lat-pulldown",
+            "name": "Neutral-Grip Lat Pulldown",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Grip the handles with palms facing in."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dumbbell-rear-delt-fly",
+            "name": "Dumbbell Rear Delt Fly",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Hinge with a flat back."
+          }
+        ]
+      },
+      {
+        "day_order": 4,
+        "name": "Lower Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "clamshell",
+            "name": "Clamshell",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Lie on your side with knees bent."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "leg-press",
+            "name": "Leg Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Place your feet shoulder-width on the platform. Easier: Bodyweight Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "kettlebell-deadlift",
+            "name": "Kettlebell Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Stand with the bell between your feet. Easier: Bodyweight Hip Hinge."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "reverse-lunge",
+            "name": "Reverse Lunge",
+            "sets": "2",
+            "reps": "12-15 each side",
+            "load": "Light to moderate. Stop with 3-4 reps in reserve (RPE 5-6).",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Cue: Stand tall and brace. Easier: Split Squat."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "10 each side",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "45s",
+            "notes": "Cue: Lie on your back with arms up and knees bent."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "side-plank-knees-bent",
+            "name": "Side Plank (Knees Bent)",
+            "sets": "2",
+            "reps": "20s",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "45s",
+            "notes": "Add 5s each week. Cue: Lie on your side with knees bent."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "gen-strength-intermediate-3day",
+    "name": "Intermediate General Strength, 3-Day",
+    "description": "A 4-week intermediate general strength block. Three full-body days a week, with a rest day between. You start with strength endurance, then build into heavier sets of 4-6. Big, simple lifts, longer rests and steady weight jumps build strength you can use. A starting point. Professor adjusts it to your goals, schedule and history.",
+    "goal": "gen-strength",
+    "level": "intermediate",
+    "days_per_week": 3,
+    "weeks": 4,
+    "phase": "NASM Phase 2 (Strength Endurance) into Phase 4 (Maximal Strength), with a lighter final week",
+    "progression": "Phase: NASM Phase 2 (Strength Endurance) into Phase 4 (Maximal Strength), with a lighter final week. Week 1 (Strength endurance): 3 sets of 8-10 on the main lifts, 2 sets of 10-12 on the rest. Tempo 2-0-2. Rest 90s. RPE 7 (3 reps in reserve). Set your starting weights. Week 2 (Strength endurance into strength): 3-4 sets of 6-8 on the main lifts. Rest 2 min. Accessories stay at 2 sets of 10-12. RPE 7-8 (2-3 reps in reserve). Add 2.5-5% or the smallest jump. Week 3 (Maximal strength): 4 sets of 4-6 on the first two lifts of each day. Rest 2-3 min. Other lifts: 3 sets of 6-8. Lower in 2s, drive up fast. RPE 8 (2 reps in reserve). Never grind a rep. Week 4 (Lighter week and check-in): 2-3 sets of 5 on the main lifts at week 3 weights. Skip the last set of accessories. If form stays clean, take one top set of 3-5 on the first lift. RPE 6-7 on working sets. Top set RPE 8-9 only with clean form. Professor reviews your numbers. Rule of thumb: if every set of a lift hits the top of the rep range with clean form, add the smallest weight jump next session. If a rep looks sloppy, keep the weight.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Strength endurance",
+        "work": "3 sets of 8-10 on the main lifts, 2 sets of 10-12 on the rest. Tempo 2-0-2. Rest 90s.",
+        "effort": "RPE 7 (3 reps in reserve). Set your starting weights."
+      },
+      {
+        "week": "2",
+        "focus": "Strength endurance into strength",
+        "work": "3-4 sets of 6-8 on the main lifts. Rest 2 min. Accessories stay at 2 sets of 10-12.",
+        "effort": "RPE 7-8 (2-3 reps in reserve). Add 2.5-5% or the smallest jump."
+      },
+      {
+        "week": "3",
+        "focus": "Maximal strength",
+        "work": "4 sets of 4-6 on the first two lifts of each day. Rest 2-3 min. Other lifts: 3 sets of 6-8. Lower in 2s, drive up fast.",
+        "effort": "RPE 8 (2 reps in reserve). Never grind a rep."
+      },
+      {
+        "week": "4",
+        "focus": "Lighter week and check-in",
+        "work": "2-3 sets of 5 on the main lifts at week 3 weights. Skip the last set of accessories. If form stays clean, take one top set of 3-5 on the first lift.",
+        "effort": "RPE 6-7 on working sets. Top set RPE 8-9 only with clean form. Professor reviews your numbers."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Barbell Back Squat → Goblet Squat; Barbell Bench Press → Dumbbell Bench Press; Barbell Row → Bent-Over Dumbbell Row; Hanging Knee Raise → Lying Leg Raise; Cable Face Pull → Band Pull-Apart; Barbell Deadlift → Dumbbell Romanian Deadlift; Barbell Overhead Press → Standing Dumbbell Shoulder Press; Pull-Up → Bent-Over Dumbbell Row; Pallof Press → Side Plank (Knees Bent); Single-Arm Cable Row → Dumbbell Row; Barbell Hip Thrust → Glute Bridge; Standing Calf Raise → Single-Leg Calf Raise. Anything not listed already works with dumbbells, bands or bodyweight. No pull-up bar? Use the dumbbell row swap and keep the same sets and reps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Full Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Set up on hands and knees."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "barbell-back-squat",
+            "name": "Barbell Back Squat",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Set the bar on your upper back and brace. Easier: Goblet Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "barbell-bench-press",
+            "name": "Barbell Bench Press",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Plant your feet and pinch your shoulder blades back. Easier: Dumbbell Bench Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "barbell-row",
+            "name": "Barbell Row",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Hinge until your torso is near parallel. Easier: Chest-Supported Row."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "hanging-knee-raise",
+            "name": "Hanging Knee Raise",
+            "sets": "3",
+            "reps": "10",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "45s",
+            "notes": "Cue: Hang with your shoulders packed down."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "cable-face-pull",
+            "name": "Cable Face Pull",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Set the rope at upper chest height."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "farmer-carry",
+            "name": "Farmer Carry",
+            "sets": "3",
+            "reps": "30 m",
+            "load": "Heavy but steady. RPE 7. Stand tall.",
+            "rest": "60s",
+            "notes": "Add 5-10 m each week if your form holds. Cue: Stand tall with the weights at your sides."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Full Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-external-rotation",
+            "name": "Band External Rotation",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Tuck your elbow to your side."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "barbell-deadlift",
+            "name": "Barbell Deadlift",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Set the bar over your mid-foot. Easier: Trap Bar Deadlift."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "barbell-overhead-press",
+            "name": "Barbell Overhead Press",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Squeeze your glutes and brace your core. Easier: Standing Dumbbell Shoulder Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "pull-up",
+            "name": "Pull-Up",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Hang with your shoulders packed down. Easier: Machine-Assisted Pull-Up."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "pallof-press",
+            "name": "Pallof Press",
+            "sets": "3",
+            "reps": "10",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "45s",
+            "notes": "Cue: Stand side-on to the cable."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dumbbell-lateral-raise",
+            "name": "Dumbbell Lateral Raise",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with a soft bend in your elbows."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "suitcase-carry",
+            "name": "Suitcase Carry",
+            "sets": "3",
+            "reps": "30 m",
+            "load": "Heavy but steady. RPE 7. Stand tall.",
+            "rest": "60s",
+            "notes": "Add 5-10 m each week if your form holds. Cue: Hold one weight at your side."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Full Body C",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes, upper back. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Place the band above your knees."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "bulgarian-split-squat",
+            "name": "Bulgarian Split Squat",
+            "sets": "3",
+            "reps": "8-10 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Set your back foot on a bench. Easier: Split Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "incline-dumbbell-press",
+            "name": "Incline Dumbbell Press",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Set the bench to a low incline. Easier: Dumbbell Bench Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "single-arm-cable-row",
+            "name": "Single-Arm Cable Row",
+            "sets": "3",
+            "reps": "8-10 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Stand or sit tall and brace. Easier: Seated Cable Row."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "side-plank",
+            "name": "Side Plank",
+            "sets": "3",
+            "reps": "30s",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "45s",
+            "notes": "Add 5s each week. Cue: Place your elbow under your shoulder."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "barbell-hip-thrust",
+            "name": "Barbell Hip Thrust",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Set your upper back on a bench."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "standing-calf-raise",
+            "name": "Standing Calf Raise",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Place the balls of your feet on the edge."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "gen-strength-intermediate-4day",
+    "name": "Intermediate General Strength, 4-Day",
+    "description": "A 4-week intermediate general strength block. Four days a week: an upper and lower body split, done twice. You start with strength endurance, then build into heavier sets of 4-6. Big, simple lifts, longer rests and steady weight jumps build strength you can use. A starting point. Professor adjusts it to your goals, schedule and history.",
+    "goal": "gen-strength",
+    "level": "intermediate",
+    "days_per_week": 4,
+    "weeks": 4,
+    "phase": "NASM Phase 2 (Strength Endurance) into Phase 4 (Maximal Strength), with a lighter final week",
+    "progression": "Phase: NASM Phase 2 (Strength Endurance) into Phase 4 (Maximal Strength), with a lighter final week. Week 1 (Strength endurance): 3 sets of 8-10 on the main lifts, 2 sets of 10-12 on the rest. Tempo 2-0-2. Rest 90s. RPE 7 (3 reps in reserve). Set your starting weights. Week 2 (Strength endurance into strength): 3-4 sets of 6-8 on the main lifts. Rest 2 min. Accessories stay at 2 sets of 10-12. RPE 7-8 (2-3 reps in reserve). Add 2.5-5% or the smallest jump. Week 3 (Maximal strength): 4 sets of 4-6 on the first two lifts of each day. Rest 2-3 min. Other lifts: 3 sets of 6-8. Lower in 2s, drive up fast. RPE 8 (2 reps in reserve). Never grind a rep. Week 4 (Lighter week and check-in): 2-3 sets of 5 on the main lifts at week 3 weights. Skip the last set of accessories. If form stays clean, take one top set of 3-5 on the first lift. RPE 6-7 on working sets. Top set RPE 8-9 only with clean form. Professor reviews your numbers. Rule of thumb: if every set of a lift hits the top of the rep range with clean form, add the smallest weight jump next session. If a rep looks sloppy, keep the weight.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Strength endurance",
+        "work": "3 sets of 8-10 on the main lifts, 2 sets of 10-12 on the rest. Tempo 2-0-2. Rest 90s.",
+        "effort": "RPE 7 (3 reps in reserve). Set your starting weights."
+      },
+      {
+        "week": "2",
+        "focus": "Strength endurance into strength",
+        "work": "3-4 sets of 6-8 on the main lifts. Rest 2 min. Accessories stay at 2 sets of 10-12.",
+        "effort": "RPE 7-8 (2-3 reps in reserve). Add 2.5-5% or the smallest jump."
+      },
+      {
+        "week": "3",
+        "focus": "Maximal strength",
+        "work": "4 sets of 4-6 on the first two lifts of each day. Rest 2-3 min. Other lifts: 3 sets of 6-8. Lower in 2s, drive up fast.",
+        "effort": "RPE 8 (2 reps in reserve). Never grind a rep."
+      },
+      {
+        "week": "4",
+        "focus": "Lighter week and check-in",
+        "work": "2-3 sets of 5 on the main lifts at week 3 weights. Skip the last set of accessories. If form stays clean, take one top set of 3-5 on the first lift.",
+        "effort": "RPE 6-7 on working sets. Top set RPE 8-9 only with clean form. Professor reviews your numbers."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Barbell Bench Press → Dumbbell Bench Press; Barbell Row → Bent-Over Dumbbell Row; Pull-Up → Bent-Over Dumbbell Row; Cable Face Pull → Band Pull-Apart; Barbell Back Squat → Goblet Squat; Romanian Deadlift → Dumbbell Romanian Deadlift; Hanging Knee Raise → Lying Leg Raise; Standing Calf Raise → Single-Leg Calf Raise; Neutral-Grip Lat Pulldown → Dumbbell Row; Single-Arm Cable Row → Dumbbell Row; Cable Lateral Raise → Dumbbell Lateral Raise; Reverse Pec Deck → Dumbbell Rear Delt Fly; Trap Bar Deadlift → Dumbbell Romanian Deadlift; Hack Squat → Goblet Squat; Barbell Hip Thrust → Glute Bridge; Seated Leg Curl → Slider Leg Curl. Anything not listed already works with dumbbells, bands or bodyweight. No pull-up bar? Use the dumbbell row swap and keep the same sets and reps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Upper Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: upper back, lats, chest. Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-external-rotation",
+            "name": "Band External Rotation",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Tuck your elbow to your side."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "barbell-bench-press",
+            "name": "Barbell Bench Press",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Plant your feet and pinch your shoulder blades back. Easier: Dumbbell Bench Press."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "barbell-row",
+            "name": "Barbell Row",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Hinge until your torso is near parallel. Easier: Chest-Supported Row."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "standing-dumbbell-shoulder-press",
+            "name": "Standing Dumbbell Shoulder Press",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with your feet hip-width. Easier: Seated Dumbbell Shoulder Press."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "pull-up",
+            "name": "Pull-Up",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Hang with your shoulders packed down. Easier: Machine-Assisted Pull-Up."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "cable-face-pull",
+            "name": "Cable Face Pull",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Set the rope at upper chest height."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Lower Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes. Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Place the band above your knees."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "barbell-back-squat",
+            "name": "Barbell Back Squat",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Set the bar on your upper back and brace. Easier: Goblet Squat."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "barbell-romanian-deadlift",
+            "name": "Romanian Deadlift",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Stand tall with the bar at your thighs. Easier: Dumbbell Romanian Deadlift."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "bulgarian-split-squat",
+            "name": "Bulgarian Split Squat",
+            "sets": "3",
+            "reps": "8-10 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Set your back foot on a bench. Easier: Split Squat."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "hanging-knee-raise",
+            "name": "Hanging Knee Raise",
+            "sets": "3",
+            "reps": "10",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "45s",
+            "notes": "Cue: Hang with your shoulders packed down."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "standing-calf-raise",
+            "name": "Standing Calf Raise",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Place the balls of your feet on the edge."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Upper Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: upper back, lats, chest. Cue: Hold the band at chest height with straight arms."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "wall-slide",
+            "name": "Wall Slide",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Stand with your back and forearms on the wall."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "incline-dumbbell-press",
+            "name": "Incline Dumbbell Press",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Set the bench to a low incline. Easier: Dumbbell Bench Press."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "neutral-grip-lat-pulldown",
+            "name": "Neutral-Grip Lat Pulldown",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Grip the handles with palms facing in."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "single-arm-cable-row",
+            "name": "Single-Arm Cable Row",
+            "sets": "3",
+            "reps": "8-10 each side",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Stand or sit tall and brace. Easier: Seated Cable Row."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "cable-lateral-raise",
+            "name": "Cable Lateral Raise",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Stand side-on to the pulley. Easier: Dumbbell Lateral Raise."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "reverse-pec-deck",
+            "name": "Reverse Pec Deck",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Sit facing the pad."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "hammer-curl",
+            "name": "Hammer Curl",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Hold the weights with palms facing in."
+          }
+        ]
+      },
+      {
+        "day_order": 4,
+        "name": "Lower Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Foam roll first, 30s each: calves, quads, glutes. Cue: Set up on hands and knees."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light. Easy control, no strain.",
+            "rest": "30s",
+            "notes": "Cue: Lie on your back with knees bent."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "trap-bar-deadlift",
+            "name": "Trap Bar Deadlift",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Stand in the center of the bar. Easier: Kettlebell Deadlift."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "hack-squat",
+            "name": "Hack Squat",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "90s",
+            "notes": "Tempo 2-0-2. Cue: Place your feet shoulder-width on the plate. Easier: Leg Press."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "barbell-hip-thrust",
+            "name": "Barbell Hip Thrust",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "RPE 7. Stop with 3 reps in reserve.",
+            "rest": "75s",
+            "notes": "Tempo 2-0-2. Cue: Set your upper back on a bench. Easier: Glute Bridge."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "side-plank",
+            "name": "Side Plank",
+            "sets": "3",
+            "reps": "30s",
+            "load": "Bodyweight or light. Brace first.",
+            "rest": "45s",
+            "notes": "Add 5s each week. Cue: Place your elbow under your shoulder."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "seated-leg-curl",
+            "name": "Seated Leg Curl",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "RPE 7. Stop with 2-3 reps in reserve.",
+            "rest": "60s",
+            "notes": "Tempo 2-0-2. Cue: Set the pad just above your heels."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "farmer-carry",
+            "name": "Farmer Carry",
+            "sets": "3",
+            "reps": "30 m",
+            "load": "Heavy but steady. RPE 7. Stand tall.",
+            "rest": "60s",
+            "notes": "Add 5-10 m each week if your form holds. Cue: Stand tall with the weights at your sides."
+          }
+        ]
+      }
+    ]
+  }
+]
