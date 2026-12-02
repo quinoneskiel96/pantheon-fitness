@@ -27,6 +27,12 @@ function partnerNameFor(code) {
   const hit = list.find((p) => p.code.toLowerCase() === String(code || '').toLowerCase());
   return hit ? hit.name : null;
 }
+function sourceForRefCode(code) {
+  if (!code) return '';
+  const list = (state.config && state.config.referral_partners) || [];
+  const hit = list.find((p) => p.code.toLowerCase() === String(code).toLowerCase());
+  return (hit && hit.source) || 'Referral partner';
+}
 function toast(msg, err) {
   const t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
   clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 2800);
@@ -836,12 +842,13 @@ I confirm that the health information I have given is true and complete, that I 
 I assume the risks of participating and release Pantheon Fitness and its coaches from liability for injuries arising from my participation, except where caused by gross negligence or willful misconduct. Coaching guidance is not medical advice.`;
 function renderSignup() {
   destroyCharts();
-  const sources = (state.config && state.config.referral_sources) || ['Referral partner', 'Friend or family', 'Instagram', 'X', 'Google', 'Reddit', 'Event or park workout', 'Other'];
+  const sources = (state.config && state.config.referral_sources) || ['Referral partner', 'Friend or family', 'Instagram', 'TikTok', 'Facebook', 'X', 'Google', 'Reddit', 'Event or park workout', 'Other'];
   const refCode = parseRefParam();
   const partnerName = partnerNameFor(refCode);
-  const sourcePrefill = refCode ? 'Referral partner' : '';
+  const sourcePrefill = sourceForRefCode(refCode);
+  const isSocial = !!refCode && sourcePrefill !== 'Referral partner';
   const refNote = refCode
-    ? `<div class="banner">${partnerName ? `Referred by <b>${esc(partnerName)}</b>` : `Referral code: <b>${esc(refCode)}</b>`}. Your source is set to Referral partner — you can change it if that isn't right.</div>`
+    ? `<div class="banner">${isSocial ? `Welcome from <b>${esc(partnerName || sourcePrefill)}</b>` : partnerName ? `Referred by <b>${esc(partnerName)}</b>` : `Referral code: <b>${esc(refCode)}</b>`}. Your source is set to ${esc(sourcePrefill)} — you can change it if that isn't right.</div>`
     : '';
   $app.innerHTML = `<div class="login-wrap hero-wrap">${heroPanel('Join the Pantheon', 'Apply for coaching with Professor.')}<div class="card login join">
     <div class="brand"><img src="/logo.svg" alt=""><div><b>JOIN PANTHEON FITNESS</b><span>NEW MEMBER APPLICATION</span></div></div>

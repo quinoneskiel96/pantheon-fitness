@@ -13,7 +13,7 @@ process.env.APP_TZ = 'America/New_York';
 process.env.SEED_COACH_PASSWORD = 'test-coach-pass';
 
 const {
-  SOURCES, PARTNERS, partnerFor, canonicalRefCode, parseRefParam, decorateReferral,
+  SOURCES, PARTNERS, partnerFor, canonicalRefCode, parseRefParam, decorateReferral, sourceForRef,
 } = require('../referral-source');
 const S = require('../services');
 const F = require('../features');
@@ -51,12 +51,13 @@ async function request(method, urlPath, { token, body } = {}) {
 }
 
 describe('referral ref parsing and partners list', () => {
-  it('loads the 11 partners from the growth CSV codes', () => {
-    assert.equal(PARTNERS.length, 11);
+  it('loads the 11 partners from the growth CSV codes plus 5 social codes', () => {
+    assert.equal(PARTNERS.length, 16);
     const codes = PARTNERS.map((p) => p.code);
     assert.deepEqual(codes, [
       'selectpt', 'corapt', 'sportscare', 'verte', 'iwc', 'ochw',
       'trackshack', 'fit2run', 'balanceorl', 'specbody', 'balancedbody',
+      'x', 'instagram', 'tiktok', 'facebook', 'google',
     ]);
     assert.equal(partnerFor('trackshack').name, 'Track Shack');
     assert.equal(partnerFor('TRACKSHACK').name, 'Track Shack');
@@ -183,7 +184,9 @@ describe('referral persistence and tally', () => {
   it('exposes partners on config and serves tally to the coach over HTTP', async () => {
     const cfg = await request('GET', '/config');
     assert.equal(cfg.status, 200);
-    assert.equal(cfg.data.referral_partners.length, 11);
+    assert.equal(cfg.data.referral_partners.length, 16);
+    assert.equal(cfg.data.referral_partners.find((p) => p.code === 'tiktok').source, 'TikTok');
+    assert.equal(cfg.data.referral_partners[6].source, 'Referral partner');
     assert.equal(cfg.data.referral_partners[6].code, 'trackshack');
     assert.ok(cfg.data.referral_sources.includes('Referral partner'));
 
@@ -201,5 +204,31 @@ describe('referral persistence and tally', () => {
     assert.equal(track.ref_code, 'trackshack');
     assert.equal(track.partner_name, 'Track Shack');
     assert.equal(decorateReferral({ ref_code: 'ochw', source: 'Referral partner' }).partner_name, 'Orlando City Health and Wellness');
+  });
+});
+
+describe('social ref codes', () => {
+  it('maps each social code to its platform source', () => {
+    assert.equal(sourceForRef('x'), 'X');
+    assert.equal(sourceForRef('Instagram'), 'Instagram');
+    assert.equal(sourceForRef('tiktok'), 'TikTok');
+    assert.equal(sourceForRef('facebook'), 'Facebook');
+    assert.equal(sourceForRef('google'), 'Google');
+    assert.equal(sourceForRef('trackshack'), 'Referral partner');
+    assert.equal(sourceForRef('mystery-clinic'), 'Referral partner');
+    assert.equal(sourceForRef(''), null);
+    for (const s of ['X', 'Instagram', 'TikTok', 'Facebook', 'Google']) assert.ok(SOURCES.includes(s));
+    assert.equal(partnerFor('instagram').type, 'Social');
+  });
+
+  it('credits a ?ref=instagram sign-up to Instagram in the tally', () => {
+    const created = F.signup(signupBody('Gram Lead', 'gram.lead@example.com', { source: 'Instagram', ref_code: 'INSTAGRAM' }));
+    const row = db.prepare('SELECT source, ref_code FROM profiles WHERE user_id = ?').get(created.user.id);
+    assert.equal(row.source, 'Instagram');
+    assert.equal(row.ref_code, 'instagram');
+    const tally = F.referralTally(coach);
+    const ig = tally.by_partner.find((r) => r.ref_code === 'instagram');
+    assert.equal(ig.signups, 1);
+    assert.equal(ig.partner_name, 'Instagram');
   });
 });

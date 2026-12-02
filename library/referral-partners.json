@@ -64,5 +64,40 @@
     "name": "Balanced Body Massage Therapy",
     "type": "Massage",
     "area": "East Colonial"
+  },
+  {
+    "code": "x",
+    "name": "X",
+    "type": "Social",
+    "area": "Online",
+    "source": "X"
+  },
+  {
+    "code": "instagram",
+    "name": "Instagram",
+    "type": "Social",
+    "area": "Online",
+    "source": "Instagram"
+  },
+  {
+    "code": "tiktok",
+    "name": "TikTok",
+    "type": "Social",
+    "area": "Online",
+    "source": "TikTok"
+  },
+  {
+    "code": "facebook",
+    "name": "Facebook",
+    "type": "Social",
+    "area": "Online",
+    "source": "Facebook"
+  },
+  {
+    "code": "google",
+    "name": "Google",
+    "type": "Social",
+    "area": "Online",
+    "source": "Google"
   }
 ]

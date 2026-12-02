@@ -7,6 +7,8 @@ const SOURCES = [
   'Referral partner',
   'Friend or family',
   'Instagram',
+  'TikTok',
+  'Facebook',
   'X',
   'Google',
   'Reddit',
@@ -78,11 +80,18 @@ function decorateReferral(row) {
   return { ...row, partner_name: partner ? partner.name : null };
 }
 
+/** The "How did you hear about us?" answer a ref code implies (social codes map to their platform). */
+function sourceForRef(code) {
+  const partner = partnerFor(code);
+  if (partner && partner.source && SOURCES.includes(partner.source)) return partner.source;
+  return normalizeRefCode(code) ? 'Referral partner' : null;
+}
+
 function publicPartners() {
-  return PARTNERS.map((p) => ({ code: p.code, name: p.name }));
+  return PARTNERS.map((p) => ({ code: p.code, name: p.name, source: sourceForRef(p.code) }));
 }
 
 module.exports = {
   SOURCES, PARTNERS, normalizeRefCode, partnerFor, canonicalRefCode, parseRefParam,
-  decorateReferral, publicPartners,
+  decorateReferral, publicPartners, sourceForRef,
 };
