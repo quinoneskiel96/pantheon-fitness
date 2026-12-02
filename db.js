@@ -152,6 +152,10 @@ addColumn('profiles', 'parq', 'TEXT');          // JSON: { answers: {key: bool},
 addColumn('profiles', 'waiver_name', 'TEXT');
 addColumn('profiles', 'waiver_signed_at', 'TEXT');
 addColumn('profiles', 'waiver_version', 'TEXT');
+// v4: how the member heard about us (join form + referral partner links)
+addColumn('profiles', 'source', 'TEXT');
+addColumn('profiles', 'source_detail', 'TEXT');
+addColumn('profiles', 'ref_code', 'TEXT');
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);

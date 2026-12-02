@@ -12,6 +12,21 @@ const fmtTime = (d) => d ? new Date(d.replace(' ', 'T') + 'Z').toLocaleString(un
 const localDay = (ts) => { if (!ts) return ''; const t = String(ts).replace(' ', 'T'); const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(t) ? t : t + 'Z'); return isNaN(d) ? String(ts).slice(0, 10) : d.toLocaleDateString('en-CA'); };
 const n = (v, dp = 0) => (v === null || v === undefined || v === '' ? '–' : Number(v).toFixed(dp).replace(/\.0+$/, ''));
 const formData = (form) => Object.fromEntries(new FormData(form).entries());
+// Keep in sync with referral-source.js parseRefParam: hash query wins, then ?ref= before the hash.
+function parseRefParam(loc = location) {
+  const hash = loc.hash || '';
+  const search = loc.search || '';
+  const hashQuery = hash.includes('?') ? hash.slice(hash.indexOf('?')) : '';
+  const fromHash = new URLSearchParams(hashQuery).get('ref');
+  const fromSearch = new URLSearchParams(search).get('ref');
+  const raw = (fromHash || fromSearch || '').trim();
+  return raw || null;
+}
+function partnerNameFor(code) {
+  const list = (state.config && state.config.referral_partners) || [];
+  const hit = list.find((p) => p.code.toLowerCase() === String(code || '').toLowerCase());
+  return hit ? hit.name : null;
+}
 function toast(msg, err) {
   const t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
   clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 2800);
@@ -263,7 +278,7 @@ function changePasswordModal() {
 
 async function render() {
   destroyCharts();
-  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const parts = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);
   if (!state.token) return parts[0] === 'join' ? renderSignup() : renderLogin();
   if (!state.user) {
     try { const me = await api('/me'); state.user = me.user; } catch { return renderLogin(); }
@@ -439,7 +454,7 @@ function starterProgramPicker(_el, clientId, done) {
   const filters = { goal: '', level: '', days_per_week: '' };
   let templates = [];
   let selected = null;
-  const labelGoal = (g) => ({ 'fat-loss': 'Fat loss', 'muscle-gain': 'Muscle gain', 'gen-strength': 'General strength' }[g] || g);
+  const labelGoal = (g) => ({ 'fat-loss': 'Fat loss', 'muscle-gain': 'Muscle gain', 'gen-strength': 'General strength', 'return-to-training': 'Return to training' }[g] || g);
   const labelLevel = (l) => (l ? l.charAt(0).toUpperCase() + l.slice(1) : l);
   const matches = () => templates.filter((t) =>
     (!filters.goal || t.goal === filters.goal) &&
@@ -502,6 +517,15 @@ function starterProgramPicker(_el, clientId, done) {
       <button type="button" id="tpl-apply" disabled>Apply as draft</button></div>`, async (m, close) => {
     m.classList.add('modal-wide');
     try { templates = await api('/program-templates'); } catch (e) { toast(e.message, true); templates = []; }
+    const goalSel = m.querySelector('#tf-goal');
+    const seen = new Set();
+    const goalOpts = ['<option value="">All goals</option>'];
+    for (const t of templates) {
+      if (seen.has(t.goal)) continue;
+      seen.add(t.goal);
+      goalOpts.push(`<option value="${esc(t.goal)}">${esc(t.goal_label || labelGoal(t.goal))}</option>`);
+    }
+    goalSel.innerHTML = goalOpts.join('');
     const bind = () => {
       filters.goal = m.querySelector('#tf-goal').value;
       filters.level = m.querySelector('#tf-level').value;
@@ -690,7 +714,8 @@ const PROFILE_FORM = [['age', 'Age', 'number'], ['sex', 'Sex'], ['height_in', 'H
   ['medical', 'Medical notes', 'area'], ['preferences', 'Food preferences / restrictions', 'area']];
 async function viewProfile(el, id, isCoach) {
   const p = await api(`/clients/${id}/profile`);
-  el.innerHTML = `${isCoach ? '' : '<h1>My Profile</h1>'}<form id="pf" class="card"><div class="grid g3" style="gap:0 12px">
+  const heard = (p.source || p.ref_code) ? `<div class="card">${referralHeardHtml(p)}</div>` : '';
+  el.innerHTML = `${isCoach ? '' : '<h1>My Profile</h1>'}${heard}<form id="pf" class="card"><div class="grid g3" style="gap:0 12px">
     ${isCoach ? `<label>Name<input name="name" value="${esc(p.name)}"></label>` : ''}
     ${PROFILE_FORM.map(([k, l, t]) => t === 'area' ? `<label style="grid-column:1/-1">${l}<textarea name="${k}">${esc(p[k])}</textarea></label>`
       : `<label>${l}<input name="${k}" ${t === 'number' ? 'type="number" step="0.1"' : ''} value="${esc(p[k])}"></label>`).join('')}
@@ -811,14 +836,28 @@ I confirm that the health information I have given is true and complete, that I 
 I assume the risks of participating and release Pantheon Fitness and its coaches from liability for injuries arising from my participation, except where caused by gross negligence or willful misconduct. Coaching guidance is not medical advice.`;
 function renderSignup() {
   destroyCharts();
+  const sources = (state.config && state.config.referral_sources) || ['Referral partner', 'Friend or family', 'Instagram', 'X', 'Google', 'Reddit', 'Event or park workout', 'Other'];
+  const refCode = parseRefParam();
+  const partnerName = partnerNameFor(refCode);
+  const sourcePrefill = refCode ? 'Referral partner' : '';
+  const refNote = refCode
+    ? `<div class="banner">${partnerName ? `Referred by <b>${esc(partnerName)}</b>` : `Referral code: <b>${esc(refCode)}</b>`}. Your source is set to Referral partner — you can change it if that isn't right.</div>`
+    : '';
   $app.innerHTML = `<div class="login-wrap hero-wrap">${heroPanel('Join the Pantheon', 'Apply for coaching with Professor.')}<div class="card login join">
     <div class="brand"><img src="/logo.svg" alt=""><div><b>JOIN PANTHEON FITNESS</b><span>NEW MEMBER APPLICATION</span></div></div>
     <p class="muted small" style="text-align:center">Tell Professor about you. Once your application is approved you'll get your own client portal.</p>
+    ${refNote}
     <form id="joinForm" novalidate>
       <label>Full name<input name="name" autocomplete="name" required maxlength="80"></label>
       <label>Email<input name="email" type="email" autocomplete="email" required></label>
       <label>Password (8+ characters)<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
       <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label>How did you hear about us?<select name="source" required>
+        <option value="">Select one</option>
+        ${sources.map((s) => `<option value="${esc(s)}" ${s === sourcePrefill ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+      </select></label>
+      <label>Details (optional)<input name="source_detail" maxlength="500" placeholder="e.g. who referred you, which event"></label>
+      <input type="hidden" name="ref_code" value="${esc(refCode || '')}">
       <div class="g2m">
         <label>Age<input name="age" type="number" inputmode="numeric" min="13" max="100" required></label>
         <label>Weight (lb)<input name="weight" type="number" inputmode="decimal" min="60" max="700" required></label>
@@ -867,6 +906,7 @@ function renderSignup() {
     if (d.password.length < 8) problems.push('Password must be at least 8 characters.');
     if (!d.age) problems.push('Enter your age.'); if (!d.weight) problems.push('Enter your weight.');
     if (!d.goal.trim()) problems.push('Tell us your main goal.');
+    if (!d.source) problems.push('Tell us how you heard about us.');
     if (!d.experience) problems.push('Pick your training experience.'); if (!d.days_per_week) problems.push('Pick days per week.');
     if (!(d.training_history || '').trim()) problems.push('Tell us about your training history.');
     if (!picked.size) problems.push('Pick the equipment you can use.');
@@ -900,12 +940,28 @@ function renderPending(u) {
   if (chk) chk.onclick = run(async () => { const me = await api('/me'); state.user = me.user; if (me.user.status === 'active') { location.hash = '#/'; render(); } else toast('Still under review'); });
   document.getElementById('out').onclick = () => signOut();
 }
+function referralHeardHtml(a) {
+  if (!a || (!a.source && !a.ref_code)) return '';
+  const partner = a.partner_name || partnerNameFor(a.ref_code);
+  const who = partner ? `${esc(partner)} <span class="muted">(${esc(a.ref_code)})</span>` : (a.ref_code ? esc(a.ref_code) : '');
+  return `<p class="small"><b>Heard about us:</b> ${esc(a.source || 'Unknown')}${who ? ` · ${who}` : ''}${a.source_detail ? ` — ${esc(a.source_detail)}` : ''}</p>`;
+}
+function sourceTallyHtml(tally) {
+  const srcRows = (tally.by_source || []).map((r) => `<tr><td>${esc(r.source)}</td><td>${r.signups}</td><td>${r.approved}</td></tr>`).join('');
+  const partRows = (tally.by_partner || []).map((r) => `<tr><td>${esc(r.partner_name || 'Unknown code')}</td><td><code>${esc(r.ref_code)}</code></td><td>${r.signups}</td><td>${r.approved}</td></tr>`).join('');
+  return `<div class="card" id="sourceTally" style="margin:16px 0"><h2 style="margin-top:0">Where members come from</h2>
+    <p class="muted small">${n(tally.total_signups)} sign-up${tally.total_signups === 1 ? '' : 's'} · ${n(tally.total_approved)} approved</p>
+    ${(tally.by_source || []).length ? `<table><tr><th>Source</th><th>Sign-ups</th><th>Approved</th></tr>${srcRows}</table>` : '<div class="empty">No tagged sign-ups yet.</div>'}
+    ${(tally.by_partner || []).length ? `<h3 style="margin:16px 0 8px">By partner code</h3><table><tr><th>Partner</th><th>Code</th><th>Sign-ups</th><th>Approved</th></tr>${partRows}</table>` : ''}</div>`;
+}
 async function coachMembers(el) {
-  const apps = await api('/applications');
+  const [apps, tally] = await Promise.all([api('/applications'), api('/referrals/tally')]);
   const ft = (inch) => inch ? `${Math.floor(inch / 12)}'${Math.round(inch % 12)}"` : '–';
   el.innerHTML = `<h1>New members</h1><p class="muted">Applications from the Join Pantheon Fitness page. Approving makes them your client, with their answers prefilled into their profile.</p>
+    ${sourceTallyHtml(tally)}
     ${apps.length ? `<div class="grid g2">${apps.map((a) => `<div class="card"><div class="row spread"><h3 style="margin:0">${esc(a.name)}</h3><span class="pill warn">Pending</span></div>
       <div class="small muted">${esc(a.email)} · applied ${fmtTime(a.applied_at)}</div>
+      ${referralHeardHtml(a)}
       <div class="grid g3m small" style="margin:10px 0;gap:6px"><div><span class="muted">Age</span><br><b>${n(a.age)}</b></div><div><span class="muted">Height</span><br><b>${ft(a.height_in)}</b></div>
         <div><span class="muted">Weight</span><br><b>${n(a.start_weight, 1)} lb</b></div><div><span class="muted">Experience</span><br><b>${esc(a.experience)}</b></div>
         <div><span class="muted">Days / week</span><br><b>${n(a.days_available)}</b></div></div>

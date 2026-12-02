@@ -55,6 +55,7 @@ describe('workout logger for timed holds', () => {
       parq: { heart: false, chest_pain: false, dizzy: false, chronic: false, meds: false, joint: false, supervised: false },
       waiver_accept: true,
       waiver_name: 'Test Timed Client',
+      source: 'Other',
     });
     F.approveApplication(coach, created.user.id);
     const cl = S.login('timed.client@example.com', 'timedpass1');

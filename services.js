@@ -6,6 +6,7 @@ const path = require('node:path');
 const { db } = require('./db');
 const { serverToday, addDays } = require('./dates');
 const Tpl = require('./program-templates');
+const R = require('./referral-source');
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -140,7 +141,7 @@ function getProfile(user, clientId) {
   const client = assertClientAccess(user, clientId);
   const p = db.prepare('SELECT * FROM profiles WHERE user_id = ?').get(client.id) || {};
   if (user.role !== 'coach') delete p.coach_notes;
-  return { ...p, name: client.name, email: client.email, has_login: !!client.password_hash };
+  return R.decorateReferral({ ...p, name: client.name, email: client.email, has_login: !!client.password_hash });
 }
 function updateProfile(user, clientId, body) {
   const client = assertClientAccess(user, clientId);
@@ -289,16 +290,18 @@ function listProgramTemplates(user, filters) {
   requireCoach(user);
   return Tpl.listTemplates(filters || {}, { full: false });
 }
+function visibleTemplate(slug) {
+  const t = Tpl.getTemplate(slug);
+  if (!t || Tpl.isHidden(t)) throw notFound('Starter program not found');
+  return t;
+}
 function getProgramTemplate(user, slug) {
   requireCoach(user);
-  const t = Tpl.getTemplate(slug);
-  if (!t) throw notFound('Starter program not found');
-  return Tpl.publicTemplate(t, { full: true });
+  return Tpl.publicTemplate(visibleTemplate(slug), { full: true });
 }
 function applyStarterProgram(user, clientId, slug) {
   requireCoach(user);
-  const t = Tpl.getTemplate(slug);
-  if (!t) throw notFound('Starter program not found');
+  const t = visibleTemplate(slug);
   return createProgram(user, clientId, {
     name: t.name,
     description: Tpl.buildProgramDescription(t),

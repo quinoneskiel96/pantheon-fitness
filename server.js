@@ -5,6 +5,7 @@ const express = require('express');
 const S = require('./services');
 const F = require('./features');
 const R = require('./rewards');
+const Referral = require('./referral-source');
 const { DB_PATH } = require('./db');
 const { seedIfEmpty, removeRetiredDemoClients, DEV_PASSWORDS } = require('./seed');
 
@@ -65,6 +66,8 @@ api.get('/config', (req, res) => res.json({
   demoLogins: PROD ? [] : [
     { label: 'Coach (Professor)', email: 'coach@pantheon.example', password: DEV_PASSWORDS.coach },
   ],
+  referral_sources: Referral.SOURCES,
+  referral_partners: Referral.publicPartners(),
 }));
 api.post('/auth/login', loginLimiter, wrap((req) => S.login(req.body.email, req.body.password)));
 api.post('/auth/logout', auth, wrap((req) => { S.logout(req.token); return { ok: true }; }));
@@ -77,6 +80,7 @@ api.post('/signup', signupLimiter, wrap((req) => F.signup(req.body || {})));
 api.get('/applications', auth, wrap((req) => F.listApplications(req.user)));
 api.post('/applications/:id/approve', auth, wrap((req) => F.approveApplication(req.user, req.params.id)));
 api.post('/applications/:id/decline', auth, wrap((req) => F.declineApplication(req.user, req.params.id)));
+api.get('/referrals/tally', auth, wrap((req) => F.referralTally(req.user)));
 
 // habits
 api.get('/clients/:id/trophies', auth, wrap((req) => R.getTrophies(req.user, req.params.id)));

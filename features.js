@@ -4,6 +4,7 @@ const { db } = require('./db');
 const S = require('./services');
 const { serverToday, addDays } = require('./dates');
 const { EXERCISE_LIBRARY, typeOf, canonicalName, namesFor } = require('./exercise-library');
+const R = require('./referral-source');
 const inList = (names) => `(${names.map(() => '?').join(',')})`;
 
 const { HttpError } = S;
@@ -69,6 +70,12 @@ function signup(body) {
   if (medical && medical.length > 1000) errors.push('Medical notes can be up to 1000 characters.');
   if (body.waiver_accept !== true && body.waiver_accept !== 'on') errors.push('Read and accept the waiver.');
   if (!waiverName || waiverName.toLowerCase() !== (name || '').toLowerCase()) errors.push('Sign the waiver by typing your full name exactly as entered above.');
+  const source = str(body.source);
+  const sourceDetail = str(body.source_detail);
+  const refCode = R.canonicalRefCode(body.ref_code);
+  if (!source || !R.SOURCES.includes(source)) errors.push('Tell us how you heard about us.');
+  if (sourceDetail && sourceDetail.length > 500) errors.push('Source details can be up to 500 characters.');
+  if (body.ref_code != null && String(body.ref_code).trim().length > 80) errors.push('Referral code is too long.');
   if (errors.length) throw bad(errors.join(' '));
   if (db.prepare('SELECT 1 FROM users WHERE lower(email) = lower(?)').get(email)) {
     throw new HttpError(409, 'An account with that email already exists. Try signing in.');
@@ -79,9 +86,10 @@ function signup(body) {
       VALUES (?, ?, 'client', ?, NULL, 'pending', datetime('now'))`).run(email, S.hashPassword(password), name);
     const id = Number(info.lastInsertRowid);
     db.prepare(`INSERT INTO profiles (user_id, age, height_in, start_weight, goal_summary, experience, days_available, training_schedule,
-        training_history, equipment, injuries, medical, parq, waiver_name, waiver_signed_at, waiver_version, status)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), ?, 'onboarding')`).run(id, age, height, weight, goal, experience, days,
-      `${days} days a week available`, history, equipment.join(', '), injuries, medical, JSON.stringify({ answers, flagged }), waiverName, WAIVER_VERSION);
+        training_history, equipment, injuries, medical, parq, waiver_name, waiver_signed_at, waiver_version, source, source_detail, ref_code, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), ?, ?, ?, ?, 'onboarding')`).run(id, age, height, weight, goal, experience, days,
+      `${days} days a week available`, history, equipment.join(', '), injuries, medical, JSON.stringify({ answers, flagged }), waiverName, WAIVER_VERSION,
+      source, sourceDetail, refCode);
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
   return { ok: true, pending: true, ...S.login(email, password) };
@@ -90,13 +98,44 @@ function signup(body) {
 function listApplications(coach) {
   requireCoach(coach);
   return db.prepare(`SELECT u.id, u.name, u.email, u.applied_at, p.age, p.height_in, p.start_weight, p.goal_summary, p.experience, p.days_available,
-      p.training_history, p.equipment, p.injuries, p.medical, p.parq, p.waiver_name, p.waiver_signed_at
+      p.training_history, p.equipment, p.injuries, p.medical, p.parq, p.waiver_name, p.waiver_signed_at,
+      p.source, p.source_detail, p.ref_code
     FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE u.role = 'client' AND u.status = 'pending' ORDER BY u.applied_at`).all()
     .map((a) => {
       let pq = null; try { pq = JSON.parse(a.parq || 'null'); } catch { pq = null; }
       const yes = pq ? PARQ.filter(([k]) => pq.answers && pq.answers[k]).map(([, q]) => q) : [];
-      return { ...a, parq: undefined, health_flagged: !!(pq && pq.flagged), health_yes: yes };
+      return R.decorateReferral({ ...a, parq: undefined, health_flagged: !!(pq && pq.flagged), health_yes: yes });
     });
+}
+
+function referralTally(coach) {
+  requireCoach(coach);
+  const rows = db.prepare(`SELECT u.status, p.source, p.source_detail, p.ref_code
+    FROM users u LEFT JOIN profiles p ON p.user_id = u.id
+    WHERE u.role = 'client' AND (u.applied_at IS NOT NULL OR p.source IS NOT NULL OR p.ref_code IS NOT NULL)`).all();
+  const bump = (map, key, approved) => {
+    const cur = map.get(key) || { signups: 0, approved: 0 };
+    cur.signups += 1;
+    if (approved) cur.approved += 1;
+    map.set(key, cur);
+  };
+  const bySource = new Map();
+  const byPartner = new Map();
+  for (const r of rows) {
+    const approved = r.status === 'active';
+    bump(bySource, r.source || 'Unknown', approved);
+    if (r.ref_code) bump(byPartner, r.ref_code, approved);
+  }
+  const by_source = [...bySource.entries()]
+    .map(([source, c]) => ({ source, signups: c.signups, approved: c.approved }))
+    .sort((a, b) => b.signups - a.signups || a.source.localeCompare(b.source));
+  const by_partner = [...byPartner.entries()]
+    .map(([ref_code, c]) => {
+      const partner = R.partnerFor(ref_code);
+      return { ref_code, partner_name: partner ? partner.name : null, signups: c.signups, approved: c.approved };
+    })
+    .sort((a, b) => b.signups - a.signups || a.ref_code.localeCompare(b.ref_code));
+  return { by_source, by_partner, total_signups: rows.length, total_approved: rows.filter((r) => r.status === 'active').length };
 }
 function pendingFor(coach, id) {
   requireCoach(coach);
@@ -389,7 +428,8 @@ function seedAmariHabits() {
 }
 
 module.exports = {
-  EXERCISE_LIBRARY, PARQ, EQUIPMENT, WAIVER_VERSION, signup, listApplications, approveApplication, declineApplication,
+  EXERCISE_LIBRARY, PARQ, EQUIPMENT, WAIVER_VERSION, SOURCES: R.SOURCES, signup, listApplications, approveApplication, declineApplication,
+  referralTally,
   listHabits, createHabit, updateHabit, removeHabit, logHabit, habitsFor,
   saveWorkout, getWorkout, listWorkouts, deleteWorkout, lastPerformance, exerciseHistory, personalRecords, workoutSummaryForClient,
   seedAmariHabits, serverToday,

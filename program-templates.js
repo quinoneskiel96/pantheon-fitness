@@ -4,7 +4,12 @@
 const RAW = require('./library/program-templates.json');
 const LIB = require('./library/exercises.json');
 
-const GOAL_LABELS = { 'fat-loss': 'Fat loss', 'muscle-gain': 'Muscle gain', 'gen-strength': 'General strength' };
+const GOAL_LABELS = {
+  'fat-loss': 'Fat loss',
+  'muscle-gain': 'Muscle gain',
+  'gen-strength': 'General strength',
+  'return-to-training': 'Return to training',
+};
 const LEVEL_LABELS = { beginner: 'Beginner', intermediate: 'Intermediate' };
 const GOALS = new Set(Object.keys(GOAL_LABELS));
 const LEVELS = new Set(Object.keys(LEVEL_LABELS));
@@ -17,7 +22,7 @@ function validateTemplates(templates = RAW, library = LIB) {
   const err = (id, m) => errors.push(`[${id}] ${m}`);
   const byId = new Map(library.map((e) => [e.id, e]));
   if (!Array.isArray(templates)) return ['templates must be an array'];
-  if (templates.length !== 12) err('file', `expected 12 templates, found ${templates.length}`);
+  if (templates.length < 12) err('file', `expected at least 12 templates, found ${templates.length}`);
   const slugs = new Set();
   for (const t of templates) {
     const id = t && t.slug ? t.slug : '(no slug)';
@@ -29,6 +34,7 @@ function validateTemplates(templates = RAW, library = LIB) {
     }
     if (!GOALS.has(t.goal)) err(id, `bad goal ${t.goal}`);
     if (!LEVELS.has(t.level)) err(id, `bad level ${t.level}`);
+    if (t.hidden != null && typeof t.hidden !== 'boolean') err(id, 'hidden must be a boolean if set');
     if (typeof t.days_per_week !== 'number' || ![3, 4].includes(t.days_per_week)) err(id, 'days_per_week must be 3 or 4');
     if (typeof t.weeks !== 'number' || t.weeks < 1) err(id, 'weeks must be a positive number');
     if (!Array.isArray(t.weekly_plan)) err(id, 'weekly_plan must be an array');
@@ -89,8 +95,8 @@ function publicTemplate(t, { full = true } = {}) {
   };
 }
 
-function listTemplates(filters = {}, { full = false } = {}) {
-  let list = TEMPLATES;
+function listTemplates(filters = {}, { full = false, includeHidden = false } = {}) {
+  let list = includeHidden ? TEMPLATES : TEMPLATES.filter((t) => !t.hidden);
   const goal = filters.goal && String(filters.goal).trim();
   const level = filters.level && String(filters.level).trim();
   const days = filters.days_per_week === '' || filters.days_per_week == null ? null : Number(filters.days_per_week);
@@ -99,6 +105,8 @@ function listTemplates(filters = {}, { full = false } = {}) {
   if (Number.isFinite(days)) list = list.filter((t) => t.days_per_week === days);
   return list.map((t) => publicTemplate(t, { full }));
 }
+
+function isHidden(t) { return !!(t && t.hidden); }
 
 function getTemplate(slug) {
   return BY_SLUG.get(String(slug || '').trim()) || null;
@@ -149,6 +157,6 @@ function daysForProgram(t) {
 
 module.exports = {
   GOAL_LABELS, LEVEL_LABELS, TEMPLATES,
-  validateTemplates, listTemplates, getTemplate, publicTemplate,
+  validateTemplates, listTemplates, getTemplate, publicTemplate, isHidden,
   buildProgramDescription, daysForProgram, week1Notes,
 };

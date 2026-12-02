@@ -1,0 +1,68 @@
+[
+  {
+    "code": "selectpt",
+    "name": "Select Physical Therapy - Winter Park",
+    "type": "Physical therapy",
+    "area": "Winter Park"
+  },
+  {
+    "code": "corapt",
+    "name": "CORA Physical Therapy Winter Park",
+    "type": "Physical therapy",
+    "area": "Winter Park"
+  },
+  {
+    "code": "sportscare",
+    "name": "SportsCare Physical Therapy Winter Park",
+    "type": "Physical therapy",
+    "area": "Winter Park"
+  },
+  {
+    "code": "verte",
+    "name": "Verte Chiropractic",
+    "type": "Chiropractic",
+    "area": "Baldwin Park"
+  },
+  {
+    "code": "iwc",
+    "name": "IWC Family Chiropractic",
+    "type": "Chiropractic",
+    "area": "Baldwin Park"
+  },
+  {
+    "code": "ochw",
+    "name": "Orlando City Health and Wellness",
+    "type": "Chiro/PT/Massage",
+    "area": "Baldwin Park"
+  },
+  {
+    "code": "trackshack",
+    "name": "Track Shack",
+    "type": "Running store",
+    "area": "Mills 50"
+  },
+  {
+    "code": "fit2run",
+    "name": "Fit2Run",
+    "type": "Running store",
+    "area": "Millenia"
+  },
+  {
+    "code": "balanceorl",
+    "name": "Balance Orlando Massage and Bodywork",
+    "type": "Massage",
+    "area": "College Park"
+  },
+  {
+    "code": "specbody",
+    "name": "Specialized Bodywork of Orlando",
+    "type": "Massage",
+    "area": "Downtown"
+  },
+  {
+    "code": "balancedbody",
+    "name": "Balanced Body Massage Therapy",
+    "type": "Massage",
+    "area": "East Colonial"
+  }
+]

@@ -31,6 +31,7 @@ function signupBody(name, email) {
     injuries: '', medical: '',
     parq: { heart: false, chest_pain: false, dizzy: false, chronic: false, meds: false, joint: false, supervised: false },
     waiver_accept: true, waiver_name: name,
+    source: 'Other',
   };
 }
 
@@ -97,6 +98,30 @@ describe('starter programs', () => {
     assert.equal(one.length, 1);
     assert.equal(one[0].slug, 'muscle-gain-beginner-4day');
     assert.equal(listTemplates({ goal: 'not-a-goal' }).length, 0);
+  });
+
+  it('keeps hidden templates out of the catalog and will not apply them', () => {
+    const slug = 'after-pt-back-beginner-3day';
+    const raw = getTemplate(slug);
+    assert.ok(raw, 'after-PT template is in the library');
+    assert.equal(raw.hidden, true);
+    assert.equal(raw.goal, 'return-to-training');
+    const visible = listTemplates();
+    assert.equal(visible.length, 12);
+    assert.ok(!visible.some((t) => t.slug === slug));
+    assert.equal(listTemplates({ goal: 'return-to-training' }).length, 0);
+
+    const all = listTemplates({}, { includeHidden: true });
+    assert.equal(all.length, 13);
+    const hidden = all.find((t) => t.slug === slug);
+    assert.ok(hidden);
+    assert.equal(hidden.goal, 'return-to-training');
+    const byGoal = listTemplates({ goal: 'return-to-training' }, { includeHidden: true });
+    assert.equal(byGoal.length, 1);
+    assert.equal(byGoal[0].slug, slug);
+
+    assert.throws(() => S.getProgramTemplate(coach, slug), (e) => e.status === 404);
+    assert.throws(() => S.applyStarterProgram(coach, client.id, slug), (e) => e.status === 404);
   });
 
   it('applies a template as a draft program with days, exercises, progression and home substitutions', () => {
@@ -181,6 +206,20 @@ describe('starter programs', () => {
     assert.ok(one.data.days.length);
     assert.ok(one.data.progression);
     assert.ok(one.data.home_substitutions);
+  });
+
+  it('does not list or apply a hidden template', async () => {
+    const slug = 'after-pt-back-beginner-3day';
+    const all = await request('GET', '/program-templates', { token: coach.token });
+    assert.equal(all.status, 200);
+    assert.equal(all.data.length, 12);
+    assert.ok(!all.data.some((t) => t.slug === slug));
+    const one = await request('GET', '/program-templates/' + slug, { token: coach.token });
+    assert.equal(one.status, 404);
+    const applied = await request('POST', `/clients/${client.id}/programs/from-template`, {
+      token: coach.token, body: { slug },
+    });
+    assert.equal(applied.status, 404);
   });
 
   it('creates a draft via POST /clients/:id/programs/from-template', async () => {
