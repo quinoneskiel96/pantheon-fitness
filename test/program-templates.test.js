@@ -17,7 +17,7 @@ const {
 } = require('../program-templates');
 const S = require('../services');
 const F = require('../features');
-const { seedIfEmpty } = require('../seed');
+const { seedIfEmpty, COACH_EMAIL } = require('../seed');
 const { app } = require('../server');
 
 let coach, client, server, base;
@@ -51,7 +51,7 @@ async function request(method, urlPath, { token, body } = {}) {
 describe('starter programs', () => {
   before(async () => {
     seedIfEmpty();
-    const login = S.login('coach@pantheon.example', 'test-coach-pass');
+    const login = S.login(COACH_EMAIL, 'test-coach-pass');
     coach = { ...login.user, token: login.token };
     const created = F.signup(signupBody('Template Test Client', 'tpl.client@example.com'));
     F.approveApplication(coach, created.user.id);

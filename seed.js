@@ -9,7 +9,9 @@ const { db } = require('./db');
 const S = require('./services');
 
 const PROD = process.env.NODE_ENV === 'production';
-const DEV_PASSWORDS = { coach: 'professor-dev-123' };
+const COACH_EMAIL = 'kiel@pantheonfitness.net';
+const LEGACY_COACH_EMAIL = 'coach@pantheon.example';
+const DEV_PASSWORDS = { coach: 'Apollo2020' };
 
 function seedPassword(envKey, devKey) {
   if (process.env[envKey]) return process.env[envKey];
@@ -60,7 +62,7 @@ function msg(from, to, body, minsAgo) {
 function seed() {
   db.exec('BEGIN');
   try {
-    const coach = insertUser({ email: 'coach@pantheon.example', password: seedPassword('SEED_COACH_PASSWORD', 'coach'),
+    const coach = insertUser({ email: COACH_EMAIL, password: seedPassword('SEED_COACH_PASSWORD', 'coach'),
       role: 'coach', name: 'Pantheon Fitness Coach', display_name: 'Professor' });
 
     // ---- Amari: first real client (no login until the coach sets one, or SEED_AMARI_PASSWORD is provided) ----
@@ -129,6 +131,20 @@ function seedIfEmpty() {
   return n === 0;
 }
 
+/** Rename the seeded coach login on existing databases that still use the old example address. */
+function migrateCoachEmail() {
+  const prev = db.prepare("SELECT id, email FROM users WHERE lower(email) = lower(?) AND role = 'coach'").get(LEGACY_COACH_EMAIL);
+  if (!prev) return 0;
+  const taken = db.prepare('SELECT id FROM users WHERE lower(email) = lower(?)').get(COACH_EMAIL);
+  if (taken) {
+    console.warn(`[seed] Coach email was not renamed: ${COACH_EMAIL} is already in use`);
+    return 0;
+  }
+  db.prepare('UPDATE users SET email = ? WHERE id = ?').run(COACH_EMAIL, prev.id);
+  console.log(`[seed] Renamed coach login from ${prev.email} to ${COACH_EMAIL}`);
+  return 1;
+}
+
 function resetAndSeed() {
   db.exec('PRAGMA foreign_keys = OFF');
   for (const t of ['trophy_awards', 'workout_sets', 'workouts', 'habit_logs', 'habits', 'meta', 'checkin_photos', 'checkins', 'journal_entries', 'messages', 'water_logs', 'food_logs', 'nutrition_targets',
@@ -140,9 +156,10 @@ function resetAndSeed() {
   require('./features').seedAmariHabits();
 }
 
-module.exports = { seedIfEmpty, resetAndSeed, removeRetiredDemoClients, DEV_PASSWORDS };
+module.exports = { seedIfEmpty, resetAndSeed, removeRetiredDemoClients, migrateCoachEmail, COACH_EMAIL, LEGACY_COACH_EMAIL, DEV_PASSWORDS };
 
 if (require.main === module) {
   removeRetiredDemoClients();
+  migrateCoachEmail();
   if (process.argv.includes('--reset')) resetAndSeed(); else if (seedIfEmpty()) require('./features').seedAmariHabits(); else console.log('[seed] Database already has data; nothing to do. Use --reset to wipe and re-seed.');
 }

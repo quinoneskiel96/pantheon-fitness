@@ -77,7 +77,7 @@ Schema changes are applied automatically on start (new tables / columns only), s
 | `SIGNUP_RATE_LIMIT` | Max sign-ups per IP per hour (default 5) |
 | `SEED_AMARI_PASSWORD` | Optional. Otherwise the coach creates Amari's login from his Profile tab |
 
-Seeded logins: `coach@pantheon.example` and `amari@pantheon.example` (no password until the coach sets one).
+Seeded logins: `kiel@pantheonfitness.net` (in development the password is `Apollo2020`, or `SEED_COACH_PASSWORD` if that is set) and `amari@pantheon.example` (no password until the coach sets one).
 
 ## Deploy (Render)
 `render.yaml` describes a free Node web service (health check `/api/health`). On the free plan the disk is ephemeral: data and photos reset when the service restarts or redeploys.

@@ -14,7 +14,7 @@ process.env.SEED_COACH_PASSWORD = 'test-coach-pass';
 const { typeOf, canonicalName, resolve } = require('../exercise-library');
 const S = require('../services');
 const F = require('../features');
-const { seedIfEmpty } = require('../seed');
+const { seedIfEmpty, COACH_EMAIL } = require('../seed');
 
 let coach, client;
 
@@ -36,7 +36,7 @@ describe('exercise library types', () => {
 describe('workout logger for timed holds', () => {
   before(() => {
     seedIfEmpty();
-    const login = S.login('coach@pantheon.example', 'test-coach-pass');
+    const login = S.login(COACH_EMAIL, 'test-coach-pass');
     coach = { ...login.user, token: login.token };
     const created = F.signup({
       name: 'Test Timed Client',

@@ -17,7 +17,7 @@ const {
 } = require('../referral-source');
 const S = require('../services');
 const F = require('../features');
-const { seedIfEmpty } = require('../seed');
+const { seedIfEmpty, COACH_EMAIL } = require('../seed');
 const { app } = require('../server');
 const { db } = require('../db');
 
@@ -88,7 +88,7 @@ describe('referral ref parsing and partners list', () => {
 describe('referral persistence and tally', () => {
   before(async () => {
     seedIfEmpty();
-    const login = S.login('coach@pantheon.example', 'test-coach-pass');
+    const login = S.login(COACH_EMAIL, 'test-coach-pass');
     coach = { ...login.user, token: login.token };
     server = http.createServer(app);
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

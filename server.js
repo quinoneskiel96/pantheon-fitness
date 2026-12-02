@@ -7,7 +7,7 @@ const F = require('./features');
 const R = require('./rewards');
 const Referral = require('./referral-source');
 const { DB_PATH } = require('./db');
-const { seedIfEmpty, removeRetiredDemoClients, DEV_PASSWORDS } = require('./seed');
+const { seedIfEmpty, removeRetiredDemoClients, migrateCoachEmail, COACH_EMAIL, DEV_PASSWORDS } = require('./seed');
 
 const PROD = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT) || 3000;
@@ -64,7 +64,7 @@ api.get('/health', (req, res) => res.json({ ok: true, service: 'pantheon-fitness
 api.get('/config', (req, res) => res.json({
   production: PROD,
   demoLogins: PROD ? [] : [
-    { label: 'Coach (Professor)', email: 'coach@pantheon.example', password: DEV_PASSWORDS.coach },
+    { label: 'Coach (Professor)', email: COACH_EMAIL, password: DEV_PASSWORDS.coach },
   ],
   referral_sources: Referral.SOURCES,
   referral_partners: Referral.publicPartners(),
@@ -175,6 +175,7 @@ module.exports = { app };
 
 if (require.main === module) {
   removeRetiredDemoClients();
+  migrateCoachEmail();
   seedIfEmpty();
   F.seedAmariHabits();
   app.listen(PORT, () => console.log(`Pantheon Fitness running on port ${PORT} (${PROD ? 'production' : 'development'}), db ${DB_PATH}`));
