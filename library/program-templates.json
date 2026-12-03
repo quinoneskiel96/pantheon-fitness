@@ -3994,8 +3994,2293 @@
     ]
   },
   {
+    "slug": "bone-health-women-60plus",
+    "name": "Bone Health Strength & Balance, Women 60+, 3-Day",
+    "description": "A 6-week strength and balance program for women 60 and over who want to train with bone health and fall prevention in mind. Three full-body days a week. You load the hips and legs in a neutral spine, strengthen the upper back for posture, and practice balance at a counter. Every standing move has a chair-supported option. This is exercise training, not osteopathic manipulation or treatment, and it does not diagnose or treat osteoporosis. Bring your physician's clearance to your first session. A starting point. Professor adjusts it to your history, clearance and schedule. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "goal": "bone-health",
+    "level": "beginner",
+    "days_per_week": 3,
+    "weeks": 6,
+    "phase": "NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance), with gradual load increases in a neutral spine",
+    "progression": "Phase: NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance), with gradual load increases in a neutral spine. Week 1 (Learn the positions): 2 sets of 8-12 on every lift. Tempo 3-1-2. Balance drills 2 x 15-20s with fingertips on the counter. Rest 45-60s. RPE 5-6 (4+ reps in reserve). Chair support whenever you want it. Week 2 (Stabilization endurance): Same exercises, 2 sets of 10-12. Balance: try 5s of each hold with the hands just off the counter. RPE 6. Add the smallest weight only when every rep looks the same as the first. Week 3 (More work): 3 sets of 10-12 on the squat, hinge and row of each day. Everything else stays at 2 sets. Carries up to 30 m. RPE 6. Spine stays long on every rep. Week 4 (Strength endurance): 3 sets of 8-10 on the main lifts with a little more weight than week 3. Tempo 2-1-2. Balance: hands off the counter for most of each hold if steady. RPE 6-7 (3 reps in reserve). Week 5 (Build load): 3 sets of 8-10, smallest weight jump on lifts that felt easy. Optional, only with physician clearance for light impact: Heel Drop, 2 x 10 at the counter (rise onto the toes, let the heels drop gently), after the balance drill. RPE 7 ceiling. No grinding reps. Week 6 (Hold and review): 3 sets of 6-8 on the squat, hinge and row at week 5 weights. Same accessories. Professor retests sit-to-stand, single-leg stance and posture with you and plans the next block. RPE 6-7. Finish the block feeling strong, not wrecked. Rules: Spine stays neutral on every lift. No loaded forward bending (no crunches, sit-ups or toe touches), no loaded twisting and no end-range twisting. Add load slowly, only when every set hits the top of the range with clean form. Keep a chair, counter or rail within reach for every standing drill. Light impact only if your physician has cleared it. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Learn the positions",
+        "work": "2 sets of 8-12 on every lift. Tempo 3-1-2. Balance drills 2 x 15-20s with fingertips on the counter. Rest 45-60s.",
+        "effort": "RPE 5-6 (4+ reps in reserve). Chair support whenever you want it."
+      },
+      {
+        "week": "2",
+        "focus": "Stabilization endurance",
+        "work": "Same exercises, 2 sets of 10-12. Balance: try 5s of each hold with the hands just off the counter.",
+        "effort": "RPE 6. Add the smallest weight only when every rep looks the same as the first."
+      },
+      {
+        "week": "3",
+        "focus": "More work",
+        "work": "3 sets of 10-12 on the squat, hinge and row of each day. Everything else stays at 2 sets. Carries up to 30 m.",
+        "effort": "RPE 6. Spine stays long on every rep."
+      },
+      {
+        "week": "4",
+        "focus": "Strength endurance",
+        "work": "3 sets of 8-10 on the main lifts with a little more weight than week 3. Tempo 2-1-2. Balance: hands off the counter for most of each hold if steady.",
+        "effort": "RPE 6-7 (3 reps in reserve)."
+      },
+      {
+        "week": "5",
+        "focus": "Build load",
+        "work": "3 sets of 8-10, smallest weight jump on lifts that felt easy. Optional, only with physician clearance for light impact: Heel Drop, 2 x 10 at the counter (rise onto the toes, let the heels drop gently), after the balance drill.",
+        "effort": "RPE 7 ceiling. No grinding reps."
+      },
+      {
+        "week": "6",
+        "focus": "Hold and review",
+        "work": "3 sets of 6-8 on the squat, hinge and row at week 5 weights. Same accessories. Professor retests sit-to-stand, single-leg stance and posture with you and plans the next block.",
+        "effort": "RPE 6-7. Finish the block feeling strong, not wrecked."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Kettlebell Deadlift → Dumbbell Romanian Deadlift; Seated Machine Row → Dumbbell Row. Anything not listed already works with dumbbells, bands or bodyweight. At home, use a sturdy chair, a kitchen counter for balance, and a single step. For the row, a one-arm dumbbell row with a hand on the counter keeps your back supported.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Strength & Balance A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "walking",
+            "name": "Walking",
+            "sets": "1",
+            "reps": "5 min",
+            "load": "Easy. RPE 3-4. You can talk in full sentences.",
+            "rest": "None",
+            "notes": "Warm-up. Cue: Stand tall and look ahead."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "tandem-stance",
+            "name": "Tandem Stance",
+            "sets": "2",
+            "reps": "15-20s each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Balance at a kitchen counter: one heel right in front of the other toes, fingertips on the counter. Switch which foot is in front. Lift the hands only when steady."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "sit-to-stand",
+            "name": "Sit-to-Stand",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Bodyweight. RPE 5-6. Stop with 4+ reps in reserve.",
+            "rest": "60s",
+            "notes": "Sit down to a sturdy chair with control, then stand up. Spine long, chest tall, no rounding forward. Chair-supported: use your hands on your thighs or the chair arms. Tempo 3-1-2."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "chest-supported-row",
+            "name": "Chest-Supported Row",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "Light dumbbells. RPE 5-6.",
+            "rest": "60s",
+            "notes": "Chest stays on the incline bench so your back is supported. Squeeze your shoulder blades back and down. Posture work for the upper back. Easier: seated machine row."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "Bodyweight. Slow and controlled.",
+            "rest": "45s",
+            "notes": "If getting to the floor is hard, do these on a firm bed or a raised mat. Lift only until your hips are in line, no arching. Professor can help you practice getting down and up safely."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "incline-push-up",
+            "name": "Incline Push-Up",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Bodyweight. Hands on a kitchen counter or wall.",
+            "rest": "60s",
+            "notes": "The higher your hands, the easier it is. Body in one straight line, lower with control. Chair-supported: wall push-up."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "6 each side",
+            "load": "Bodyweight. Slow, 2s hold at the top.",
+            "rest": "45s",
+            "notes": "Reach long, do not twist or arch. Easier, standing: hands on a counter, reach one arm forward and slide the opposite leg back."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "suitcase-carry",
+            "name": "Suitcase Carry",
+            "sets": "2",
+            "reps": "20 m each side",
+            "load": "Light dumbbell. Walk tall.",
+            "rest": "60s",
+            "notes": "Walk next to a wall or rail. Do not lean toward or away from the weight. Short steps, eyes ahead."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Strength & Posture B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "walking",
+            "name": "Walking",
+            "sets": "1",
+            "reps": "5 min",
+            "load": "Easy. RPE 3-4.",
+            "rest": "None",
+            "notes": "Warm-up. Cue: Land softly with each step."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "tandem-walk",
+            "name": "Tandem Walk",
+            "sets": "2",
+            "reps": "10 steps",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Heel-to-toe along a kitchen counter, fingertips on the counter. Slow, steady steps, eyes ahead."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "dumbbell-step-up",
+            "name": "Dumbbell Step-Up",
+            "sets": "2",
+            "reps": "6-8 each side",
+            "load": "Bodyweight first. Low step (about 4-6 in).",
+            "rest": "60s",
+            "notes": "Whole foot on the step, push through the heel, stand tall at the top, step down with control. Chair-supported: hold a rail or counter with one hand."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "bodyweight-hip-hinge",
+            "name": "Bodyweight Hip Hinge",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "Bodyweight. RPE 5.",
+            "rest": "45s",
+            "notes": "Push your hips back, keep your spine long, soft knees. Slide your hands down your thighs only as far as your back stays flat. A dowel along your back helps. Never round to reach lower."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light band.",
+            "rest": "45s",
+            "notes": "Posture work. Arms at chest height, pull the band apart, squeeze shoulder blades, keep ribs down."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "wall-slide",
+            "name": "Wall Slide",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Back of head, upper back and forearms toward the wall. Slide up only as high as is comfortable. Breathe out as you slide. Thoracic extension and posture work."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "6 each side",
+            "load": "Bodyweight. Slow.",
+            "rest": "45s",
+            "notes": "Low back stays gently on the floor or bed. Easier: keep the arms still and slide one heel out at a time. No crunching up."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "prone-y-raise",
+            "name": "Prone Y Raise",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "No weight or very light dumbbells. RPE 5.",
+            "rest": "45s",
+            "notes": "Chest on an incline bench, thumbs up, lift your arms into a Y. Lift with the upper back, not the low back. Neck stays long."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Strength & Balance C",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "walking",
+            "name": "Walking",
+            "sets": "1",
+            "reps": "5 min",
+            "load": "Easy. RPE 3-4.",
+            "rest": "None",
+            "notes": "Warm-up."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "single-leg-stance",
+            "name": "Single-Leg Stance",
+            "sets": "2",
+            "reps": "10-15s each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "At a counter with fingertips on it. Hips level, stand tall. Lift the hands off only when it feels steady."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "goblet-squat",
+            "name": "Goblet Squat",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light dumbbell. RPE 5-6.",
+            "rest": "60s",
+            "notes": "Squat down to touch a chair or box, then stand. Hold the weight close to your chest, spine tall. Chair-supported: drop the weight and sit to the chair, hands on thighs."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "kettlebell-deadlift",
+            "name": "Kettlebell Deadlift",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Light kettlebell on a step or box.",
+            "rest": "60s",
+            "notes": "Raise the bell on a step so you do not reach low. Hips back, spine long, stand by squeezing your glutes. No rounding."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "machine-row",
+            "name": "Seated Machine Row",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "Light. RPE 5-6.",
+            "rest": "60s",
+            "notes": "Chest on the pad, sit tall, pull your elbows back. Posture work for the upper back."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "split-squat",
+            "name": "Split Squat",
+            "sets": "2",
+            "reps": "6 each side",
+            "load": "Bodyweight.",
+            "rest": "60s",
+            "notes": "Short range at first. Torso tall, lower straight down, push back up. Chair-supported: hold a chair back or counter with one hand."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "side-plank-knees-bent",
+            "name": "Side Plank (Knees Bent)",
+            "sets": "2",
+            "reps": "10-15s each side",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Knees bent, hips in line, no twisting. Easier, standing: forearm on a wall, lean in, hold."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "farmer-carry",
+            "name": "Farmer Carry",
+            "sets": "2",
+            "reps": "20 m",
+            "load": "Light dumbbells.",
+            "rest": "60s",
+            "notes": "Walk tall, shoulders back and down, short steady steps next to a wall or rail."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "athletic-performance-foundation",
+    "name": "Athletic Performance Foundation, 3-Day",
+    "description": "A 6-week general athletic block for adults and older teens who play a sport or want to move like an athlete. Three days a week: lower power and deceleration, upper strength and core, and single-leg, multi-directional work. You build stability first, then strength, then power, with landing mechanics coached before any jump gets bigger. Short sport notes help you fit it around field sports, court sports or running. A starting point. Professor adjusts it to your history, clearance and schedule. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "goal": "athletic-performance",
+    "level": "beginner",
+    "days_per_week": 3,
+    "weeks": 6,
+    "phase": "NASM Phase 1 (Stabilization Endurance) weeks 1-2, Phase 2 (Strength Endurance) weeks 3-4, Phase 5 (Power) weeks 5-6, at beginner volumes",
+    "progression": "Phase: NASM Phase 1 (Stabilization Endurance) weeks 1-2, Phase 2 (Strength Endurance) weeks 3-4, Phase 5 (Power) weeks 5-6, at beginner volumes. Week 1 (Stabilization endurance): 2-3 sets of 10-12 on lifts, tempo 4-2-1. Jumps: 3 x 5 squat jumps and 3 x 4 box jumps with a 2-3s stick on every landing (27 jump contacts for the week). Rest 60s. RPE 6. Learn to land before you learn to jump. Week 2 (Stabilization endurance): 3 sets of 10-12 on the first two lifts of each day. Same jump count, slightly higher effort, still sticking every landing. RPE 6-7. Add the smallest weight if every rep was clean. Week 3 (Strength endurance): Pair each main lift with a stability partner (for example goblet squat, then split squat). 3 sets of 8-10, tempo 2-0-2. Jumps 3 x 5 and 3 x 5 (30 contacts), shorter stick (1s). RPE 7 (3 reps in reserve). Week 4 (Strength endurance): 3 sets of 8-10, a little heavier. Lateral lunges get a faster push-back. Jumps 4 x 4 and 3 x 5 (31 contacts). RPE 7-8. Never grind a rep. Week 5 (Power): Pair a heavier lift (3 sets of 5-6) with an explosive move right after it: goblet squat then squat jumps, push-ups then fast push-ups, step-ups then box jumps. Lateral lunges become Lateral Bounds (2 x 3 each side, stick each landing). Rest 2 min between pairs. Jumps 4 x 4 and 4 x 4, plus lateral bounds (44 contacts). Lifts RPE 8, explosive moves fast and crisp. Stop a set when speed drops. Week 6 (Power, then review): Same pairs as week 5, one fewer set on the accessories. Last session: Professor reviews your landings, single-leg control and jump quality and picks the next block. RPE 7-8. Quality over volume. Rules: Warm up every session. Landing mechanics come before jump height or speed. Jump contacts stay low and are counted. Add load only when every set hits the top of the range with clean form. Stop any jump set when landings get noisy or the knees cave in. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort. Sport notes: Field sports (soccer, football, lacrosse): From week 3, add 4-6 short accelerations (10-15 m) after the Day 1 warm-up. Keep the lateral lunge and hamstring work. Plan the hardest lift day away from game day. Court sports (basketball, volleyball, tennis, pickleball): Prioritise landing and lateral work: lateral lunges, banded lateral walks and box-jump sticks. Keep calf raises every week. In weeks with lots of court time, hold jump contacts at the week 2 count. Endurance and runners: Keep jump counts at the week 2 level during heavy mileage. Single-leg strength, calf raises and carries matter most. Lift on easy-run days, or after the hard run on the same day, never the day before a long run or race.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Stabilization endurance",
+        "work": "2-3 sets of 10-12 on lifts, tempo 4-2-1. Jumps: 3 x 5 squat jumps and 3 x 4 box jumps with a 2-3s stick on every landing (27 jump contacts for the week). Rest 60s.",
+        "effort": "RPE 6. Learn to land before you learn to jump."
+      },
+      {
+        "week": "2",
+        "focus": "Stabilization endurance",
+        "work": "3 sets of 10-12 on the first two lifts of each day. Same jump count, slightly higher effort, still sticking every landing.",
+        "effort": "RPE 6-7. Add the smallest weight if every rep was clean."
+      },
+      {
+        "week": "3",
+        "focus": "Strength endurance",
+        "work": "Pair each main lift with a stability partner (for example goblet squat, then split squat). 3 sets of 8-10, tempo 2-0-2. Jumps 3 x 5 and 3 x 5 (30 contacts), shorter stick (1s).",
+        "effort": "RPE 7 (3 reps in reserve)."
+      },
+      {
+        "week": "4",
+        "focus": "Strength endurance",
+        "work": "3 sets of 8-10, a little heavier. Lateral lunges get a faster push-back. Jumps 4 x 4 and 3 x 5 (31 contacts).",
+        "effort": "RPE 7-8. Never grind a rep."
+      },
+      {
+        "week": "5",
+        "focus": "Power",
+        "work": "Pair a heavier lift (3 sets of 5-6) with an explosive move right after it: goblet squat then squat jumps, push-ups then fast push-ups, step-ups then box jumps. Lateral lunges become Lateral Bounds (2 x 3 each side, stick each landing). Rest 2 min between pairs. Jumps 4 x 4 and 4 x 4, plus lateral bounds (44 contacts).",
+        "effort": "Lifts RPE 8, explosive moves fast and crisp. Stop a set when speed drops."
+      },
+      {
+        "week": "6",
+        "focus": "Power, then review",
+        "work": "Same pairs as week 5, one fewer set on the accessories. Last session: Professor reviews your landings, single-leg control and jump quality and picks the next block.",
+        "effort": "RPE 7-8. Quality over volume."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Pallof Press → Side Plank (Knees Bent). Anything not listed already works with dumbbells, bands or bodyweight. No box? Use a sturdy low step for box jumps, or do extra squat jumps. No bar for inverted rows? Do an extra set of dumbbell rows.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Lower Power & Deceleration",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "10",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Warm-up first: 5 min easy jog or bike, leg swings, walking lunges with a reach. Foam roll 30s each: Foam Roll Calves, Foam Roll Hip Flexors, Foam Roll Piriformis."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "10 each way",
+            "load": "Light band above the knees.",
+            "rest": "30s",
+            "notes": "Stay low, feet straight, knees push out against the band."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "snap-down",
+            "name": "Snap-Down",
+            "sets": "2",
+            "reps": "5",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Landing prep: rise onto the toes, snap down into a quarter squat and freeze. Knees over toes. These are not counted as jumps."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "squat-jump",
+            "name": "Squat Jump",
+            "sets": "3",
+            "reps": "5",
+            "load": "Bodyweight. Week 1: about half effort.",
+            "rest": "60s",
+            "notes": "Landing first: land quietly on the whole foot, knees over toes, hips back, and hold the landing 3s. Reset before each rep. Stop the set if a landing gets loud or the knees cave in."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "goblet-squat",
+            "name": "Goblet Squat",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "Moderate. RPE 6-7.",
+            "rest": "60-90s",
+            "notes": "Tempo 4-2-1 in weeks 1-2. Hold the weight tight to your chest."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "lateral-lunge",
+            "name": "Lateral Lunge",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight or light dumbbell.",
+            "rest": "60s",
+            "notes": "Deceleration: step wide, sink into the hip, stop dead for 1s, then push back. Chest tall, foot flat."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dumbbell-romanian-deadlift",
+            "name": "Dumbbell Romanian Deadlift",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "Moderate. RPE 6-7.",
+            "rest": "60s",
+            "notes": "Hips back, long spine, feel the hamstrings. Stand by squeezing your glutes."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "pallof-press",
+            "name": "Pallof Press",
+            "sets": "2",
+            "reps": "10 each side",
+            "load": "Light cable or band.",
+            "rest": "30s",
+            "notes": "Press out and hold 2s. Do not let the cable turn you."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Upper Strength & Core",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "12",
+            "load": "Light band.",
+            "rest": "30s",
+            "notes": "Warm-up first: 5 min easy cardio, arm circles. Foam roll 30s each: Foam Roll Thoracic Spine, Foam Roll Lats."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "scapular-push-up",
+            "name": "Scapular Push-Up",
+            "sets": "2",
+            "reps": "10",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Arms straight, let the shoulder blades come together, then push the floor away."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "push-up",
+            "name": "Push-Up",
+            "sets": "3",
+            "reps": "8-12",
+            "load": "Bodyweight. RPE 7.",
+            "rest": "60-90s",
+            "notes": "One straight line from head to heels. Easier: Incline Push-Up. Weeks 5-6: push the floor away fast."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "dumbbell-row",
+            "name": "Dumbbell Row",
+            "sets": "3",
+            "reps": "10-12 each side",
+            "load": "Moderate. RPE 7.",
+            "rest": "60s",
+            "notes": "Pull your elbow to your hip, no twisting."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "standing-dumbbell-shoulder-press",
+            "name": "Standing Dumbbell Shoulder Press",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "Moderate. RPE 6-7.",
+            "rest": "60s",
+            "notes": "Brace and squeeze your glutes so your back does not arch. Easier: Seated Dumbbell Shoulder Press."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "inverted-row",
+            "name": "Inverted Row",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Bodyweight.",
+            "rest": "60s",
+            "notes": "Body in one straight line, chest to the bar. A higher bar is easier. No bar? Do a second set of dumbbell rows."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "side-plank-knees-bent",
+            "name": "Side Plank (Knees Bent)",
+            "sets": "2",
+            "reps": "20-30s each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Hips in line. Move to Side Plank (feet stacked) when 30s is easy."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "farmer-carry",
+            "name": "Farmer Carry",
+            "sets": "2",
+            "reps": "30 m",
+            "load": "Heavy enough to work your grip.",
+            "rest": "60s",
+            "notes": "Walk tall, ribs down, controlled steps."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Single-Leg & Multi-Directional",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "lateral-shuffle",
+            "name": "Lateral Shuffle",
+            "sets": "2",
+            "reps": "10 m each way",
+            "load": "Bodyweight. Easy to moderate.",
+            "rest": "30s",
+            "notes": "Warm-up first: 5 min easy cardio and skips. Foam roll 30s each: Foam Roll Calves, Foam Roll Adductors, Foam Roll Piriformis. Then shuffle: stay low, do not click the feet."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "box-jump",
+            "name": "Box Jump",
+            "sets": "3",
+            "reps": "4",
+            "load": "Low box (knee height or lower).",
+            "rest": "60-90s",
+            "notes": "Swing the arms and jump, land softly on the whole foot and hold 2s. Step down, never jump down. Stop when landings get noisy."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "split-squat",
+            "name": "Split Squat",
+            "sets": "3",
+            "reps": "10 each side",
+            "load": "Bodyweight or light dumbbells. RPE 6-7.",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1 in weeks 1-2. Front knee tracks over the toes."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "dumbbell-step-up",
+            "name": "Dumbbell Step-Up",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Light to moderate.",
+            "rest": "60s",
+            "notes": "Drive through the whole foot, stand tall, control the step down."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "single-leg-glute-bridge",
+            "name": "Single-Leg Glute Bridge",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Hips stay level. Easier: Glute Bridge."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "single-leg-calf-raise",
+            "name": "Single-Leg Calf Raise",
+            "sets": "2",
+            "reps": "10-12 each side",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Full range on a step, hold a rail. Slow lowering."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Low back stays down. Breathe out as you reach."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "suitcase-carry",
+            "name": "Suitcase Carry",
+            "sets": "2",
+            "reps": "20-30 m each side",
+            "load": "Moderate dumbbell.",
+            "rest": "60s",
+            "notes": "Do not lean. Tall posture."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "speed-and-agility",
+    "name": "Speed & Agility, 3-Day",
+    "description": "A 6-week speed and agility block for people who can already jog comfortably and have some strength training behind them. Three days a week: acceleration, change of direction and landing, and speed strength. You learn sprint mechanics, and how to land and stop, before you sprint faster or jump more. Weekly sprint and jump counts start low and are counted. A full warm-up is required every session, and you take full recovery between sprints. A starting point. Professor adjusts it to your history, clearance and schedule. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "goal": "speed-agility",
+    "level": "intermediate",
+    "days_per_week": 3,
+    "weeks": 6,
+    "phase": "NASM Phase 1 into Phase 2 for strength work, with Phase 5 (Power) elements added gradually for sprints and plyometrics",
+    "progression": "Phase: NASM Phase 1 into Phase 2 for strength work, with Phase 5 (Power) elements added gradually for sprints and plyometrics. Week 1 (Mechanics and landing): Sprints: 12 efforts, about 160 m total, 70-80% effort, full recovery. Jumps: 19 contacts, every landing held 2s. Lifts 2-3 sets of 8-10. Sprints feel smooth, never strained. Lifts RPE 7. Week 2 (Mechanics and landing): Same sprint volume, up to 85% effort. Jumps: 2 x 5 squat jumps and 3 x 4 box jumps (22 contacts). Stop any sprint where your form changes. Week 3 (Build): Add 1 sprint to each day (15 efforts). Change of direction becomes the 5-10-5 shuttle. Jumps about 30 contacts, landing hold 1s. Sprints 85-90%. Lifts RPE 7-8. Week 4 (Speed): Day 3 build-ups become Flying Sprints (10 m build-up, 10 m fast). Jumps about 36 contacts; a short rebound is allowed if landings are clean. Option, if Professor clears it: swap slider leg curls for Band-Assisted Nordic Curl, 2 x 4; Nordic Hamstring Curl 2 x 3-4 from week 5. Sprints 90%. Full recovery between every rep. Week 5 (Speed): Same sprint count, up to 95% on the best 2 reps of each day. Jumps about 40 contacts in total, counting Pogo Hops (2 x 10) if Professor adds them to the Day 1 warm-up. Main lift 3 x 5. Quality only. End the session early if speed drops. Week 6 (Taper and retest): Cut sprint and jump volume by about a third. Last session: Professor times a 10 m and a 20 m sprint and a 5-10-5 shuttle to set the next block. Fast and fresh. No new exercises. Rules: The warm-up is required before every sprint session. Take full recovery between sprints (walk back, 90s-2 min or longer); this is speed work, not conditioning. Jump contacts start low and are counted. Landing mechanics first. Do not sprint the day after a hard leg session or when sore. Stop for any hamstring, calf or shin tightness. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Mechanics and landing",
+        "work": "Sprints: 12 efforts, about 160 m total, 70-80% effort, full recovery. Jumps: 19 contacts, every landing held 2s. Lifts 2-3 sets of 8-10.",
+        "effort": "Sprints feel smooth, never strained. Lifts RPE 7."
+      },
+      {
+        "week": "2",
+        "focus": "Mechanics and landing",
+        "work": "Same sprint volume, up to 85% effort. Jumps: 2 x 5 squat jumps and 3 x 4 box jumps (22 contacts).",
+        "effort": "Stop any sprint where your form changes."
+      },
+      {
+        "week": "3",
+        "focus": "Build",
+        "work": "Add 1 sprint to each day (15 efforts). Change of direction becomes the 5-10-5 shuttle. Jumps about 30 contacts, landing hold 1s.",
+        "effort": "Sprints 85-90%. Lifts RPE 7-8."
+      },
+      {
+        "week": "4",
+        "focus": "Speed",
+        "work": "Day 3 build-ups become Flying Sprints (10 m build-up, 10 m fast). Jumps about 36 contacts; a short rebound is allowed if landings are clean. Option, if Professor clears it: swap slider leg curls for Band-Assisted Nordic Curl, 2 x 4; Nordic Hamstring Curl 2 x 3-4 from week 5.",
+        "effort": "Sprints 90%. Full recovery between every rep."
+      },
+      {
+        "week": "5",
+        "focus": "Speed",
+        "work": "Same sprint count, up to 95% on the best 2 reps of each day. Jumps about 40 contacts in total, counting Pogo Hops (2 x 10) if Professor adds them to the Day 1 warm-up. Main lift 3 x 5.",
+        "effort": "Quality only. End the session early if speed drops."
+      },
+      {
+        "week": "6",
+        "focus": "Taper and retest",
+        "work": "Cut sprint and jump volume by about a third. Last session: Professor times a 10 m and a 20 m sprint and a 5-10-5 shuttle to set the next block.",
+        "effort": "Fast and fresh. No new exercises."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Trap Bar Deadlift → Dumbbell Romanian Deadlift. Anything not listed already works with dumbbells, bands or bodyweight. Sprints need a flat, open, non-slip space such as a field, track or empty lot, about 25 m long. No box? Use a sturdy low step or extra squat jumps.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Acceleration + Lower Strength",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "running",
+            "name": "Running",
+            "sets": "1",
+            "reps": "5 min",
+            "load": "Easy jog. RPE 3-4.",
+            "rest": "None",
+            "notes": "Required warm-up, about 10 min: 5 min easy jog, leg swings, then the drill below. No sprinting until the warm-up and drills are done."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "a-march",
+            "name": "A-March",
+            "sets": "2",
+            "reps": "10 m",
+            "load": "Bodyweight. Slow and precise.",
+            "rest": "30s",
+            "notes": "Tall posture, knee to hip height, foot pulls down under the hip."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "wall-drill",
+            "name": "Wall Drill",
+            "sets": "2",
+            "reps": "20s",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Lean into the wall in a straight line, drive one knee and hold, switch on the cue. Teaches the acceleration angle."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "squat-jump",
+            "name": "Squat Jump",
+            "sets": "2",
+            "reps": "5",
+            "load": "Bodyweight.",
+            "rest": "60s",
+            "notes": "Landing first: land quietly, hips back, knees over toes, hold 2s. 10 contacts."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "acceleration-sprint",
+            "name": "Acceleration Sprint",
+            "sets": "4",
+            "reps": "10-15 m",
+            "load": "Week 1: about 80% effort.",
+            "rest": "Full recovery, 90s-2 min",
+            "notes": "Start from a falling start or a two-point stance, lean from the ankles, push the ground back, short powerful steps. Walk back and rest fully. Stop if speed drops or a hamstring feels tight."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "goblet-squat",
+            "name": "Goblet Squat",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "Moderate. RPE 7.",
+            "rest": "90s",
+            "notes": "Tempo 3-1-1. Hold the weight tight to your chest."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "slider-leg-curl",
+            "name": "Slider Leg Curl",
+            "sets": "2",
+            "reps": "8",
+            "load": "Bodyweight.",
+            "rest": "60s",
+            "notes": "Hips up, slide the heels out slowly (3s). Hamstring strength for sprinting. From week 4, if Professor clears it: Band-Assisted Nordic Curl, then Nordic Hamstring Curl."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "single-leg-calf-raise",
+            "name": "Single-Leg Calf Raise",
+            "sets": "2",
+            "reps": "10-12 each side",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Full range on a step, slow lowering. Ankles and calves take a lot of the sprint load."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Change of Direction + Landing",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "running",
+            "name": "Running",
+            "sets": "1",
+            "reps": "5 min",
+            "load": "Easy jog. RPE 3-4.",
+            "rest": "None",
+            "notes": "Required warm-up, about 10 min: 5 min easy jog, leg swings, then the drill below. Add Carioca, 2 x 10 m each way."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "10 each way",
+            "load": "Light band.",
+            "rest": "30s",
+            "notes": "Stay low, feet straight. Wakes up the hips before cutting."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "lateral-shuffle",
+            "name": "Lateral Shuffle",
+            "sets": "2",
+            "reps": "10 m each way",
+            "load": "Moderate.",
+            "rest": "30s",
+            "notes": "Athletic stance, push off the outside foot, do not click the feet."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "lateral-lunge",
+            "name": "Lateral Lunge",
+            "sets": "3",
+            "reps": "6 each side",
+            "load": "Bodyweight.",
+            "rest": "60s",
+            "notes": "Deceleration: step wide, sink, stop dead for 2s, push back. This is how you stop before you turn."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "box-jump",
+            "name": "Box Jump",
+            "sets": "3",
+            "reps": "3",
+            "load": "Low box.",
+            "rest": "90s",
+            "notes": "Land softly and hold 2s. Step down. 9 contacts."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "pro-agility-shuttle",
+            "name": "Pro Agility Shuttle",
+            "sets": "4",
+            "reps": "5 m out and back",
+            "load": "Week 1: 70-80% effort.",
+            "rest": "Full recovery, 90s-2 min",
+            "notes": "Weeks 1-2: sprint 5 m, sink the hips, plant the outside foot, turn and sprint back. Alternate the turning side each rep. Week 3+: the full 5-10-5 shuttle."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "split-squat",
+            "name": "Split Squat",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Light dumbbells. RPE 7.",
+            "rest": "60s",
+            "notes": "Front knee over the toes, torso tall."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "band-pallof-press",
+            "name": "Band Pallof Press",
+            "sets": "2",
+            "reps": "10 each side",
+            "load": "Light band.",
+            "rest": "30s",
+            "notes": "Press out and hold 2s. Resist the turn."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Speed Strength",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "running",
+            "name": "Running",
+            "sets": "1",
+            "reps": "5 min",
+            "load": "Easy jog. RPE 3-4.",
+            "rest": "None",
+            "notes": "Required warm-up, about 10 min: 5 min easy jog, leg swings, then the drill below. Add 2 easy build-ups to 80%."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "a-skip",
+            "name": "A-Skip",
+            "sets": "2",
+            "reps": "15 m",
+            "load": "Bodyweight. Light and rhythmic.",
+            "rest": "30s",
+            "notes": "Knee to hip height each skip, strike the ground under the hip. Easier: A-March."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "sprint-intervals",
+            "name": "Sprint Intervals",
+            "sets": "4",
+            "reps": "15-20 m",
+            "load": "Week 1: 70-80% build-ups.",
+            "rest": "Full recovery, 2 min",
+            "notes": "Build-ups: start easy and reach the target effort by the end. Tall posture, relaxed face and hands. From week 4 these become Flying Sprints (10 m build-up into a 10 m fast zone)."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "trap-bar-deadlift",
+            "name": "Trap Bar Deadlift",
+            "sets": "3",
+            "reps": "5",
+            "load": "Moderate. RPE 7.",
+            "rest": "2 min",
+            "notes": "Brace, push the floor away, stand tall. Easier: Kettlebell Deadlift."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "dumbbell-step-up",
+            "name": "Dumbbell Step-Up",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Light to moderate.",
+            "rest": "60s",
+            "notes": "Drive the knee up at the top like a sprint step. Control the way down."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "single-leg-glute-bridge",
+            "name": "Single-Leg Glute Bridge",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Hips level, drive through the heel."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dumbbell-row",
+            "name": "Dumbbell Row",
+            "sets": "2",
+            "reps": "10 each side",
+            "load": "Moderate. RPE 7.",
+            "rest": "60s",
+            "notes": "Pull the elbow to the hip, no twisting."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "side-plank",
+            "name": "Side Plank",
+            "sets": "2",
+            "reps": "20-30s each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Hips high and in line. Easier: Side Plank (Knees Bent)."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "strength-foundations-intermediate",
+    "name": "Strength Foundations, Intermediate, 4-Day",
+    "description": "A 5-week heavy strength block for lifters who already squat, bench, deadlift and overhead press with good form. Four days a week, one main lift per day, loaded by percentage of a training max with an RPE cap: 4 building weeks, then a deload. Fewer exercises and heavier sets than the general strength starters, with a paused or close-grip variation and a few accessories to back each lift up. A 3-day option is included. A starting point. Professor adjusts it to your history, clearance and schedule. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "goal": "max-strength",
+    "level": "intermediate",
+    "days_per_week": 4,
+    "weeks": 5,
+    "phase": "NASM Phase 4 (Maximal Strength): 4 loading weeks plus a deload, by percentage of a training max (TM) with an RPE cap",
+    "progression": "Phase: NASM Phase 4 (Maximal Strength): 4 loading weeks plus a deload, by percentage of a training max (TM) with an RPE cap. Week 1 (Volume): Main lifts 3 x 5 at 75% of TM. Secondary lifts and accessories as written. Rest 3 min on main lifts. RPE 7 cap on main lifts. If 75% feels harder than RPE 7, lower the TM by 5% now. Week 2 (Accumulate): Main lifts 4 x 4 at 80% of TM. Secondary lifts add 2.5-5%. RPE 7-8 cap. Week 3 (Intensify): Main lifts 5 x 3 at 85% of TM. Accessories drop one set. RPE 8 cap. No grinding. Week 4 (Peak): Main lifts: 1 top double at 90% of TM, then 3 x 3 at 82.5%. Accessories at 2 sets. Top double RPE 8-9, never a missed rep. Skip the top double if bar speed is slow. Week 5 (Deload): Main lifts 3 x 5 at 65% of TM. Accessories at half the sets. Professor reviews your RPE log and sets the next TM. RPE 5-6. Leave feeling fresh. Rules: Training max (TM) is about 90% of a recent best or estimated 1-rep max. No recent max? Use the weight you could lift about 5 times with 2 reps left and train by RPE until Professor sets your TM. Never go past the RPE cap: if a set is harder than the cap, drop 5% and keep going. If every week hit the target at or under the cap, the next block adds 2.5-5 lb (upper) or 5-10 lb (lower) to the TM. 3-day option: run Days 1, 2 and 3 and add 3 x 5 overhead press at 75% after the row on Day 2. Use safeties or a spotter on squat and bench. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Volume",
+        "work": "Main lifts 3 x 5 at 75% of TM. Secondary lifts and accessories as written. Rest 3 min on main lifts.",
+        "effort": "RPE 7 cap on main lifts. If 75% feels harder than RPE 7, lower the TM by 5% now."
+      },
+      {
+        "week": "2",
+        "focus": "Accumulate",
+        "work": "Main lifts 4 x 4 at 80% of TM. Secondary lifts add 2.5-5%.",
+        "effort": "RPE 7-8 cap."
+      },
+      {
+        "week": "3",
+        "focus": "Intensify",
+        "work": "Main lifts 5 x 3 at 85% of TM. Accessories drop one set.",
+        "effort": "RPE 8 cap. No grinding."
+      },
+      {
+        "week": "4",
+        "focus": "Peak",
+        "work": "Main lifts: 1 top double at 90% of TM, then 3 x 3 at 82.5%. Accessories at 2 sets.",
+        "effort": "Top double RPE 8-9, never a missed rep. Skip the top double if bar speed is slow."
+      },
+      {
+        "week": "5",
+        "focus": "Deload",
+        "work": "Main lifts 3 x 5 at 65% of TM. Accessories at half the sets. Professor reviews your RPE log and sets the next TM.",
+        "effort": "RPE 5-6. Leave feeling fresh."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Barbell Back Squat → Goblet Squat; Romanian Deadlift → Dumbbell Romanian Deadlift; Lying Leg Curl → Slider Leg Curl; Barbell Bench Press → Dumbbell Bench Press; Barbell Row → Bent-Over Dumbbell Row; Cable Face Pull → Band Pull-Apart; Barbell Deadlift → Dumbbell Romanian Deadlift; Pause Back Squat → Goblet Squat; Back Extension → Superman Hold; Barbell Overhead Press → Standing Dumbbell Shoulder Press; Close-Grip Bench Press → Diamond Push-Up. Anything not listed already works with dumbbells, bands or bodyweight. This block is built for a barbell and rack. With dumbbells only it becomes a general strength block: keep the sets and rest, and use RPE 8 instead of percentages. Pull-ups and chin-ups need a bar; without one, add a set of dumbbell rows.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Squat Day",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "barbell-back-squat",
+            "name": "Barbell Back Squat",
+            "sets": "3",
+            "reps": "5",
+            "load": "75% of TM. RPE 7 cap.",
+            "rest": "3 min",
+            "notes": "Ramp up first: empty bar x 8, then about 40% x 5, 55% x 3, 65% x 2 of your TM. Brace, sit between your hips, drive up. Same depth every rep. Use safeties."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "barbell-romanian-deadlift",
+            "name": "Romanian Deadlift",
+            "sets": "3",
+            "reps": "6-8",
+            "load": "RPE 7.",
+            "rest": "2 min",
+            "notes": "Hips back, bar close, long spine."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "bulgarian-split-squat",
+            "name": "Bulgarian Split Squat",
+            "sets": "3",
+            "reps": "8 each side",
+            "load": "Dumbbells. RPE 7-8.",
+            "rest": "90s",
+            "notes": "Front foot far enough forward that your heel stays down."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "lying-leg-curl",
+            "name": "Lying Leg Curl",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "RPE 8.",
+            "rest": "60s",
+            "notes": "Control the way down, hips stay on the pad."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "side-plank",
+            "name": "Side Plank",
+            "sets": "3",
+            "reps": "30s each side",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Hips high and in line."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Bench Day",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "barbell-bench-press",
+            "name": "Barbell Bench Press",
+            "sets": "3",
+            "reps": "5",
+            "load": "75% of TM. RPE 7 cap.",
+            "rest": "3 min",
+            "notes": "Ramp up first: empty bar x 8, then about 40% x 5, 55% x 3, 65% x 2 of your TM. Shoulder blades back and down, feet planted, touch the same spot every rep. Use a spotter or safeties."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "barbell-row",
+            "name": "Barbell Row",
+            "sets": "4",
+            "reps": "6",
+            "load": "RPE 7-8.",
+            "rest": "2 min",
+            "notes": "Brace, pull to the lower ribs, no heaving."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "incline-dumbbell-press",
+            "name": "Incline Dumbbell Press",
+            "sets": "3",
+            "reps": "8",
+            "load": "RPE 7-8.",
+            "rest": "90s",
+            "notes": "Elbows about 45 degrees."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "chin-up",
+            "name": "Chin-Up",
+            "sets": "3",
+            "reps": "5-8",
+            "load": "Bodyweight. Stop 1-2 reps short of failure.",
+            "rest": "2 min",
+            "notes": "Full hang to chin over the bar. Easier: Band-Assisted Pull-Up."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "cable-face-pull",
+            "name": "Cable Face Pull",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light.",
+            "rest": "60s",
+            "notes": "Pull to your eyebrows, elbows high, thumbs back. Balances the heavy pressing."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Deadlift Day",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "barbell-deadlift",
+            "name": "Barbell Deadlift",
+            "sets": "3",
+            "reps": "5",
+            "load": "75% of TM. RPE 7 cap.",
+            "rest": "3 min",
+            "notes": "Ramp up first: empty bar x 8, then about 40% x 5, 55% x 3, 65% x 2 of your TM. Bar over midfoot, brace, push the floor away. Reset every rep."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "pause-back-squat",
+            "name": "Pause Back Squat",
+            "sets": "3",
+            "reps": "4",
+            "load": "65% of your squat TM. RPE 7.",
+            "rest": "2-3 min",
+            "notes": "2s pause at the bottom, stay tight, drive up. Builds position for the main squat."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "back-extension",
+            "name": "Back Extension",
+            "sets": "3",
+            "reps": "10",
+            "load": "Bodyweight or a light plate. RPE 7.",
+            "rest": "60s",
+            "notes": "Hinge at the hips, spine long, no swinging."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "farmer-carry",
+            "name": "Farmer Carry",
+            "sets": "3",
+            "reps": "30 m",
+            "load": "Heavy. Grip should be the limit.",
+            "rest": "90s",
+            "notes": "Walk tall, ribs down."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "hanging-knee-raise",
+            "name": "Hanging Knee Raise",
+            "sets": "3",
+            "reps": "8-10",
+            "load": "Bodyweight.",
+            "rest": "60s",
+            "notes": "Control the swing, curl the pelvis up."
+          }
+        ]
+      },
+      {
+        "day_order": 4,
+        "name": "Press Day",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "barbell-overhead-press",
+            "name": "Barbell Overhead Press",
+            "sets": "3",
+            "reps": "5",
+            "load": "75% of TM. RPE 7 cap.",
+            "rest": "3 min",
+            "notes": "Ramp up first: empty bar x 8, then about 40% x 5, 55% x 3, 65% x 2 of your TM. Glutes tight, ribs down, bar close to the face, head through at the top."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "close-grip-bench-press",
+            "name": "Close-Grip Bench Press",
+            "sets": "3",
+            "reps": "6",
+            "load": "About 65% of your bench TM. RPE 7-8.",
+            "rest": "2 min",
+            "notes": "Hands just inside shoulder width, elbows tucked. Extra bench practice."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "pull-up",
+            "name": "Pull-Up",
+            "sets": "3",
+            "reps": "5-8",
+            "load": "Bodyweight. Stop 1-2 reps short of failure.",
+            "rest": "2 min",
+            "notes": "Full range. Easier: Band-Assisted Pull-Up."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "dumbbell-row",
+            "name": "Dumbbell Row",
+            "sets": "3",
+            "reps": "8 each side",
+            "load": "RPE 8.",
+            "rest": "90s",
+            "notes": "Pull the elbow to the hip, no twisting."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "suitcase-carry",
+            "name": "Suitcase Carry",
+            "sets": "2",
+            "reps": "30 m each side",
+            "load": "Heavy.",
+            "rest": "60s",
+            "notes": "Do not lean."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "post-therapy-general",
+    "name": "Post-Therapy Return to Training, Shoulder, Knee or Hip, 3-Day",
+    "description": "A 6-week return-to-training block for people a physical therapist or doctor has discharged or cleared after shoulder, knee or hip rehab. Three full-body days a week, with two region slots per day that you fill from your shoulder, knee or hip block. Slow tempo, light loads, an RPE ceiling and a 24-hour check after every session. This is training, not treatment, and it does not replace your clinician's plan. For back cases, use the After PT back-friendly program. Bring your clinician's clearance and any limits to your first session. A starting point. Professor adjusts it to your history, clearance and schedule. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "goal": "return-to-training",
+    "level": "beginner",
+    "days_per_week": 3,
+    "weeks": 6,
+    "phase": "NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance), conservative loading, with region swap blocks for shoulder, knee or hip",
+    "progression": "Phase: NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance), conservative loading, with region swap blocks for shoulder, knee or hip. Week 1 (Stabilization endurance): 2 sets of 10-15 on every lift. Tempo 4-2-1. Walk 6-8 min. Region block in its slots. RPE 5-6 ceiling. Pain-free range only. Do not add load this week. Week 2 (Stabilization endurance): Same, walk 8-10 min. Add the smallest weight only if every rep was clean and pain-free and the 24-hour check was clear. RPE 6 ceiling. Week 3 (A little more work): 3 sets on the squat, hinge or step-up and the row of each day. Region slots stay at 2 sets. RPE 6 ceiling. Back to 2 sets if the 24-hour check is not clear. Week 4 (Strength endurance): 3 sets of 10-12 on the main lifts, tempo 2-0-2. The bodyweight squat may become a light goblet squat if it has been easy and pain-free. Region slots go to 3 sets. RPE 6-7 (3 reps in reserve). Week 5 (Strength endurance): 3 sets of 10-12, smallest load jump only where week 4 was clean and pain-free. RPE 7 ceiling. Week 6 (Hold and review): 3 sets of 8-12 at week 5 weights. No new exercises. Professor reviews how the region felt across the block and, with your consent, can send a short update to your clinician. RPE 6-7. Rules: Pain-free range only. Stop signs: sharp or pinching pain, pain above 3 out of 10 during a set, swelling, the joint giving way, clicking with pain, numbness or tingling. 24-hour rule: if the region is more sore, stiff or swollen the next morning than before the session, or it has not settled within 24 hours, drop back to the previous week's loads and sets. If it happens twice, stop that exercise and talk to your clinician and Professor. This is training, not treatment. For back cases, use the After PT back-friendly program. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Stabilization endurance",
+        "work": "2 sets of 10-15 on every lift. Tempo 4-2-1. Walk 6-8 min. Region block in its slots.",
+        "effort": "RPE 5-6 ceiling. Pain-free range only. Do not add load this week."
+      },
+      {
+        "week": "2",
+        "focus": "Stabilization endurance",
+        "work": "Same, walk 8-10 min. Add the smallest weight only if every rep was clean and pain-free and the 24-hour check was clear.",
+        "effort": "RPE 6 ceiling."
+      },
+      {
+        "week": "3",
+        "focus": "A little more work",
+        "work": "3 sets on the squat, hinge or step-up and the row of each day. Region slots stay at 2 sets.",
+        "effort": "RPE 6 ceiling. Back to 2 sets if the 24-hour check is not clear."
+      },
+      {
+        "week": "4",
+        "focus": "Strength endurance",
+        "work": "3 sets of 10-12 on the main lifts, tempo 2-0-2. The bodyweight squat may become a light goblet squat if it has been easy and pain-free. Region slots go to 3 sets.",
+        "effort": "RPE 6-7 (3 reps in reserve)."
+      },
+      {
+        "week": "5",
+        "focus": "Strength endurance",
+        "work": "3 sets of 10-12, smallest load jump only where week 4 was clean and pain-free.",
+        "effort": "RPE 7 ceiling."
+      },
+      {
+        "week": "6",
+        "focus": "Hold and review",
+        "work": "3 sets of 8-12 at week 5 weights. No new exercises. Professor reviews how the region felt across the block and, with your consent, can send a short update to your clinician.",
+        "effort": "RPE 6-7."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Seated Machine Row → Dumbbell Row; Standing Calf Raise → Single-Leg Calf Raise; Leg Extension → Split Squat. Anything not listed already works with dumbbells, bands or bodyweight. At home, use a chair or box for squats and a single low step. Region-block swaps follow the same list.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Full Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "walking",
+            "name": "Walking",
+            "sets": "1",
+            "reps": "6-8 min",
+            "load": "Easy. RPE 3-4.",
+            "rest": "None",
+            "notes": "Warm-up on flat ground. If walking bothers the knee or hip, use a bike and tell Professor."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "REGION SLOT A1: use the exercise from your region block (shoulder, knee or hip). Default shown. Slow, pain-free range only."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "bodyweight-squat",
+            "name": "Bodyweight Squat",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "Bodyweight. RPE 5-6.",
+            "rest": "60s",
+            "notes": "Squat to a box or chair at a pain-free depth. Tempo 4-2-1."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "chest-supported-row",
+            "name": "Chest-Supported Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light. RPE 5-6.",
+            "rest": "60s",
+            "notes": "Chest on the bench, pull the elbows back, shoulder blades down."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "incline-push-up",
+            "name": "Incline Push-Up",
+            "sets": "2",
+            "reps": "8-12",
+            "load": "Bodyweight. Hands high on a bench or counter.",
+            "rest": "60s",
+            "notes": "Pain-free range only. Higher hands are easier on the shoulder."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light band.",
+            "rest": "45s",
+            "notes": "REGION SLOT A2: use the exercise from your region block (shoulder, knee or hip). Default shown."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "6-8 each side",
+            "load": "Bodyweight. Slow.",
+            "rest": "45s",
+            "notes": "Low back stays down. Breathe out as you reach."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Full Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "walking",
+            "name": "Walking",
+            "sets": "1",
+            "reps": "6-8 min",
+            "load": "Easy. RPE 3-4.",
+            "rest": "None",
+            "notes": "Warm-up."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "clamshell",
+            "name": "Clamshell",
+            "sets": "2",
+            "reps": "12-15 each side",
+            "load": "Light band or none.",
+            "rest": "45s",
+            "notes": "REGION SLOT B1: use the exercise from your region block (shoulder, knee or hip). Default shown."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "bodyweight-hip-hinge",
+            "name": "Bodyweight Hip Hinge",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Hips back, spine long, soft knees. Pain-free range only."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "machine-row",
+            "name": "Seated Machine Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light. RPE 5-6.",
+            "rest": "60s",
+            "notes": "Chest on the pad, sit tall."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "dumbbell-floor-press",
+            "name": "Dumbbell Floor Press",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "Light dumbbells.",
+            "rest": "60s",
+            "notes": "The floor limits the range, which many shoulders like. Pain-free range only."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "standing-calf-raise",
+            "name": "Standing Calf Raise",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light. RPE 6.",
+            "rest": "45s",
+            "notes": "REGION SLOT B2: use the exercise from your region block (shoulder, knee or hip). Default shown. Full range, slow lowering."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "6-8 each side",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Reach long, no twisting."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Full Body C",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "walking",
+            "name": "Walking",
+            "sets": "1",
+            "reps": "6-8 min",
+            "load": "Easy. RPE 3-4.",
+            "rest": "None",
+            "notes": "Warm-up."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "10 each way",
+            "load": "Light band.",
+            "rest": "45s",
+            "notes": "REGION SLOT C1: use the exercise from your region block (shoulder, knee or hip). Default shown."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "dumbbell-step-up",
+            "name": "Dumbbell Step-Up",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight first. Low step (4-6 in).",
+            "rest": "60s",
+            "notes": "Whole foot on the step, control the way down. Pain-free range only."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "dumbbell-row",
+            "name": "Dumbbell Row",
+            "sets": "2",
+            "reps": "10-12 each side",
+            "load": "Light. RPE 6.",
+            "rest": "60s",
+            "notes": "Hand on a bench, pull the elbow to the hip."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "wall-slide",
+            "name": "Wall Slide",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "REGION SLOT C2: use the exercise from your region block (shoulder, knee or hip). Default shown. Slide only as high as is pain-free."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "side-plank-knees-bent",
+            "name": "Side Plank (Knees Bent)",
+            "sets": "2",
+            "reps": "15-20s each side",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Hips in line. Shoulder: if leaning on the elbow hurts, do a dead bug instead."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "suitcase-carry",
+            "name": "Suitcase Carry",
+            "sets": "2",
+            "reps": "20 m each side",
+            "load": "Light.",
+            "rest": "60s",
+            "notes": "Walk tall, do not lean."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "injury-prevention",
+    "name": "Injury Prevention, Full Program, 3-Day",
+    "description": "A 6-week, three-day full-body program built around resilience. Hip, knee, ankle, shoulder and core resilience work: calf, hamstring (Nordic-style), inner-thigh (Copenhagen-style), rotator cuff and anti-rotation core, with simple versions first. Each day opens with resilience drills, covers squat, hinge, push and pull strength, then closes with the hamstring, inner-thigh, calf and core work. No program prevents every injury; this one builds strength and control. Already have a training plan? Use the 2-day, 20-25 minute add-on version instead. A starting point. Professor adjusts it to your history, clearance and schedule. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "goal": "injury-prevention",
+    "level": "beginner",
+    "days_per_week": 3,
+    "weeks": 6,
+    "phase": "NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance)",
+    "progression": "Phase: NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance). Week 1 (Learn the positions): 2 sets of everything. Slider leg curls 2 x 6 with 3s lowering. Side plank 20s. Full-program lifts 2-3 sets of 10-12, tempo 4-2-1. RPE 5-6. Week 2 (Stabilization endurance): Add 2 reps or 5s to each resilience drill. RPE 6. Week 3 (Build): 3 sets on the calf raise, slider curl and side plank (add-on still fits in 25 min if you keep rests short). Full-program lifts 3 x 10-12. RPE 6-7. Week 4 (Strength endurance): Slider curls 3 x 8 with 4s lowering, or Band-Assisted Nordic Curl 2 x 4 if those are easy. Side plank 30s, or Short-Lever Copenhagen Plank 2 x 10-15s each side. Full-program lifts 3 x 8-10, tempo 2-0-2. RPE 7. Week 5 (Strength endurance): Calf raises holding a dumbbell. Optional, only with Professor's okay: Nordic Hamstring Curl 2 x 3 (partial range) and Copenhagen Plank 2 x 10s (foot on the bench). RPE 7. Clean reps only. Week 6 (Hold and review): Same as week 5, one less set on the full-program accessories. Professor rechecks single-leg balance, squat and shoulder range and plans the next block. RPE 6-7. Rules: Add-on: twice a week on non-consecutive days, after a session or on its own, 20-25 minutes. Slow lowering on hamstring and calf work. Progress one step at a time: more time or reps first, then a harder version, then load. The step-ups are Band-Assisted Nordic Curl and Short-Lever Copenhagen Plank from week 4; Nordic Hamstring Curl and Copenhagen Plank are optional from week 5, only after the easier version is clean. No program prevents every injury. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Learn the positions",
+        "work": "2 sets of everything. Slider leg curls 2 x 6 with 3s lowering. Side plank 20s. Full-program lifts 2-3 sets of 10-12, tempo 4-2-1.",
+        "effort": "RPE 5-6."
+      },
+      {
+        "week": "2",
+        "focus": "Stabilization endurance",
+        "work": "Add 2 reps or 5s to each resilience drill.",
+        "effort": "RPE 6."
+      },
+      {
+        "week": "3",
+        "focus": "Build",
+        "work": "3 sets on the calf raise, slider curl and side plank (add-on still fits in 25 min if you keep rests short). Full-program lifts 3 x 10-12.",
+        "effort": "RPE 6-7."
+      },
+      {
+        "week": "4",
+        "focus": "Strength endurance",
+        "work": "Slider curls 3 x 8 with 4s lowering, or Band-Assisted Nordic Curl 2 x 4 if those are easy. Side plank 30s, or Short-Lever Copenhagen Plank 2 x 10-15s each side. Full-program lifts 3 x 8-10, tempo 2-0-2.",
+        "effort": "RPE 7."
+      },
+      {
+        "week": "5",
+        "focus": "Strength endurance",
+        "work": "Calf raises holding a dumbbell. Optional, only with Professor's okay: Nordic Hamstring Curl 2 x 3 (partial range) and Copenhagen Plank 2 x 10s (foot on the bench).",
+        "effort": "RPE 7. Clean reps only."
+      },
+      {
+        "week": "6",
+        "focus": "Hold and review",
+        "work": "Same as week 5, one less set on the full-program accessories. Professor rechecks single-leg balance, squat and shoulder range and plans the next block.",
+        "effort": "RPE 6-7."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: none needed. Anything not listed already works with dumbbells, bands or bodyweight. Sliders can be towels on a smooth floor.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Full Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "10",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Warm-up first: 5 min easy cardio. Foam roll 30s each: Foam Roll Calves, Foam Roll Hip Flexors, Foam Roll Piriformis."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "10 each way",
+            "load": "Light band.",
+            "rest": "30s",
+            "notes": "Hip."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "goblet-squat",
+            "name": "Goblet Squat",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "Moderate. RPE 6-7.",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1 in weeks 1-2. Knees over toes."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "dumbbell-row",
+            "name": "Dumbbell Row",
+            "sets": "3",
+            "reps": "10-12 each side",
+            "load": "Moderate. RPE 6-7.",
+            "rest": "60s",
+            "notes": "Pull the elbow to the hip."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "slider-leg-curl",
+            "name": "Slider Leg Curl",
+            "sets": "2",
+            "reps": "6-8",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Nordic-style substitute. 3-4s lowering."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "single-leg-calf-raise",
+            "name": "Single-Leg Calf Raise",
+            "sets": "2",
+            "reps": "10-12 each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Ankle. 3s lowering."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "side-plank-knees-bent",
+            "name": "Side Plank (Knees Bent)",
+            "sets": "2",
+            "reps": "20s each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Copenhagen-style squeeze: press the top knee into a pillow."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Full Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Warm-up first: 5 min easy cardio. Foam roll 30s each: Foam Roll Thoracic Spine, Foam Roll Lats, Foam Roll Adductors."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "band-external-rotation",
+            "name": "Band External Rotation",
+            "sets": "2",
+            "reps": "12 each side",
+            "load": "Light band.",
+            "rest": "30s",
+            "notes": "Rotator cuff."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "dumbbell-romanian-deadlift",
+            "name": "Dumbbell Romanian Deadlift",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "Moderate. RPE 6-7.",
+            "rest": "60s",
+            "notes": "Long spine, hips back."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "push-up",
+            "name": "Push-Up",
+            "sets": "3",
+            "reps": "8-12",
+            "load": "Bodyweight. RPE 7.",
+            "rest": "60s",
+            "notes": "Easier: Incline Push-Up."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "split-squat",
+            "name": "Split Squat",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Light dumbbells.",
+            "rest": "60s",
+            "notes": "3s lowering."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "lateral-lunge",
+            "name": "Lateral Lunge",
+            "sets": "2",
+            "reps": "6-8 each side",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Inner thigh and knee control."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "band-pallof-press",
+            "name": "Band Pallof Press",
+            "sets": "2",
+            "reps": "10 each side",
+            "load": "Light band.",
+            "rest": "30s",
+            "notes": "Anti-rotation."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "farmer-carry",
+            "name": "Farmer Carry",
+            "sets": "2",
+            "reps": "30 m",
+            "load": "Moderate.",
+            "rest": "60s",
+            "notes": "Walk tall."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Full Body C",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "clamshell",
+            "name": "Clamshell",
+            "sets": "2",
+            "reps": "12 each side",
+            "load": "Light band.",
+            "rest": "30s",
+            "notes": "Warm-up first: 5 min easy cardio. Foam roll 30s each: Foam Roll Calves, Foam Roll TFL and IT Band, Foam Roll Piriformis."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "wall-slide",
+            "name": "Wall Slide",
+            "sets": "2",
+            "reps": "8-10",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Shoulder and upper back."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "dumbbell-step-up",
+            "name": "Dumbbell Step-Up",
+            "sets": "3",
+            "reps": "8-10 each side",
+            "load": "Moderate. RPE 6-7.",
+            "rest": "60s",
+            "notes": "Knee over the toes, control the way down."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "chest-supported-row",
+            "name": "Chest-Supported Row",
+            "sets": "3",
+            "reps": "10-12",
+            "load": "Moderate. RPE 6-7.",
+            "rest": "60s",
+            "notes": "Shoulder blades back and down."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "seated-dumbbell-shoulder-press",
+            "name": "Seated Dumbbell Shoulder Press",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "Light to moderate.",
+            "rest": "60s",
+            "notes": "Pain-free range. Ribs down."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "single-leg-glute-bridge",
+            "name": "Single-Leg Glute Bridge",
+            "sets": "2",
+            "reps": "8-10 each side",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Hips level."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Low back stays down."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "suitcase-carry",
+            "name": "Suitcase Carry",
+            "sets": "2",
+            "reps": "20-30 m each side",
+            "load": "Moderate.",
+            "rest": "60s",
+            "notes": "Do not lean."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "injury-prevention-addon",
+    "name": "Injury Prevention Add-On, 2x a Week, 20-25 Min",
+    "description": "A 20-25 minute add-on you do twice a week alongside your normal training or sport, for 6 weeks. Hip, knee, ankle, shoulder and core resilience work: calf, hamstring (Nordic-style), inner-thigh (Copenhagen-style), rotator cuff and anti-rotation core, with simple versions first. No program prevents every injury; this one builds strength and control in the areas training and sport ask the most of. A starting point. Professor adjusts it to your history, clearance and schedule. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "goal": "injury-prevention",
+    "level": "beginner",
+    "days_per_week": 2,
+    "weeks": 6,
+    "phase": "NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance)",
+    "progression": "Phase: NASM Phase 1 (Stabilization Endurance) into Phase 2 (Strength Endurance). Week 1 (Learn the positions): 2 sets of everything. Slider leg curls 2 x 6 with 3s lowering. Side plank 20s. Full-program lifts 2-3 sets of 10-12, tempo 4-2-1. RPE 5-6. Week 2 (Stabilization endurance): Add 2 reps or 5s to each resilience drill. RPE 6. Week 3 (Build): 3 sets on the calf raise, slider curl and side plank (add-on still fits in 25 min if you keep rests short). Full-program lifts 3 x 10-12. RPE 6-7. Week 4 (Strength endurance): Slider curls 3 x 8 with 4s lowering, or Band-Assisted Nordic Curl 2 x 4 if those are easy. Side plank 30s, or Short-Lever Copenhagen Plank 2 x 10-15s each side. Full-program lifts 3 x 8-10, tempo 2-0-2. RPE 7. Week 5 (Strength endurance): Calf raises holding a dumbbell. Optional, only with Professor's okay: Nordic Hamstring Curl 2 x 3 (partial range) and Copenhagen Plank 2 x 10s (foot on the bench). RPE 7. Clean reps only. Week 6 (Hold and review): Same as week 5, one less set on the full-program accessories. Professor rechecks single-leg balance, squat and shoulder range and plans the next block. RPE 6-7. Rules: Add-on: twice a week on non-consecutive days, after a session or on its own, 20-25 minutes. Slow lowering on hamstring and calf work. Progress one step at a time: more time or reps first, then a harder version, then load. The step-ups are Band-Assisted Nordic Curl and Short-Lever Copenhagen Plank from week 4; Nordic Hamstring Curl and Copenhagen Plank are optional from week 5, only after the easier version is clean. No program prevents every injury. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Learn the positions",
+        "work": "2 sets of everything. Slider leg curls 2 x 6 with 3s lowering. Side plank 20s. Full-program lifts 2-3 sets of 10-12, tempo 4-2-1.",
+        "effort": "RPE 5-6."
+      },
+      {
+        "week": "2",
+        "focus": "Stabilization endurance",
+        "work": "Add 2 reps or 5s to each resilience drill.",
+        "effort": "RPE 6."
+      },
+      {
+        "week": "3",
+        "focus": "Build",
+        "work": "3 sets on the calf raise, slider curl and side plank (add-on still fits in 25 min if you keep rests short). Full-program lifts 3 x 10-12.",
+        "effort": "RPE 6-7."
+      },
+      {
+        "week": "4",
+        "focus": "Strength endurance",
+        "work": "Slider curls 3 x 8 with 4s lowering, or Band-Assisted Nordic Curl 2 x 4 if those are easy. Side plank 30s, or Short-Lever Copenhagen Plank 2 x 10-15s each side. Full-program lifts 3 x 8-10, tempo 2-0-2.",
+        "effort": "RPE 7."
+      },
+      {
+        "week": "5",
+        "focus": "Strength endurance",
+        "work": "Calf raises holding a dumbbell. Optional, only with Professor's okay: Nordic Hamstring Curl 2 x 3 (partial range) and Copenhagen Plank 2 x 10s (foot on the bench).",
+        "effort": "RPE 7. Clean reps only."
+      },
+      {
+        "week": "6",
+        "focus": "Hold and review",
+        "work": "Same as week 5, one less set on the full-program accessories. Professor rechecks single-leg balance, squat and shoulder range and plans the next block.",
+        "effort": "RPE 6-7."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: none needed. Anything not listed already works with dumbbells, bands or bodyweight. Sliders can be towels on a smooth floor or paper plates on carpet. A single step works for calf raises.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Add-On A: Ankle, Hamstring & Hip",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "banded-lateral-walk",
+            "name": "Banded Lateral Walk",
+            "sets": "2",
+            "reps": "10 each way",
+            "load": "Light band.",
+            "rest": "20s",
+            "notes": "Hip. Stay low, feet straight."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "single-leg-calf-raise",
+            "name": "Single-Leg Calf Raise",
+            "sets": "2",
+            "reps": "10-12 each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Ankle. Full range on a step, 3s lowering. Hold a rail."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "slider-leg-curl",
+            "name": "Slider Leg Curl",
+            "sets": "2",
+            "reps": "6-8",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Hamstring, Nordic-style: hips up, slide the heels out over 3-4s. From week 4: Band-Assisted Nordic Curl. Nordic Hamstring Curl is optional from week 5."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "side-plank-knees-bent",
+            "name": "Side Plank (Knees Bent)",
+            "sets": "2",
+            "reps": "20s each side",
+            "load": "Bodyweight.",
+            "rest": "20s",
+            "notes": "Inner thigh, Copenhagen-style: in the side plank, press the top knee down into a pillow. From week 4: Short-Lever Copenhagen Plank. Copenhagen Plank is optional from week 5."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "band-external-rotation",
+            "name": "Band External Rotation",
+            "sets": "2",
+            "reps": "12 each side",
+            "load": "Light band.",
+            "rest": "20s",
+            "notes": "Shoulder (rotator cuff). Elbow tucked, towel under the arm, slow."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight.",
+            "rest": "20s",
+            "notes": "Core. Low back stays down."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Add-On B: Knee, Shoulder & Core",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "clamshell",
+            "name": "Clamshell",
+            "sets": "2",
+            "reps": "12 each side",
+            "load": "Light band.",
+            "rest": "20s",
+            "notes": "Hip. Pelvis stays still."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "split-squat",
+            "name": "Split Squat",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Knee. 3s lowering, knee over the toes."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "lateral-lunge",
+            "name": "Lateral Lunge",
+            "sets": "2",
+            "reps": "6 each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Inner thigh and knee control. Sink, stop, push back."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "band-pull-apart",
+            "name": "Band Pull-Apart",
+            "sets": "2",
+            "reps": "15",
+            "load": "Light band.",
+            "rest": "20s",
+            "notes": "Shoulder. Shoulder blades back and down."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight.",
+            "rest": "20s",
+            "notes": "Core and back. Slow, no twisting."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "band-pallof-press",
+            "name": "Band Pallof Press",
+            "sets": "2",
+            "reps": "10 each side",
+            "load": "Light band.",
+            "rest": "20s",
+            "notes": "Anti-rotation core. Press out and hold 2s."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "corrective-overhead-squat",
+    "name": "Corrective Overhead Squat Program, 4-Week, 3-Day",
+    "description": "A 4-week program built from your overhead squat screen at the consult. Each session starts with a corrective warm-up for the patterns Professor saw (feet turn out, knees cave in, weight shift, forward lean, low back arches, arms fall forward), in the NASM order: foam roll, stretch, activate, integrate. Then a full-body session in a slow, stable style. You retest the overhead squat in week 4. This is a movement program, not a diagnosis or treatment. A starting point. Professor adjusts it to your history, clearance and schedule. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "goal": "corrective",
+    "level": "beginner",
+    "days_per_week": 3,
+    "weeks": 4,
+    "phase": "NASM Corrective Exercise Continuum (inhibit, lengthen, activate, integrate) as the warm-up, then NASM Phase 1 (Stabilization Endurance) full-body training",
+    "progression": "Phase: NASM Corrective Exercise Continuum (inhibit, lengthen, activate, integrate) as the warm-up, then NASM Phase 1 (Stabilization Endurance) full-body training. Week 1 (Inhibit, lengthen, activate): Corrective warm-up for your modules every session: foam roll 30s, stretch 30s, activation 2 x 12-15 (tempo 4-2-1). Full-body lifts 2 x 12-15, tempo 4-2-1. RPE 5-6. Quality over load. Week 2 (Add integration): Same warm-up. Integration moves 2 x 10 with a mirror or video check. Lifts 2-3 x 12-15. RPE 6. Week 3 (Load the integration): Activation 2 x 12. Integration 3 x 10, adding light load (a dumbbell for squats and step-ups) only if the compensation stays fixed. Lifts 3 x 12-15. RPE 6-7. Week 4 (Retest): Session 1: retest the overhead squat with the consult-screen checklist before the warm-up (same set-up, same views, 5 reps each). Compare with your first screen. Then train as in week 3. Professor keeps, swaps or retires modules for the next block. RPE 6-7. Retest fresh, before any corrective work. Rules: Order is always inhibit (foam roll), lengthen (static stretch), activate, integrate, then train. Foam rolling and stretches should feel like pressure and stretch, never sharp pain. Only add load to an integration move when the compensation stays fixed on every rep. The screen is a movement screen, not a medical exam. If something hurts, talk to a medical professional. Consult your physician before starting. Stop if you feel pain, dizziness, or chest discomfort.",
+    "weekly_plan": [
+      {
+        "week": "1",
+        "focus": "Inhibit, lengthen, activate",
+        "work": "Corrective warm-up for your modules every session: foam roll 30s, stretch 30s, activation 2 x 12-15 (tempo 4-2-1). Full-body lifts 2 x 12-15, tempo 4-2-1.",
+        "effort": "RPE 5-6. Quality over load."
+      },
+      {
+        "week": "2",
+        "focus": "Add integration",
+        "work": "Same warm-up. Integration moves 2 x 10 with a mirror or video check. Lifts 2-3 x 12-15.",
+        "effort": "RPE 6."
+      },
+      {
+        "week": "3",
+        "focus": "Load the integration",
+        "work": "Activation 2 x 12. Integration 3 x 10, adding light load (a dumbbell for squats and step-ups) only if the compensation stays fixed. Lifts 3 x 12-15.",
+        "effort": "RPE 6-7."
+      },
+      {
+        "week": "4",
+        "focus": "Retest",
+        "work": "Session 1: retest the overhead squat with the consult-screen checklist before the warm-up (same set-up, same views, 5 reps each). Compare with your first screen. Then train as in week 3. Professor keeps, swaps or retires modules for the next block.",
+        "effort": "RPE 6-7. Retest fresh, before any corrective work."
+      }
+    ],
+    "home_substitutions": "Dumbbells and bands only. Swap: Cable Face Pull → Band Pull-Apart; Kettlebell Deadlift → Dumbbell Romanian Deadlift. Anything not listed already works with dumbbells, bands or bodyweight. No foam roller? Use a firm ball or a rolled towel, or skip rolling and do the stretches. A broomstick works as a dowel.",
+    "days": [
+      {
+        "day_order": 1,
+        "name": "Corrective + Full Body A",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "foam-roll-adductors",
+            "name": "Foam Roll Adductors",
+            "sets": "1",
+            "reps": "30s each side",
+            "load": "Bodyweight on the roller.",
+            "rest": "None",
+            "notes": "CORRECTIVE WARM-UP (8-10 min). Exercises 1-4 are one module: foam roll, stretch, activate, integrate. Default module shown: knees cave in. Professor swaps in your module from the table. With a second or third module, add its foam roll and stretch here."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "adductor-stretch",
+            "name": "Adductor Stretch",
+            "sets": "1",
+            "reps": "30s each side",
+            "load": "Gentle stretch.",
+            "rest": "None",
+            "notes": "Lengthen. Never sharp pain."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Activate. Squeeze the glutes, knees in line."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "dumbbell-step-up",
+            "name": "Dumbbell Step-Up",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight first.",
+            "rest": "45s",
+            "notes": "Integrate: knee over the second toe, stand tall."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "dumbbell-romanian-deadlift",
+            "name": "Dumbbell Romanian Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. RPE 6.",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Long spine."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "incline-push-up",
+            "name": "Incline Push-Up",
+            "sets": "2",
+            "reps": "10-12",
+            "load": "Bodyweight.",
+            "rest": "60s",
+            "notes": "Let the shoulder blades move. Ribs down."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "chest-supported-row",
+            "name": "Chest-Supported Row",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. RPE 6.",
+            "rest": "60s",
+            "notes": "Squeeze the shoulder blades back and down."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "dead-bug",
+            "name": "Dead Bug",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Low back stays down."
+          }
+        ]
+      },
+      {
+        "day_order": 2,
+        "name": "Corrective + Full Body B",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "foam-roll-lats",
+            "name": "Foam Roll Lats",
+            "sets": "1",
+            "reps": "30s each side",
+            "load": "Bodyweight on the roller.",
+            "rest": "None",
+            "notes": "CORRECTIVE WARM-UP (8-10 min). Exercises 1-4 are one module: foam roll, stretch, activate, integrate. Default module shown: arms fall forward. Professor swaps in your module from the table."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "doorway-pec-stretch",
+            "name": "Doorway Pec Stretch",
+            "sets": "1",
+            "reps": "30s each side",
+            "load": "Gentle stretch.",
+            "rest": "None",
+            "notes": "Lengthen. Ribs down."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "wall-slide",
+            "name": "Wall Slide",
+            "sets": "2",
+            "reps": "10",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Activate. Forearms stay on the wall."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "squat-to-row",
+            "name": "Squat to Row",
+            "sets": "2",
+            "reps": "10",
+            "load": "Light band or cable.",
+            "rest": "45s",
+            "notes": "Integrate: squat, stand, row. Arms stay in line, shoulder blades back and down."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "goblet-squat",
+            "name": "Goblet Squat",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate. RPE 6.",
+            "rest": "60s",
+            "notes": "Tempo 4-2-1. Feet straight, knees out, chest tall."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "dumbbell-floor-press",
+            "name": "Dumbbell Floor Press",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light to moderate.",
+            "rest": "60s",
+            "notes": "Elbows about 45 degrees."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "cable-face-pull",
+            "name": "Cable Face Pull",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Light.",
+            "rest": "60s",
+            "notes": "Elbows high, thumbs back."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "bird-dog",
+            "name": "Bird Dog",
+            "sets": "2",
+            "reps": "8 each side",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Long spine, slow."
+          }
+        ]
+      },
+      {
+        "day_order": 3,
+        "name": "Corrective + Full Body C",
+        "type": "lift",
+        "exercises": [
+          {
+            "ord": "1",
+            "exercise_id": "foam-roll-hip-flexors",
+            "name": "Foam Roll Hip Flexors",
+            "sets": "1",
+            "reps": "30s each side",
+            "load": "Bodyweight on the roller.",
+            "rest": "None",
+            "notes": "CORRECTIVE WARM-UP (8-10 min). Exercises 1-4 are one module: foam roll, stretch, activate, integrate. Default module shown: low back arches. Professor swaps in your module from the table."
+          },
+          {
+            "ord": "2",
+            "exercise_id": "kneeling-hip-flexor-stretch",
+            "name": "Kneeling Hip Flexor Stretch",
+            "sets": "1",
+            "reps": "30s each side",
+            "load": "Gentle stretch.",
+            "rest": "None",
+            "notes": "Lengthen. Tuck the pelvis, squeeze the back glute."
+          },
+          {
+            "ord": "3",
+            "exercise_id": "glute-bridge",
+            "name": "Glute Bridge",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Activate. Ribs down, no arch at the top."
+          },
+          {
+            "ord": "4",
+            "exercise_id": "bodyweight-squat",
+            "name": "Bodyweight Squat",
+            "sets": "2",
+            "reps": "10",
+            "load": "Bodyweight.",
+            "rest": "45s",
+            "notes": "Integrate: arms overhead, ribs down, slow 4s lowering to a box. Only as deep as the back stays still."
+          },
+          {
+            "ord": "5",
+            "exercise_id": "kettlebell-deadlift",
+            "name": "Kettlebell Deadlift",
+            "sets": "2",
+            "reps": "12-15",
+            "load": "Moderate. RPE 6.",
+            "rest": "60s",
+            "notes": "Hips back, long spine."
+          },
+          {
+            "ord": "6",
+            "exercise_id": "push-up",
+            "name": "Push-Up",
+            "sets": "2",
+            "reps": "8-12",
+            "load": "Bodyweight.",
+            "rest": "60s",
+            "notes": "Easier: Incline Push-Up."
+          },
+          {
+            "ord": "7",
+            "exercise_id": "dumbbell-row",
+            "name": "Dumbbell Row",
+            "sets": "2",
+            "reps": "12-15 each side",
+            "load": "Light to moderate.",
+            "rest": "60s",
+            "notes": "Elbow to hip."
+          },
+          {
+            "ord": "8",
+            "exercise_id": "plank",
+            "name": "Plank",
+            "sets": "2",
+            "reps": "20-30s",
+            "load": "Bodyweight.",
+            "rest": "30s",
+            "notes": "Ribs down, glutes tight."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "slug": "after-pt-back-beginner-3day",
-    "hidden": true,
     "name": "After PT, Back-Friendly Return to Training, 3-Day",
     "description": "A 6-week beginner block for people a physical therapist, chiropractor or doctor has cleared to return to general training. Three full-body days a week, with a rest day between. You start with core stability, hip-hinge patterning, glute strength and easy walking, then move into strength endurance with conservative loads. Neutral spine, pain-free range only, and a hard cap on effort (RPE 6 in weeks 1-3, RPE 7 after that). This is training, not treatment, and it is not a substitute for medical care. A starting point. Professor adjusts it to your clearance, history and schedule.",
     "goal": "return-to-training",
@@ -4091,6 +6376,16 @@
           },
           {
             "ord": "5",
+            "exercise_id": "mcgill-curl-up",
+            "name": "McGill Curl-Up",
+            "sets": "2",
+            "reps": "3-5 each side",
+            "load": "Bodyweight. Slow and tight. Stop if the brace fades or symptoms start.",
+            "rest": "30s",
+            "notes": "This is the brace drill. Switch the bent leg each set. Hold each rep 8-10s, lift only the head and shoulders a little, and keep the low back in its natural curve. Not a crunch. Cue: Lie on your back with one knee bent."
+          },
+          {
+            "ord": "6",
             "exercise_id": "dead-bug",
             "name": "Dead Bug",
             "sets": "2",
@@ -4100,7 +6395,7 @@
             "notes": "Move slower than you want to. Keep the low back gently pressed toward the floor. If the back arches, shorten the reach. Cue: Lie on your back with arms up and knees bent."
           },
           {
-            "ord": "6",
+            "ord": "7",
             "exercise_id": "plank",
             "name": "Plank",
             "sets": "2",
@@ -4110,7 +6405,7 @@
             "notes": "Brace before you hold. Long spine, ribs down, a soft squeeze in the glutes. Stop if the hips sag. Add about 5s each week if the hold stays clean. Cue: Place your elbows under your shoulders."
           },
           {
-            "ord": "7",
+            "ord": "8",
             "exercise_id": "walking",
             "name": "Walking",
             "sets": "1",

@@ -930,6 +930,76 @@
     "image_url": null
   },
   {
+    "id": "foam-roll-pecs",
+    "name": "Foam Roll Pecs",
+    "aliases": [
+      "Pec Release"
+    ],
+    "category": "Chest",
+    "primary_muscles": [
+      "pectorals"
+    ],
+    "secondary_muscles": [
+      "anterior-deltoid"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "horizontal-push",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Lie face down with a roller or ball under the chest.",
+      "Keep the arm out to the side.",
+      "Roll small areas near the shoulder.",
+      "Pause on tender spots and breathe."
+    ],
+    "common_mistakes": [
+      "Rolling over the collarbone.",
+      "Pressing into sharp pain."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "doorway-pec-stretch",
+    "name": "Doorway Pec Stretch",
+    "aliases": [
+      "Pec Stretch",
+      "Chest Stretch"
+    ],
+    "category": "Chest",
+    "primary_muscles": [
+      "pectorals"
+    ],
+    "secondary_muscles": [
+      "anterior-deltoid"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "horizontal-push",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Place your forearm on a door frame at shoulder height.",
+      "Step through gently until you feel the chest.",
+      "Keep your ribs down.",
+      "Hold and breathe slowly."
+    ],
+    "common_mistakes": [
+      "Leaning too far through.",
+      "Arching the lower back.",
+      "Shrugging."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
     "id": "barbell-deadlift",
     "name": "Barbell Deadlift",
     "aliases": [
@@ -2005,6 +2075,189 @@
     "progressions": [
       "back-extension"
     ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "foam-roll-lats",
+    "name": "Foam Roll Lats",
+    "aliases": [
+      "Lat Foam Roll"
+    ],
+    "category": "Back",
+    "primary_muscles": [
+      "latissimus-dorsi"
+    ],
+    "secondary_muscles": [],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "vertical-pull",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Lie on your side with the roller under your armpit.",
+      "Reach the bottom arm overhead.",
+      "Roll from the armpit to mid-ribs.",
+      "Pause on tender spots and breathe."
+    ],
+    "common_mistakes": [
+      "Rolling onto the shoulder joint.",
+      "Rolling too fast."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "foam-roll-thoracic-spine",
+    "name": "Foam Roll Thoracic Spine",
+    "aliases": [
+      "Upper Back Foam Roll"
+    ],
+    "category": "Back",
+    "primary_muscles": [
+      "erector-spinae"
+    ],
+    "secondary_muscles": [
+      "rhomboids",
+      "middle-trapezius"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "horizontal-pull",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Lie on your back with the roller under your upper back.",
+      "Hands behind your head, elbows in.",
+      "Lift your hips and roll from mid-back to shoulders.",
+      "Keep the roller off the low back."
+    ],
+    "common_mistakes": [
+      "Rolling the low back.",
+      "Pulling on the neck."
+    ],
+    "regressions": [],
+    "progressions": [
+      "foam-roller-thoracic-extension"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "foam-roller-thoracic-extension",
+    "name": "Foam Roller Thoracic Extension",
+    "aliases": [
+      "Thoracic Extension",
+      "T-Spine Extension"
+    ],
+    "category": "Back",
+    "primary_muscles": [
+      "erector-spinae"
+    ],
+    "secondary_muscles": [
+      "middle-trapezius",
+      "lower-trapezius"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "horizontal-pull",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Lie with the roller under your upper back.",
+      "Support your head with your hands.",
+      "Gently arch back over the roller and breathe out.",
+      "Move the roller up one segment and repeat."
+    ],
+    "common_mistakes": [
+      "Arching the low back instead.",
+      "Forcing the range.",
+      "Holding the breath."
+    ],
+    "regressions": [
+      "foam-roll-thoracic-spine"
+    ],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "kneeling-lat-stretch",
+    "name": "Kneeling Lat Stretch",
+    "aliases": [
+      "Lat Stretch"
+    ],
+    "category": "Back",
+    "primary_muscles": [
+      "latissimus-dorsi"
+    ],
+    "secondary_muscles": [
+      "lower-trapezius"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "vertical-pull",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Kneel with your hands on a bench or chair.",
+      "Sit your hips back toward your heels.",
+      "Let your chest sink and arms stay long.",
+      "Hold and breathe slowly."
+    ],
+    "common_mistakes": [
+      "Arching the lower back.",
+      "Shrugging the shoulders."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "squat-to-row",
+    "name": "Squat to Row",
+    "aliases": [
+      "Squat and Row"
+    ],
+    "category": "Back",
+    "primary_muscles": [
+      "latissimus-dorsi",
+      "rhomboids"
+    ],
+    "secondary_muscles": [
+      "quadriceps",
+      "glutes",
+      "middle-trapezius"
+    ],
+    "equipment": [
+      "band"
+    ],
+    "movement_pattern": "horizontal-pull",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Anchor a band (or use a cable) at chest height.",
+      "Face the anchor and hold the handles at arm's length.",
+      "Squat down with your chest tall.",
+      "Stand and pull the elbows back.",
+      "Squeeze the shoulder blades together."
+    ],
+    "common_mistakes": [
+      "Rounding the back.",
+      "Pulling with the arms before standing.",
+      "Shrugging."
+    ],
+    "regressions": [
+      "seated-cable-row"
+    ],
+    "progressions": [],
     "video_url": null,
     "image_url": null
   },
@@ -3817,7 +4070,8 @@
       "Rushing the set."
     ],
     "regressions": [
-      "slider-leg-curl"
+      "slider-leg-curl",
+      "band-assisted-nordic-curl"
     ],
     "progressions": [],
     "video_url": null,
@@ -4623,6 +4877,852 @@
     "regressions": [],
     "progressions": [
       "banded-lateral-walk"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "foam-roll-calves",
+    "name": "Foam Roll Calves",
+    "aliases": [
+      "Calf Foam Roll",
+      "Calf SMR"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "calves"
+    ],
+    "secondary_muscles": [],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "squat",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Sit with the roller under your calves.",
+      "Lift your hips and roll ankle to knee.",
+      "Pause 20-30s on tender spots.",
+      "Turn the leg in and out to reach each side."
+    ],
+    "common_mistakes": [
+      "Rolling too fast.",
+      "Pressing into sharp pain."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "foam-roll-hamstrings",
+    "name": "Foam Roll Hamstrings",
+    "aliases": [
+      "Hamstring Foam Roll"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hamstrings"
+    ],
+    "secondary_muscles": [],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "hinge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Sit with the roller under your thighs.",
+      "Roll from just above the knee to the hip.",
+      "Pause on tender spots and breathe.",
+      "Angle the leg out to reach the outer hamstring."
+    ],
+    "common_mistakes": [
+      "Rolling over the back of the knee.",
+      "Rushing the roll."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "foam-roll-adductors",
+    "name": "Foam Roll Adductors",
+    "aliases": [
+      "Inner Thigh Foam Roll"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hip-adductors"
+    ],
+    "secondary_muscles": [],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Lie face down with one knee out to the side.",
+      "Set the roller under your inner thigh.",
+      "Roll from the knee toward the groin.",
+      "Pause 20-30s on tender spots."
+    ],
+    "common_mistakes": [
+      "Rolling too close to the knee joint.",
+      "Holding your breath."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "foam-roll-tfl-it-band",
+    "name": "Foam Roll TFL and IT Band",
+    "aliases": [
+      "IT Band Foam Roll",
+      "TFL Foam Roll"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hip-abductors"
+    ],
+    "secondary_muscles": [
+      "quadriceps"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Lie on your side with the roller at the outer hip.",
+      "Support yourself with your top leg and arms.",
+      "Roll from the hip toward the outer knee.",
+      "Pause on tender spots and breathe."
+    ],
+    "common_mistakes": [
+      "Rolling over the knee joint.",
+      "Dropping your full weight on the roller."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "foam-roll-hip-flexors",
+    "name": "Foam Roll Hip Flexors",
+    "aliases": [
+      "Hip Flexor Foam Roll",
+      "Quad Foam Roll"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hip-flexors"
+    ],
+    "secondary_muscles": [
+      "quadriceps"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Lie face down with the roller at the front of the hip.",
+      "Prop up on your forearms.",
+      "Roll slowly from the hip to mid-thigh.",
+      "Pause 20-30s on tender spots."
+    ],
+    "common_mistakes": [
+      "Arching the lower back.",
+      "Rolling onto the hip bone."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "foam-roll-piriformis",
+    "name": "Foam Roll Piriformis",
+    "aliases": [
+      "Glute Foam Roll"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "hip-abductors"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "hinge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Sit on the roller and cross one ankle over the other knee.",
+      "Lean toward the crossed-leg side.",
+      "Roll small areas of the glute.",
+      "Pause on tender spots and breathe."
+    ],
+    "common_mistakes": [
+      "Rolling the low back.",
+      "Pressing into sharp or nerve-like pain."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "standing-calf-stretch",
+    "name": "Standing Calf Stretch",
+    "aliases": [
+      "Wall Calf Stretch"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "calves"
+    ],
+    "secondary_muscles": [],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "squat",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Place your hands on a wall.",
+      "Step one foot back with the heel down.",
+      "Lean forward until you feel the calf stretch.",
+      "Hold and breathe slowly."
+    ],
+    "common_mistakes": [
+      "Letting the back heel lift.",
+      "Turning the back foot out.",
+      "Bouncing."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "kneeling-hip-flexor-stretch",
+    "name": "Kneeling Hip Flexor Stretch",
+    "aliases": [
+      "Half-Kneeling Hip Flexor Stretch"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hip-flexors"
+    ],
+    "secondary_muscles": [
+      "quadriceps"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Kneel on one knee with the other foot forward.",
+      "Tuck your pelvis under and squeeze the glute.",
+      "Shift forward a little until you feel the front hip.",
+      "Keep your ribs down and breathe."
+    ],
+    "common_mistakes": [
+      "Arching the lower back.",
+      "Lunging too far forward.",
+      "Letting the pelvis tip."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "adductor-stretch",
+    "name": "Adductor Stretch",
+    "aliases": [
+      "Groin Stretch",
+      "Side Lunge Stretch"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hip-adductors"
+    ],
+    "secondary_muscles": [
+      "hamstrings"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand wide with toes forward.",
+      "Shift your hips to one side and bend that knee.",
+      "Keep the other leg straight.",
+      "Hold where you feel the inner thigh."
+    ],
+    "common_mistakes": [
+      "Rounding the back.",
+      "Letting the bent knee cave in.",
+      "Bouncing."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "supine-hamstring-stretch",
+    "name": "Supine Hamstring Stretch",
+    "aliases": [
+      "Lying Hamstring Stretch",
+      "Strap Hamstring Stretch"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hamstrings"
+    ],
+    "secondary_muscles": [
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "hinge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Lie on your back with a strap around one foot.",
+      "Lift the straight leg until you feel a stretch.",
+      "Keep the other leg flat on the floor.",
+      "Hold and breathe slowly."
+    ],
+    "common_mistakes": [
+      "Bending the knee to go higher.",
+      "Lifting the hips.",
+      "Pulling hard into pain."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "piriformis-stretch",
+    "name": "Piriformis Stretch",
+    "aliases": [
+      "Figure-Four Stretch"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "hip-abductors"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "hinge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Lie on your back with knees bent.",
+      "Cross one ankle over the opposite knee.",
+      "Pull the lower thigh toward your chest.",
+      "Hold and breathe slowly."
+    ],
+    "common_mistakes": [
+      "Lifting the head and neck.",
+      "Twisting the low back."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "sit-to-stand",
+    "name": "Sit-to-Stand",
+    "aliases": [
+      "Chair Stand",
+      "Chair Squat"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "quadriceps",
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "hamstrings",
+      "hip-adductors"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "squat",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Sit near the front of a sturdy chair.",
+      "Feet flat, a little behind the knees.",
+      "Lean forward slightly and stand up tall.",
+      "Sit back down with control."
+    ],
+    "common_mistakes": [
+      "Dropping into the chair.",
+      "Pushing off the hands every rep.",
+      "Letting the knees cave in."
+    ],
+    "regressions": [],
+    "progressions": [
+      "bodyweight-squat"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "tandem-stance",
+    "name": "Tandem Stance",
+    "aliases": [
+      "Heel-to-Toe Stance"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "calves",
+      "hip-abductors"
+    ],
+    "secondary_muscles": [
+      "glutes",
+      "transverse-abdominis"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand at a counter with fingertips on it.",
+      "Place one heel right in front of the other toes.",
+      "Stand tall and look ahead.",
+      "Lift the hands only when steady."
+    ],
+    "common_mistakes": [
+      "Looking down at the feet.",
+      "Locking the knees.",
+      "Holding the breath."
+    ],
+    "regressions": [],
+    "progressions": [
+      "single-leg-stance"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "single-leg-stance",
+    "name": "Single-Leg Stance",
+    "aliases": [
+      "Single-Leg Balance"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hip-abductors",
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "calves",
+      "transverse-abdominis"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand at a counter with fingertips on it.",
+      "Shift your weight to one foot.",
+      "Lift the other foot just off the floor.",
+      "Stand tall and keep the hips level."
+    ],
+    "common_mistakes": [
+      "Letting the hip drop.",
+      "Gripping the counter hard.",
+      "Looking down."
+    ],
+    "regressions": [
+      "tandem-stance"
+    ],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "tandem-walk",
+    "name": "Tandem Walk",
+    "aliases": [
+      "Heel-to-Toe Walk"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "calves",
+      "hip-abductors"
+    ],
+    "secondary_muscles": [
+      "glutes",
+      "transverse-abdominis"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Walk next to a counter or wall.",
+      "Place each heel right in front of the other toes.",
+      "Stand tall and look ahead.",
+      "Take slow, steady steps."
+    ],
+    "common_mistakes": [
+      "Looking down.",
+      "Rushing the steps.",
+      "Stepping wide to catch balance."
+    ],
+    "regressions": [
+      "tandem-stance"
+    ],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "heel-drop",
+    "name": "Heel Drop",
+    "aliases": [
+      "Heel Raise and Drop"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "calves"
+    ],
+    "secondary_muscles": [
+      "quadriceps"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "squat",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand tall with fingertips on a counter.",
+      "Rise onto your toes.",
+      "Let your heels drop to the floor with a light thud.",
+      "Reset and repeat."
+    ],
+    "common_mistakes": [
+      "Landing hard enough to jar.",
+      "Bending forward."
+    ],
+    "regressions": [
+      "standing-calf-raise"
+    ],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "pogo-hop",
+    "name": "Pogo Hop",
+    "aliases": [
+      "Ankle Hop"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "calves"
+    ],
+    "secondary_muscles": [
+      "quadriceps",
+      "glutes"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "squat",
+    "type": "strength",
+    "difficulty": "intermediate",
+    "cues": [
+      "Stand tall with soft knees.",
+      "Bounce off the balls of your feet.",
+      "Keep the ground contact short.",
+      "Stay quiet and springy."
+    ],
+    "common_mistakes": [
+      "Bending the knees a lot.",
+      "Landing on the heels.",
+      "Landing loudly."
+    ],
+    "regressions": [
+      "jumping-jack"
+    ],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "snap-down",
+    "name": "Snap-Down",
+    "aliases": [
+      "Drop and Stick"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "quadriceps",
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "hamstrings",
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "squat",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Rise onto your toes with arms overhead.",
+      "Snap the arms down and drop into a quarter squat.",
+      "Land on the whole foot and freeze.",
+      "Hips back, knees over the toes."
+    ],
+    "common_mistakes": [
+      "Knees caving in.",
+      "Landing loudly.",
+      "Folding the chest down."
+    ],
+    "regressions": [
+      "bodyweight-squat"
+    ],
+    "progressions": [
+      "squat-jump"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "lateral-bound",
+    "name": "Lateral Bound",
+    "aliases": [
+      "Skater Jump"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "glutes",
+      "hip-abductors"
+    ],
+    "secondary_muscles": [
+      "quadriceps",
+      "hip-adductors",
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "strength",
+    "difficulty": "intermediate",
+    "cues": [
+      "Stand on one leg with a soft knee.",
+      "Push off sideways to the other leg.",
+      "Land softly and stick it for a second.",
+      "Keep the knee over the toes."
+    ],
+    "common_mistakes": [
+      "Knee caving in on landing.",
+      "Landing loudly.",
+      "Rushing the next bound."
+    ],
+    "regressions": [
+      "lateral-lunge"
+    ],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "broad-jump",
+    "name": "Broad Jump",
+    "aliases": [
+      "Standing Long Jump"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "quadriceps",
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "hamstrings",
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "squat",
+    "type": "strength",
+    "difficulty": "intermediate",
+    "cues": [
+      "Stand with feet hip-width.",
+      "Swing the arms and hinge back.",
+      "Jump forward as far as you control.",
+      "Land softly and stick it."
+    ],
+    "common_mistakes": [
+      "Landing with straight legs.",
+      "Knees caving in.",
+      "Jumping farther than you can stick."
+    ],
+    "regressions": [
+      "squat-jump"
+    ],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "band-assisted-nordic-curl",
+    "name": "Band-Assisted Nordic Curl",
+    "aliases": [
+      "Assisted Nordic Curl"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hamstrings"
+    ],
+    "secondary_muscles": [
+      "glutes",
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight",
+      "band"
+    ],
+    "movement_pattern": "hinge",
+    "type": "strength",
+    "difficulty": "intermediate",
+    "cues": [
+      "Anchor a band high and loop it at your chest.",
+      "Kneel tall with your heels anchored.",
+      "Lower slowly with your hips straight.",
+      "Let the band help you back up."
+    ],
+    "common_mistakes": [
+      "Bending at the hips.",
+      "Dropping fast at the bottom."
+    ],
+    "regressions": [
+      "slider-leg-curl"
+    ],
+    "progressions": [
+      "nordic-hamstring-curl"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "side-lying-hip-abduction",
+    "name": "Side-Lying Hip Abduction",
+    "aliases": [
+      "Side-Lying Leg Raise"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hip-abductors"
+    ],
+    "secondary_muscles": [
+      "glutes"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Lie on your side with the bottom knee bent.",
+      "Keep the top leg straight and in line with you.",
+      "Lift the top leg with the heel leading.",
+      "Lower with control."
+    ],
+    "common_mistakes": [
+      "Rolling the hips back.",
+      "Swinging the leg forward.",
+      "Lifting too high."
+    ],
+    "regressions": [],
+    "progressions": [
+      "banded-lateral-walk"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "kickstand-romanian-deadlift",
+    "name": "Kickstand Romanian Deadlift",
+    "aliases": [
+      "B-Stance RDL",
+      "Kickstand RDL"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hamstrings",
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "erector-spinae",
+      "hip-adductors"
+    ],
+    "equipment": [
+      "dumbbell",
+      "kettlebell"
+    ],
+    "movement_pattern": "hinge",
+    "type": "strength",
+    "difficulty": "intermediate",
+    "cues": [
+      "Stagger one foot back with only the toes down.",
+      "Keep most of the weight on the front leg.",
+      "Hinge your hips back with a long spine.",
+      "Squeeze the front glute to stand."
+    ],
+    "common_mistakes": [
+      "Shifting weight to the back foot.",
+      "Rounding the back.",
+      "Twisting the hips."
+    ],
+    "regressions": [
+      "dumbbell-romanian-deadlift"
+    ],
+    "progressions": [
+      "single-leg-romanian-deadlift"
     ],
     "video_url": null,
     "image_url": null
@@ -5585,7 +6685,8 @@
       "Holding too long to keep form."
     ],
     "regressions": [
-      "side-plank"
+      "side-plank",
+      "short-lever-copenhagen-plank"
     ],
     "progressions": [],
     "video_url": null,
@@ -6311,6 +7412,123 @@
       "cable-woodchop"
     ],
     "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "mcgill-curl-up",
+    "name": "McGill Curl-Up",
+    "aliases": [
+      "Curl-Up"
+    ],
+    "category": "Core",
+    "primary_muscles": [
+      "rectus-abdominis",
+      "transverse-abdominis"
+    ],
+    "secondary_muscles": [
+      "obliques"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "core-anti-extension",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Lie on your back with one knee bent.",
+      "Slide your hands under the low back arch.",
+      "Brace and lift the head and shoulders a little.",
+      "Hold 8-10 seconds and lower with control."
+    ],
+    "common_mistakes": [
+      "Flattening the low back into the floor.",
+      "Tucking the chin hard.",
+      "Lifting too high."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "short-lever-copenhagen-plank",
+    "name": "Short-Lever Copenhagen Plank",
+    "aliases": [
+      "Copenhagen Plank (Knee on Bench)",
+      "Short Copenhagen"
+    ],
+    "category": "Core",
+    "primary_muscles": [
+      "hip-adductors",
+      "obliques"
+    ],
+    "secondary_muscles": [
+      "transverse-abdominis",
+      "glutes"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "core-rotation",
+    "type": "timed",
+    "difficulty": "intermediate",
+    "cues": [
+      "Lie on your side with the top knee on a bench.",
+      "Lift your hips in a straight line.",
+      "Squeeze the top knee down into the bench.",
+      "Lower with control."
+    ],
+    "common_mistakes": [
+      "Letting the hips sag.",
+      "Rotating the torso."
+    ],
+    "regressions": [
+      "side-plank-knees-bent"
+    ],
+    "progressions": [
+      "copenhagen-plank"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "band-pallof-press",
+    "name": "Band Pallof Press",
+    "aliases": [
+      "Banded Pallof Press"
+    ],
+    "category": "Core",
+    "primary_muscles": [
+      "obliques",
+      "transverse-abdominis"
+    ],
+    "secondary_muscles": [
+      "rectus-abdominis"
+    ],
+    "equipment": [
+      "band"
+    ],
+    "movement_pattern": "core-rotation",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Anchor a band at chest height and stand side-on.",
+      "Hold the band at your chest.",
+      "Press straight out and hold.",
+      "Return slowly without turning."
+    ],
+    "common_mistakes": [
+      "Letting the band turn you.",
+      "Leaning away.",
+      "Holding the breath."
+    ],
+    "regressions": [
+      "side-plank-knees-bent"
+    ],
+    "progressions": [
+      "pallof-press"
+    ],
     "video_url": null,
     "image_url": null
   },
@@ -7307,6 +8525,368 @@
     "progressions": [
       "sled-push"
     ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "a-march",
+    "name": "A-March",
+    "aliases": [
+      "A March"
+    ],
+    "category": "Full Body",
+    "primary_muscles": [
+      "cardiovascular"
+    ],
+    "secondary_muscles": [
+      "hip-flexors",
+      "glutes",
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "conditioning",
+    "type": "cardio",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand tall on the balls of your feet.",
+      "Drive one knee to hip height.",
+      "Pull the foot down under your hip.",
+      "Swing the opposite arm."
+    ],
+    "common_mistakes": [
+      "Leaning back.",
+      "Letting the foot point down.",
+      "Rushing."
+    ],
+    "regressions": [],
+    "progressions": [
+      "a-skip"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "a-skip",
+    "name": "A-Skip",
+    "aliases": [
+      "A Skip"
+    ],
+    "category": "Full Body",
+    "primary_muscles": [
+      "cardiovascular"
+    ],
+    "secondary_muscles": [
+      "hip-flexors",
+      "glutes",
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "conditioning",
+    "type": "cardio",
+    "difficulty": "intermediate",
+    "cues": [
+      "Skip lightly forward.",
+      "Drive one knee to hip height each skip.",
+      "Strike the ground under your hip.",
+      "Stay tall and swing the arms."
+    ],
+    "common_mistakes": [
+      "Reaching the foot out in front.",
+      "Leaning back.",
+      "Heavy landings."
+    ],
+    "regressions": [
+      "a-march"
+    ],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "wall-drill",
+    "name": "Wall Drill",
+    "aliases": [
+      "Wall Acceleration Drill"
+    ],
+    "category": "Full Body",
+    "primary_muscles": [
+      "cardiovascular"
+    ],
+    "secondary_muscles": [
+      "hip-flexors",
+      "glutes",
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "conditioning",
+    "type": "cardio",
+    "difficulty": "beginner",
+    "cues": [
+      "Lean into a wall with straight arms.",
+      "Hold a straight line from head to heel.",
+      "Drive one knee up and hold.",
+      "Switch legs on the cue."
+    ],
+    "common_mistakes": [
+      "Bending at the hips.",
+      "Dropping the heel.",
+      "Leaning too little."
+    ],
+    "regressions": [],
+    "progressions": [
+      "falling-start-sprint"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "falling-start-sprint",
+    "name": "Falling Start Sprint",
+    "aliases": [
+      "Falling Start"
+    ],
+    "category": "Full Body",
+    "primary_muscles": [
+      "cardiovascular"
+    ],
+    "secondary_muscles": [
+      "quadriceps",
+      "glutes",
+      "hamstrings",
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "conditioning",
+    "type": "cardio",
+    "difficulty": "intermediate",
+    "cues": [
+      "Stand tall on the balls of your feet.",
+      "Lean forward from the ankles until you fall.",
+      "Drive the first step down and back.",
+      "Sprint 10 meters, then slow down gradually."
+    ],
+    "common_mistakes": [
+      "Bending at the waist.",
+      "Stepping out too far.",
+      "Stopping hard at the end."
+    ],
+    "regressions": [
+      "wall-drill"
+    ],
+    "progressions": [
+      "acceleration-sprint"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "acceleration-sprint",
+    "name": "Acceleration Sprint",
+    "aliases": [
+      "Short Sprint",
+      "Acceleration Run"
+    ],
+    "category": "Full Body",
+    "primary_muscles": [
+      "cardiovascular"
+    ],
+    "secondary_muscles": [
+      "quadriceps",
+      "glutes",
+      "hamstrings",
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "conditioning",
+    "type": "cardio",
+    "difficulty": "intermediate",
+    "cues": [
+      "Start from a two-point stance.",
+      "Lean from the ankles and push the ground back.",
+      "Take short, powerful steps.",
+      "Rise tall gradually over 10-20 meters."
+    ],
+    "common_mistakes": [
+      "Popping up too early.",
+      "Over-striding.",
+      "Tensing the face and shoulders."
+    ],
+    "regressions": [
+      "falling-start-sprint"
+    ],
+    "progressions": [
+      "flying-sprint"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "flying-sprint",
+    "name": "Flying Sprint",
+    "aliases": [
+      "Flying 10",
+      "Fly-In Sprint"
+    ],
+    "category": "Full Body",
+    "primary_muscles": [
+      "cardiovascular"
+    ],
+    "secondary_muscles": [
+      "quadriceps",
+      "glutes",
+      "hamstrings",
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "conditioning",
+    "type": "cardio",
+    "difficulty": "advanced",
+    "cues": [
+      "Build up over 10-20 meters.",
+      "Hit top speed at the cone.",
+      "Stay tall and relaxed through the fast zone.",
+      "Ease down gradually after it."
+    ],
+    "common_mistakes": [
+      "Reaching with the feet.",
+      "Tensing up.",
+      "Stopping suddenly."
+    ],
+    "regressions": [
+      "acceleration-sprint"
+    ],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "pro-agility-shuttle",
+    "name": "Pro Agility Shuttle",
+    "aliases": [
+      "5-10-5 Shuttle",
+      "5-10-5 Drill"
+    ],
+    "category": "Full Body",
+    "primary_muscles": [
+      "cardiovascular"
+    ],
+    "secondary_muscles": [
+      "quadriceps",
+      "glutes",
+      "hip-adductors",
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "conditioning",
+    "type": "cardio",
+    "difficulty": "intermediate",
+    "cues": [
+      "Start at the middle cone in a low stance.",
+      "Sprint 5 meters, plant and turn.",
+      "Sprint 10 meters the other way, plant and turn.",
+      "Finish through the middle cone."
+    ],
+    "common_mistakes": [
+      "Standing up tall at the turn.",
+      "Rounding the turn wide.",
+      "Plant foot inside the knee."
+    ],
+    "regressions": [
+      "lateral-shuffle"
+    ],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "lateral-shuffle",
+    "name": "Lateral Shuffle",
+    "aliases": [
+      "Side Shuffle"
+    ],
+    "category": "Full Body",
+    "primary_muscles": [
+      "cardiovascular"
+    ],
+    "secondary_muscles": [
+      "hip-abductors",
+      "glutes",
+      "quadriceps"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "conditioning",
+    "type": "cardio",
+    "difficulty": "beginner",
+    "cues": [
+      "Get into an athletic stance.",
+      "Push off the outside foot.",
+      "Shuffle without clicking the feet.",
+      "Stay low and keep the chest up."
+    ],
+    "common_mistakes": [
+      "Standing up tall.",
+      "Crossing the feet.",
+      "Bouncing."
+    ],
+    "regressions": [],
+    "progressions": [
+      "carioca"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "carioca",
+    "name": "Carioca",
+    "aliases": [
+      "Grapevine"
+    ],
+    "category": "Full Body",
+    "primary_muscles": [
+      "cardiovascular"
+    ],
+    "secondary_muscles": [
+      "hip-abductors",
+      "hip-adductors",
+      "obliques"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "conditioning",
+    "type": "cardio",
+    "difficulty": "beginner",
+    "cues": [
+      "Move sideways in an athletic stance.",
+      "Cross the trail foot in front, then behind.",
+      "Let the hips turn while the chest stays forward.",
+      "Stay light on the balls of your feet."
+    ],
+    "common_mistakes": [
+      "Turning the chest.",
+      "Looking at the feet.",
+      "Going too fast to control."
+    ],
+    "regressions": [
+      "lateral-shuffle"
+    ],
+    "progressions": [],
     "video_url": null,
     "image_url": null
   },

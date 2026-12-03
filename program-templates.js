@@ -1,6 +1,8 @@
 'use strict';
 // Starter programs forged by Hephaestus (library/program-templates.json).
-// Week 1 lives in `days`; weeks 2–4 are described in `progression` / `weekly_plan`.
+// Starter programs plus Hephaestus's specialty programs (bone health, athletic, speed,
+// strength, post-therapy, injury prevention, corrective, After-PT). Slugs are free-form.
+// Week 1 lives in `days`; later weeks are described in `progression` / `weekly_plan`.
 const RAW = require('./library/program-templates.json');
 const LIB = require('./library/exercises.json');
 
@@ -8,11 +10,19 @@ const GOAL_LABELS = {
   'fat-loss': 'Fat loss',
   'muscle-gain': 'Muscle gain',
   'gen-strength': 'General strength',
+  'bone-health': 'Bone health',
+  'athletic-performance': 'Athletic performance',
+  'speed-agility': 'Speed & agility',
+  'max-strength': 'Max strength',
   'return-to-training': 'Return to training',
+  'injury-prevention': 'Injury prevention',
+  'corrective': 'Corrective',
 };
 const LEVEL_LABELS = { beginner: 'Beginner', intermediate: 'Intermediate' };
 const GOALS = new Set(Object.keys(GOAL_LABELS));
 const LEVELS = new Set(Object.keys(LEVEL_LABELS));
+const DAYS_PER_WEEK = [2, 3, 4]; // 2 = short add-on meant to run alongside another program
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const EX_FIELDS = ['ord', 'exercise_id', 'name', 'sets', 'reps', 'load', 'rest', 'notes'];
 
 function isNonEmptyString(v) { return typeof v === 'string' && v.trim().length > 0; }
@@ -28,6 +38,7 @@ function validateTemplates(templates = RAW, library = LIB) {
     const id = t && t.slug ? t.slug : '(no slug)';
     if (!t || typeof t !== 'object') { err(id, 'template must be an object'); continue; }
     if (!isNonEmptyString(t.slug)) err(id, 'missing slug');
+    else if (!SLUG_RE.test(t.slug)) err(id, 'slug must be lowercase letters, numbers and dashes');
     if (slugs.has(t.slug)) err(id, 'duplicate slug'); slugs.add(t.slug);
     for (const f of ['name', 'description', 'goal', 'level', 'phase', 'progression', 'home_substitutions']) {
       if (!isNonEmptyString(t[f])) err(id, `missing/empty ${f}`);
@@ -35,7 +46,7 @@ function validateTemplates(templates = RAW, library = LIB) {
     if (!GOALS.has(t.goal)) err(id, `bad goal ${t.goal}`);
     if (!LEVELS.has(t.level)) err(id, `bad level ${t.level}`);
     if (t.hidden != null && typeof t.hidden !== 'boolean') err(id, 'hidden must be a boolean if set');
-    if (typeof t.days_per_week !== 'number' || ![3, 4].includes(t.days_per_week)) err(id, 'days_per_week must be 3 or 4');
+    if (typeof t.days_per_week !== 'number' || !DAYS_PER_WEEK.includes(t.days_per_week)) err(id, `days_per_week must be one of ${DAYS_PER_WEEK.join(', ')}`);
     if (typeof t.weeks !== 'number' || t.weeks < 1) err(id, 'weeks must be a positive number');
     if (!Array.isArray(t.weekly_plan)) err(id, 'weekly_plan must be an array');
     if (!Array.isArray(t.days)) { err(id, 'days must be an array'); continue; }
@@ -156,7 +167,7 @@ function daysForProgram(t) {
 }
 
 module.exports = {
-  GOAL_LABELS, LEVEL_LABELS, TEMPLATES,
+  GOAL_LABELS, LEVEL_LABELS, DAYS_PER_WEEK, TEMPLATES,
   validateTemplates, listTemplates, getTemplate, publicTemplate, isHidden,
   buildProgramDescription, daysForProgram, week1Notes,
 };

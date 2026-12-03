@@ -460,7 +460,9 @@ function starterProgramPicker(_el, clientId, done) {
   const filters = { goal: '', level: '', days_per_week: '' };
   let templates = [];
   let selected = null;
-  const labelGoal = (g) => ({ 'fat-loss': 'Fat loss', 'muscle-gain': 'Muscle gain', 'gen-strength': 'General strength', 'return-to-training': 'Return to training' }[g] || g);
+  const labelGoal = (g) => ({ 'fat-loss': 'Fat loss', 'muscle-gain': 'Muscle gain', 'gen-strength': 'General strength',
+    'bone-health': 'Bone health', 'athletic-performance': 'Athletic performance', 'speed-agility': 'Speed & agility', 'max-strength': 'Max strength',
+    'return-to-training': 'Return to training', 'injury-prevention': 'Injury prevention', 'corrective': 'Corrective' }[g] || g);
   const labelLevel = (l) => (l ? l.charAt(0).toUpperCase() + l.slice(1) : l);
   const matches = () => templates.filter((t) =>
     (!filters.goal || t.goal === filters.goal) &&
@@ -494,7 +496,8 @@ function starterProgramPicker(_el, clientId, done) {
         <b>${esc(t.name)}</b>
         <div class="row" style="margin-top:8px">${[`<span class="pill gold">${esc(t.goal_label || labelGoal(t.goal))}</span>`,
           `<span class="pill">${esc(t.level_label || labelLevel(t.level))}</span>`,
-          `<span class="pill">${esc(t.days_per_week)} days</span>`].join('')}</div>
+          `<span class="pill">${esc(t.days_per_week)} days</span>`,
+          t.weeks ? `<span class="pill">${esc(t.weeks)} wk</span>` : ''].join('')}</div>
         <div class="small muted" style="margin-top:8px">${esc(t.description)}</div>
       </button>`).join('') : '<div class="empty">No starter programs match those filters.</div>';
     box.querySelectorAll('[data-slug]').forEach((b) => b.onclick = async () => {
@@ -507,14 +510,14 @@ function starterProgramPicker(_el, clientId, done) {
     });
   };
   modal(`<h2>Apply starter program</h2>
-    <p class="muted">Copies a 4-week template in as a <b>draft</b>. You can edit it, then activate when it is ready. The client will not see it until then.</p>
+    <p class="muted">Copies the template (4 to 6 weeks, shown on each program) in as a <b>draft</b>. You can edit it, then activate when it is ready. The client will not see it until then.</p>
     <div class="tpl-filters">
       <label>Goal<select id="tf-goal"><option value="">All goals</option>
-        <option value="fat-loss">Fat loss</option><option value="muscle-gain">Muscle gain</option><option value="gen-strength">General strength</option></select></label>
+        <option value="fat-loss">Fat loss</option><option value="muscle-gain">Muscle gain</option><option value="gen-strength">General strength</option><option value="bone-health">Bone health</option><option value="athletic-performance">Athletic performance</option><option value="speed-agility">Speed &amp; agility</option><option value="max-strength">Max strength</option><option value="return-to-training">Return to training</option><option value="injury-prevention">Injury prevention</option><option value="corrective">Corrective</option></select></label>
       <label>Level<select id="tf-level"><option value="">All levels</option>
         <option value="beginner">Beginner</option><option value="intermediate">Intermediate</option></select></label>
       <label>Days per week<select id="tf-days"><option value="">Any</option>
-        <option value="3">3 days</option><option value="4">4 days</option></select></label>
+        <option value="2">2 days (add-on)</option><option value="3">3 days</option><option value="4">4 days</option></select></label>
     </div>
     <div id="tpl-list" class="tpl-grid"></div>
     <div id="tpl-preview" class="tpl-preview"><div class="empty">Choose a starter program to preview it.</div></div>

@@ -13,8 +13,21 @@ process.env.APP_TZ = 'America/New_York';
 process.env.SEED_COACH_PASSWORD = 'test-coach-pass';
 
 const {
-  validateTemplates, listTemplates, getTemplate, buildProgramDescription, daysForProgram,
+  validateTemplates, listTemplates, getTemplate, buildProgramDescription, daysForProgram, isHidden, GOAL_LABELS,
 } = require('../program-templates');
+const { EXERCISE_LIBRARY } = require('../exercise-library');
+
+const STARTER_SLUGS = ['fat-loss', 'muscle-gain', 'gen-strength'].flatMap((g) =>
+  ['beginner', 'intermediate'].flatMap((l) => [3, 4].map((d) => `${g}-${l}-${d}day`)));
+const SPECIALTY_SLUGS = ['bone-health-women-60plus', 'athletic-performance-foundation', 'speed-and-agility',
+  'strength-foundations-intermediate', 'post-therapy-general', 'injury-prevention', 'injury-prevention-addon',
+  'corrective-overhead-squat'];
+const ALL_SLUGS = [...STARTER_SLUGS, ...SPECIALTY_SLUGS, 'after-pt-back-beginner-3day'];
+const NEW_GOALS = {
+  'bone-health': 'Bone health', 'athletic-performance': 'Athletic performance', 'speed-agility': 'Speed & agility',
+  'max-strength': 'Max strength', 'return-to-training': 'Return to training', 'injury-prevention': 'Injury prevention',
+  'corrective': 'Corrective',
+};
 const S = require('../services');
 const F = require('../features');
 const { seedIfEmpty, COACH_EMAIL } = require('../seed');
@@ -64,18 +77,21 @@ describe('starter programs', () => {
   });
   after(() => new Promise((resolve, reject) => server.close((err) => err ? reject(err) : resolve())));
 
-  it('validates all 12 templates against the exercise library', () => {
+  it('validates all 21 templates (12 starters, 8 specialty, After-PT) against the exercise library', () => {
     const errors = validateTemplates();
     assert.deepEqual(errors, []);
     const list = listTemplates();
-    assert.equal(list.length, 12);
+    assert.equal(list.length, ALL_SLUGS.length);
     const slugs = new Set(list.map((t) => t.slug));
-    assert.equal(slugs.size, 12);
+    assert.equal(slugs.size, ALL_SLUGS.length);
+    assert.deepEqual([...slugs].sort(), [...ALL_SLUGS].sort());
     for (const t of list) {
       assert.ok(t.name);
-      assert.ok(['fat-loss', 'muscle-gain', 'gen-strength'].includes(t.goal));
+      assert.ok(Object.keys(GOAL_LABELS).includes(t.goal), `goal ${t.goal} has a label`);
+      assert.equal(t.goal_label, GOAL_LABELS[t.goal]);
       assert.ok(['beginner', 'intermediate'].includes(t.level));
-      assert.ok([3, 4].includes(t.days_per_week));
+      assert.ok([2, 3, 4].includes(t.days_per_week));
+      assert.ok(t.weeks >= 4 && t.weeks <= 6);
       const full = getTemplate(t.slug);
       assert.ok(full);
       assert.equal(full.days.length, full.days_per_week);
@@ -92,7 +108,7 @@ describe('starter programs', () => {
     assert.equal(fat.length, 4);
     assert.ok(fat.every((t) => t.goal === 'fat-loss'));
     const mid3 = listTemplates({ level: 'intermediate', days_per_week: 3 });
-    assert.equal(mid3.length, 3);
+    assert.equal(mid3.length, 4); // 3 starters + speed-and-agility
     assert.ok(mid3.every((t) => t.level === 'intermediate' && t.days_per_week === 3));
     const one = listTemplates({ goal: 'muscle-gain', level: 'beginner', days_per_week: 4 });
     assert.equal(one.length, 1);
@@ -100,28 +116,74 @@ describe('starter programs', () => {
     assert.equal(listTemplates({ goal: 'not-a-goal' }).length, 0);
   });
 
-  it('keeps hidden templates out of the catalog and will not apply them', () => {
+  it('shows the approved After-PT template and uses McGill Curl-Up', () => {
     const slug = 'after-pt-back-beginner-3day';
     const raw = getTemplate(slug);
     assert.ok(raw, 'after-PT template is in the library');
-    assert.equal(raw.hidden, true);
-    assert.equal(raw.goal, 'return-to-training');
-    const visible = listTemplates();
-    assert.equal(visible.length, 12);
-    assert.ok(!visible.some((t) => t.slug === slug));
-    assert.equal(listTemplates({ goal: 'return-to-training' }).length, 0);
+    assert.ok(!isHidden(raw));
+    assert.ok(listTemplates().some((t) => t.slug === slug));
+    assert.equal(listTemplates({}, { includeHidden: true }).length, listTemplates().length, 'nothing is hidden');
+    const rtt = listTemplates({ goal: 'return-to-training' }).map((t) => t.slug).sort();
+    assert.deepEqual(rtt, ['after-pt-back-beginner-3day', 'post-therapy-general']);
+    assert.ok(raw.days.some((d) => d.exercises.some((e) => e.exercise_id === 'mcgill-curl-up')));
+    assert.equal(S.getProgramTemplate(coach, slug).slug, slug);
+    const prog = S.applyStarterProgram(coach, client.id, slug);
+    assert.equal(prog.status, 'draft');
+    assert.equal(prog.days.length, 3);
+    S.deleteProgram(coach, prog.id);
+  });
 
-    const all = listTemplates({}, { includeHidden: true });
-    assert.equal(all.length, 13);
-    const hidden = all.find((t) => t.slug === slug);
-    assert.ok(hidden);
-    assert.equal(hidden.goal, 'return-to-training');
-    const byGoal = listTemplates({ goal: 'return-to-training' }, { includeHidden: true });
-    assert.equal(byGoal.length, 1);
-    assert.equal(byGoal[0].slug, slug);
+  it('still honors the hidden flag', () => {
+    assert.equal(isHidden({ hidden: true }), true);
+    assert.equal(isHidden({}), false);
+    const bad = JSON.parse(JSON.stringify(getTemplate('injury-prevention')));
+    bad.hidden = 'yes';
+    assert.ok(validateTemplates([bad]).some((e) => e.includes('hidden must be a boolean')));
+  });
 
-    assert.throws(() => S.getProgramTemplate(coach, slug), (e) => e.status === 404);
-    assert.throws(() => S.applyStarterProgram(coach, client.id, slug), (e) => e.status === 404);
+  it('accepts the specialty goals, free-form slugs and the 2-day add-on', () => {
+    for (const [g, label] of Object.entries(NEW_GOALS)) {
+      assert.equal(GOAL_LABELS[g], label);
+      assert.ok(listTemplates({ goal: g }).length >= 1, `a template uses ${g}`);
+    }
+    const ip = listTemplates({ goal: 'injury-prevention' }).map((t) => t.slug).sort();
+    assert.deepEqual(ip, ['injury-prevention', 'injury-prevention-addon']);
+    for (const slug of ['bone-health-women-60plus', 'speed-and-agility', 'corrective-overhead-squat']) {
+      assert.ok(getTemplate(slug), slug);
+      assert.equal(S.getProgramTemplate(coach, slug).slug, slug);
+    }
+    const two = listTemplates({ days_per_week: 2 });
+    assert.deepEqual(two.map((t) => t.slug), ['injury-prevention-addon']);
+    const addon = S.applyStarterProgram(coach, client.id, 'injury-prevention-addon');
+    assert.equal(addon.days.length, 2);
+    S.deleteProgram(coach, addon.id);
+    assert.equal(getTemplate('corrective-overhead-squat').weeks, 4);
+    assert.equal(getTemplate('strength-foundations-intermediate').weeks, 5);
+    assert.equal(getTemplate('bone-health-women-60plus').weeks, 6);
+    // validator rules
+    const t = JSON.parse(JSON.stringify(getTemplate('injury-prevention-addon')));
+    assert.deepEqual(validateTemplates([t]).filter((e) => !e.includes('[file]')), []);
+    t.days_per_week = 5;
+    assert.ok(validateTemplates([t]).some((e) => e.includes('days_per_week must be one of 2, 3, 4')));
+    const g = JSON.parse(JSON.stringify(getTemplate('corrective-overhead-squat')));
+    g.goal = 'not-a-goal'; g.slug = 'Bad Slug';
+    const errs = validateTemplates([g]);
+    assert.ok(errs.some((e) => e.includes('bad goal not-a-goal')));
+    assert.ok(errs.some((e) => e.includes('slug must be lowercase')));
+  });
+
+  it('loads the 250-exercise library with the new specialty movements', () => {
+    assert.equal(EXERCISE_LIBRARY.length, 250);
+    assert.equal(new Set(EXERCISE_LIBRARY.map((e) => e.id)).size, 250);
+    for (const id of ['mcgill-curl-up', 'band-assisted-nordic-curl', 'short-lever-copenhagen-plank', 'sit-to-stand', 'pro-agility-shuttle', 'foam-roll-thoracic-spine']) {
+      assert.ok(EXERCISE_LIBRARY.some((e) => e.id === id), id);
+    }
+    const byId = new Map(EXERCISE_LIBRARY.map((e) => [e.id, e]));
+    assert.deepEqual(byId.get('nordic-hamstring-curl').regressions, ['slider-leg-curl', 'band-assisted-nordic-curl']);
+    assert.deepEqual(byId.get('copenhagen-plank').regressions, ['side-plank', 'short-lever-copenhagen-plank']);
+    for (const e of EXERCISE_LIBRARY) {
+      for (const r of [...(e.regressions || []), ...(e.progressions || [])]) assert.ok(byId.has(r), `${e.id} -> ${r}`);
+    }
   });
 
   it('applies a template as a draft program with days, exercises, progression and home substitutions', () => {
@@ -194,7 +256,8 @@ describe('starter programs', () => {
   it('lets the coach list and filter templates', async () => {
     const all = await request('GET', '/program-templates', { token: coach.token });
     assert.equal(all.status, 200);
-    assert.equal(all.data.length, 12);
+    assert.equal(all.data.length, ALL_SLUGS.length);
+    assert.ok(all.data.some((t) => t.slug === 'bone-health-women-60plus' && t.goal_label === 'Bone health'));
     const filtered = await request('GET', '/program-templates?goal=fat-loss&level=beginner&days_per_week=3', { token: coach.token });
     assert.equal(filtered.status, 200);
     assert.equal(filtered.data.length, 1);
@@ -208,18 +271,25 @@ describe('starter programs', () => {
     assert.ok(one.data.home_substitutions);
   });
 
-  it('does not list or apply a hidden template', async () => {
-    const slug = 'after-pt-back-beginner-3day';
+  it('lists, previews and applies After-PT and the 2-day add-on over the API', async () => {
     const all = await request('GET', '/program-templates', { token: coach.token });
     assert.equal(all.status, 200);
-    assert.equal(all.data.length, 12);
-    assert.ok(!all.data.some((t) => t.slug === slug));
-    const one = await request('GET', '/program-templates/' + slug, { token: coach.token });
-    assert.equal(one.status, 404);
+    assert.ok(all.data.some((t) => t.slug === 'after-pt-back-beginner-3day'));
+    for (const slug of ['after-pt-back-beginner-3day', 'injury-prevention-addon', 'speed-and-agility']) {
+      const one = await request('GET', '/program-templates/' + slug, { token: coach.token });
+      assert.equal(one.status, 200, slug);
+      assert.equal(one.data.days.length, one.data.days_per_week);
+    }
+    const two = await request('GET', '/program-templates?days_per_week=2', { token: coach.token });
+    assert.deepEqual(two.data.map((t) => t.slug), ['injury-prevention-addon']);
     const applied = await request('POST', `/clients/${client.id}/programs/from-template`, {
-      token: coach.token, body: { slug },
+      token: coach.token, body: { slug: 'after-pt-back-beginner-3day' },
     });
-    assert.equal(applied.status, 404);
+    assert.equal(applied.status, 200);
+    assert.equal(applied.data.status, 'draft');
+    S.deleteProgram(coach, applied.data.id);
+    const missing = await request('GET', '/program-templates/not-a-template', { token: coach.token });
+    assert.equal(missing.status, 404);
   });
 
   it('creates a draft via POST /clients/:id/programs/from-template', async () => {
