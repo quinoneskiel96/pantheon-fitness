@@ -156,6 +156,10 @@ addColumn('profiles', 'waiver_version', 'TEXT');
 addColumn('profiles', 'source', 'TEXT');
 addColumn('profiles', 'source_detail', 'TEXT');
 addColumn('profiles', 'ref_code', 'TEXT');
+// v5: optional username so a client can sign in without typing their email
+addColumn('users', 'username', 'TEXT');
+db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users(lower(username)) WHERE username IS NOT NULL`);
+
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);

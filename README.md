@@ -59,7 +59,7 @@ Node 24 + Express, built-in `node:sqlite`, vanilla JS single-page app, Chart.js 
 npm install
 npm start            # http://localhost:3000
 ```
-An empty database seeds itself on first start: the coach and Amari (first real client, draft "Fat-Loss Phase 1" program and draft nutrition targets).
+An empty database seeds itself on first start: the coach and Amari (comped test client, draft "Fat-Loss Phase 1" program and draft nutrition targets).
 In development the login page shows a coach quick-login button; it is hidden when `NODE_ENV=production`.
 
 Schema changes are applied automatically on start (new tables / columns only), so existing databases keep their data.
@@ -77,7 +77,9 @@ Schema changes are applied automatically on start (new tables / columns only), s
 | `SIGNUP_RATE_LIMIT` | Max sign-ups per IP per hour (default 5) |
 | `SEED_AMARI_PASSWORD` | Optional. Otherwise the coach creates Amari's login from his Profile tab |
 
-Seeded logins: `kiel@pantheonfitness.net` (in development the password is `Apollo2020`, or `SEED_COACH_PASSWORD` if that is set) and `amari@pantheon.example` (no password until the coach sets one).
+Clients can sign in with their email or, if one is set, a username (matched case-insensitively).
+
+Seeded logins: `kiel@pantheonfitness.net` (in development the password is `Apollo2020`, or `SEED_COACH_PASSWORD` if that is set) and Amari at `amari@pantheon.example` or username `THEGOAT` (no password until the coach sets one).
 
 ## Deploy (Render)
 `render.yaml` describes a free Node web service (health check `/api/health`). On the free plan the disk is ephemeral: data and photos reset when the service restarts or redeploys.

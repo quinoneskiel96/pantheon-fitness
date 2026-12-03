@@ -69,7 +69,7 @@ api.get('/config', (req, res) => res.json({
   referral_sources: Referral.SOURCES,
   referral_partners: Referral.publicPartners(),
 }));
-api.post('/auth/login', loginLimiter, wrap((req) => S.login(req.body.email, req.body.password)));
+api.post('/auth/login', loginLimiter, wrap((req) => S.login(req.body.email || req.body.username || req.body.login, req.body.password)));
 api.post('/auth/logout', auth, wrap((req) => { S.logout(req.token); return { ok: true }; }));
 api.post('/auth/password', auth, wrap((req) => { S.changePassword(req.user, req.body.current, req.body.next); return { ok: true }; }));
 api.get('/me', auth, wrap((req) => ({ user: S.publicUser(req.user), unread: S.unreadCount(req.user),

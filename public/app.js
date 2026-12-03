@@ -234,7 +234,7 @@ function renderLogin() {
   $app.innerHTML = `<div class="login-wrap hero-wrap">${heroPanel('Forge your legend', 'Coaching, training and habits with Professor.')}<div class="card login">
     <div class="brand"><img src="/logo.svg" alt=""><div><b>PANTHEON FITNESS</b><span>COACH · CLIENT PORTAL</span></div></div>
     <form id="loginForm">
-      <label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Email or username<input name="email" type="text" autocomplete="username" required></label>
       <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
       <button style="width:100%">Sign in</button>
     </form>
@@ -730,6 +730,7 @@ async function viewProfile(el, id, isCoach) {
     </div><button>Save profile</button></form>
     ${isCoach ? `<div class="card" style="margin-top:16px"><h2>Client login</h2><p class="muted small">${p.has_login ? 'This client can sign in.' : 'This client does not have a login yet.'} Setting a password signs them out everywhere.</p>
       <form id="lf" class="grid g3" style="gap:0 12px"><label>Login email<input name="email" type="email" value="${esc(p.email)}"></label>
+      <label>Username (optional)<input name="username" type="text" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" value="${esc(p.username)}" placeholder="Letters, numbers, underscore"></label>
       <label>New password (8+)<input name="password" type="text" minlength="8" required></label><div style="align-self:end;margin-bottom:10px"><button>${p.has_login ? 'Reset password' : 'Create login'}</button></div></form>
       <button class="danger sm" id="delc" style="margin-top:10px">Delete client</button></div>` : ''}`;
   el.querySelector('#pf').addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/clients/${id}/profile`, { method: 'PUT', body: formData(e.target) }); toast('Profile saved'); }));
@@ -763,8 +764,9 @@ async function coachRoster(el) {
     ${colonnade()}<div class="grid g3">${clients.map(card).join('') || '<div class="empty">No clients yet.</div>'}</div>`;
   el.querySelectorAll('[data-open]').forEach((c) => c.onclick = () => { location.hash = `#/client/${c.dataset.open}/overview`; });
   el.querySelector('#addC').onclick = () => modal(`<h2>Add client</h2><form class="grid g2" style="gap:0 12px">
-    <label>Name<input name="name" required></label><label>Email (their login)<input name="email" type="email" required></label>
-    <label>Temporary password (optional, 8+)<input name="password" type="text" minlength="8"></label><label>Age<input name="age" type="number"></label>
+    <label>Name<input name="name" required></label><label>Email<input name="email" type="email" required></label>
+    <label>Username (optional)<input name="username" type="text" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" placeholder="Letters, numbers, underscore"></label><label>Temporary password (optional, 8+)<input name="password" type="text" minlength="8"></label>
+    <label>Age<input name="age" type="number"></label>
     <label>Starting weight (lb)<input name="start_weight" type="number" step="0.1"></label><label>Starting body fat (%)<input name="start_body_fat" type="number" step="0.1"></label>
     <label style="grid-column:1/-1">Goal<textarea name="goal_summary"></textarea></label>
     <label style="grid-column:1/-1">Training schedule<input name="training_schedule"></label>

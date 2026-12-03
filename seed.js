@@ -22,9 +22,9 @@ function seedPassword(envKey, devKey) {
 
 const isoDaysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 
-function insertUser({ email, password, role, name, display_name = null, coach_id = null }) {
-  const info = db.prepare('INSERT INTO users (email, password_hash, role, name, display_name, coach_id) VALUES (?, ?, ?, ?, ?, ?)')
-    .run(email, password ? S.hashPassword(password) : null, role, name, display_name, coach_id);
+function insertUser({ email, password, role, name, display_name = null, coach_id = null, username = null }) {
+  const info = db.prepare('INSERT INTO users (email, password_hash, role, name, display_name, coach_id, username) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .run(email, password ? S.hashPassword(password) : null, role, name, display_name, coach_id, username);
   return Number(info.lastInsertRowid);
 }
 function profile(id, p) {
@@ -67,15 +67,15 @@ function seed() {
 
     // ---- Amari: first real client (no login until the coach sets one, or SEED_AMARI_PASSWORD is provided) ----
     const amari = insertUser({ email: 'amari@pantheon.example', password: process.env.SEED_AMARI_PASSWORD || null,
-      role: 'client', name: 'Amari', coach_id: coach });
+      role: 'client', name: 'Amari', coach_id: coach, username: 'THEGOAT' });
     profile(amari, {
-      age: 26, sex: 'Male', start_weight: 200, start_body_fat: 20,
+      age: 22, sex: 'Male', start_weight: 200, start_body_fat: 20,
       goal_summary: 'Get under 10% body fat while keeping as much muscle as possible.',
       training_schedule: '5 days a week, alternating weight lifting and cardio.',
       experience: 'Trains consistently 5x a week.',
       motivation: 'Get lean: under 10% body fat.',
       status: 'active',
-      coach_notes: 'First real Pantheon client. Program and nutrition targets are DRAFTS for Professor to review before activating.',
+      coach_notes: 'Comped test client. Program and nutrition targets are DRAFTS for Professor to review before activating.',
     });
     measure(amari, 0, 200, 20, { notes: 'Starting measurement' });
     goal(amari, { title: 'Get under 10% body fat', metric: 'body_fat', unit: '%', start: 20, target: 9.9 });

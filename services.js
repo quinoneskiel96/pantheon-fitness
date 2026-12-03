@@ -36,14 +36,16 @@ function verifyPassword(password, stored) {
 
 function publicUser(u) {
   if (!u) return null;
-  return { id: u.id, email: u.email, role: u.role, name: u.name,
+  return { id: u.id, email: u.email, username: u.username || null, role: u.role, name: u.name,
     display_name: u.display_name || u.name, coach_id: u.coach_id, status: u.status || 'active',
     has_login: !!u.password_hash };
 }
 
-function login(email, password) {
-  const user = db.prepare('SELECT * FROM users WHERE lower(email) = lower(?)').get(String(email || '').trim());
-  if (!user || !verifyPassword(password, user.password_hash)) throw new HttpError(401, 'Wrong email or password');
+function login(identifier, password) {
+  const ident = String(identifier || '').trim();
+  const user = db.prepare(`SELECT * FROM users WHERE lower(email) = lower(?)
+    OR (username IS NOT NULL AND lower(username) = lower(?))`).get(ident, ident);
+  if (!user || !verifyPassword(password, user.password_hash)) throw new HttpError(401, 'Wrong email, username, or password');
   if (user.status === 'declined') throw new HttpError(403, 'This application was not approved. Contact Pantheon Fitness with any questions.');
   const token = crypto.randomBytes(32).toString('hex');
   const expires = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString();
@@ -80,6 +82,18 @@ function coachOf(client) { return client.coach_id ? getUser(client.coach_id) : n
 
 const num = (v) => (v === '' || v === null || v === undefined || isNaN(Number(v)) ? null : Number(v));
 const str = (v) => (v === undefined || v === null ? null : String(v).trim() || null);
+const USERNAME_RE = /^[A-Za-z0-9_]{3,30}$/;
+function normalizeUsername(raw) {
+  const u = str(raw);
+  if (!u) return null;
+  if (!USERNAME_RE.test(u)) throw bad('Username must be 3-30 letters, numbers, or underscores');
+  return u;
+}
+function identClash(ident, exceptId) {
+  if (!ident) return null;
+  return db.prepare(`SELECT id FROM users WHERE (lower(email) = lower(?) OR (username IS NOT NULL AND lower(username) = lower(?))) AND id <> ?`)
+    .get(ident, ident, exceptId || 0);
+}
 const today = serverToday;
 const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
 
@@ -104,11 +118,13 @@ function createClient(coach, body) {
   requireCoach(coach);
   const name = str(body.name); const email = str(body.email);
   if (!name || !email) throw bad('Name and email are required');
-  if (db.prepare('SELECT 1 FROM users WHERE lower(email) = lower(?)').get(email)) throw bad('That email is already in use');
+  const username = normalizeUsername(body.username);
+  if (identClash(email)) throw bad('That email is already in use');
+  if (username && identClash(username)) throw bad('That username is already in use');
   const pw = str(body.password);
   if (pw && pw.length < 8) throw bad('Password must be at least 8 characters');
-  const info = db.prepare("INSERT INTO users (email, password_hash, role, name, coach_id) VALUES (?, ?, 'client', ?, ?)")
-    .run(email, pw ? hashPassword(pw) : null, name, coach.id);
+  const info = db.prepare("INSERT INTO users (email, password_hash, role, name, coach_id, username) VALUES (?, ?, 'client', ?, ?, ?)")
+    .run(email, pw ? hashPassword(pw) : null, name, coach.id, username);
   const id = Number(info.lastInsertRowid);
   db.prepare('INSERT INTO profiles (user_id) VALUES (?)').run(id);
   updateProfile(coach, id, body);
@@ -125,9 +141,10 @@ function setClientLogin(coach, clientId, body) {
   const pw = str(body.password);
   if (!pw || pw.length < 8) throw bad('Password must be at least 8 characters');
   const email = str(body.email) || client.email;
-  const clash = db.prepare('SELECT id FROM users WHERE lower(email) = lower(?) AND id <> ?').get(email, client.id);
-  if (clash) throw bad('That email is already in use');
-  db.prepare('UPDATE users SET email = ?, password_hash = ? WHERE id = ?').run(email, hashPassword(pw), client.id);
+  if (identClash(email, client.id)) throw bad('That email is already in use');
+  const username = body.username !== undefined ? normalizeUsername(body.username) : (client.username || null);
+  if (username && identClash(username, client.id)) throw bad('That username is already in use');
+  db.prepare('UPDATE users SET email = ?, password_hash = ?, username = ? WHERE id = ?').run(email, hashPassword(pw), username, client.id);
   db.prepare('DELETE FROM sessions WHERE user_id = ?').run(client.id);
   return publicUser(getUser(client.id));
 }
@@ -141,7 +158,7 @@ function getProfile(user, clientId) {
   const client = assertClientAccess(user, clientId);
   const p = db.prepare('SELECT * FROM profiles WHERE user_id = ?').get(client.id) || {};
   if (user.role !== 'coach') delete p.coach_notes;
-  return R.decorateReferral({ ...p, name: client.name, email: client.email, has_login: !!client.password_hash });
+  return R.decorateReferral({ ...p, name: client.name, email: client.email, username: client.username || null, has_login: !!client.password_hash });
 }
 function updateProfile(user, clientId, body) {
   const client = assertClientAccess(user, clientId);

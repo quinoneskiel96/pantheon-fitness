@@ -77,7 +77,7 @@ function signup(body) {
   if (sourceDetail && sourceDetail.length > 500) errors.push('Source details can be up to 500 characters.');
   if (body.ref_code != null && String(body.ref_code).trim().length > 80) errors.push('Referral code is too long.');
   if (errors.length) throw bad(errors.join(' '));
-  if (db.prepare('SELECT 1 FROM users WHERE lower(email) = lower(?)').get(email)) {
+  if (db.prepare('SELECT 1 FROM users WHERE lower(email) = lower(?) OR (username IS NOT NULL AND lower(username) = lower(?))').get(email, email)) {
     throw new HttpError(409, 'An account with that email already exists. Try signing in.');
   }
   db.exec('BEGIN');
