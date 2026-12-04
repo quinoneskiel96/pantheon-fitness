@@ -1,11 +1,15 @@
 'use strict';
 // Pantheon Fitness: Express API + static single-page app.
 const path = require('node:path');
+const crypto = require('node:crypto');
 const express = require('express');
+const multer = require('multer');
 const S = require('./services');
 const F = require('./features');
 const R = require('./rewards');
 const Referral = require('./referral-source');
+const FC = require('./form-checks');
+const media = require('./media');
 const { DB_PATH } = require('./db');
 const { seedIfEmpty, removeRetiredDemoClients, migrateCoachEmail, COACH_EMAIL, DEV_PASSWORDS } = require('./seed');
 
@@ -15,7 +19,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
-app.use(express.json({ limit: '40mb' }));
+app.use(express.json({ limit: '20mb' }));
 app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('Referrer-Policy', 'same-origin');
@@ -28,6 +32,41 @@ function tokenFrom(req) {
   const h = req.get('authorization') || '';
   if (h.startsWith('Bearer ')) return h.slice(7);
   return null;
+}
+function mediaToken(req) {
+  return tokenFrom(req) || (typeof req.query.token === 'string' && req.query.token) || null;
+}
+function mediaAuth(req, res, next) {
+  const token = mediaToken(req);
+  const user = S.userForToken(token);
+  if (!user) return res.status(401).json({ error: 'Please sign in' });
+  req.user = user; req.token = token;
+  if ((user.status || 'active') !== 'active' && !PENDING_ALLOWED.has(req.path)) {
+    return res.status(403).json({ error: 'Your application is waiting for Professor to review it.', pending: true });
+  }
+  next();
+}
+const videoUpload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => cb(null, media.TMP_DIR),
+    filename: (req, file, cb) => cb(null, 'up-' + Date.now() + '-' + crypto.randomBytes(6).toString('hex')),
+  }),
+  limits: { fileSize: media.VIDEO_MAX_BYTES, files: 1 },
+  fileFilter: (req, file, cb) => {
+    const t = String(file.mimetype || '').toLowerCase();
+    if (!t || t === 'application/octet-stream' || /video\/(mp4|quicktime|webm|x-quicktime)/.test(t)) cb(null, true);
+    else cb(new S.HttpError(400, 'Videos must be MP4, MOV or WebM'));
+  },
+});
+function acceptVideo(req, res, next) {
+  videoUpload.single('video')(req, res, (err) => {
+    if (!err) return next();
+    if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({ error: 'Videos must be 50 MB or less' });
+    }
+    const status = err.status || 400;
+    res.status(status).json({ error: err.message || 'Upload failed' });
+  });
 }
 const PENDING_ALLOWED = new Set(['/me', '/auth/logout']);
 function auth(req, res, next) {
@@ -73,7 +112,9 @@ api.post('/auth/login', loginLimiter, wrap((req) => S.login(req.body.email || re
 api.post('/auth/logout', auth, wrap((req) => { S.logout(req.token); return { ok: true }; }));
 api.post('/auth/password', auth, wrap((req) => { S.changePassword(req.user, req.body.current, req.body.next); return { ok: true }; }));
 api.get('/me', auth, wrap((req) => ({ user: S.publicUser(req.user), unread: S.unreadCount(req.user),
-  pending_members: req.user.role === 'coach' ? F.listApplications(req.user).length : 0 })));
+  pending_members: req.user.role === 'coach' ? F.listApplications(req.user).length : 0,
+  unreviewed_checkins: req.user.role === 'coach' ? S.unreviewedCheckinCount(req.user) : 0,
+  unreviewed_form_checks: req.user.role === 'coach' ? FC.unreviewedFormCheckCount(req.user) : 0 })));
 api.post('/signup', signupLimiter, wrap((req) => F.signup(req.body || {})));
 
 // coach: new member applications
@@ -141,15 +182,34 @@ api.delete('/food/:fid', auth, wrap((req) => { S.deleteFood(req.user, req.params
 api.get('/clients/:id/messages', auth, wrap((req) => S.conversation(req.user, req.params.id)));
 api.post('/clients/:id/messages', auth, wrap((req) => S.sendMessage(req.user, req.params.id, req.body)));
 
+api.get('/checkins', auth, wrap((req) => S.listAllCheckins(req.user)));
 api.get('/clients/:id/checkins', auth, wrap((req) => S.listCheckins(req.user, req.params.id)));
 api.post('/clients/:id/checkins', auth, wrap((req) => S.createCheckin(req.user, req.params.id, req.body)));
-api.put('/checkins/:cid/feedback', auth, wrap((req) => S.checkinFeedback(req.user, req.params.cid, req.body)));
-api.get('/photos/:pid', auth, (req, res, next) => {
+api.get('/checkins/:cid', auth, wrap((req) => S.getCheckin(req.user, req.params.cid)));
+api.put('/checkins/:cid/feedback', auth, wrap((req) => S.checkinFeedback(req.user, req.params.cid, req.body || {})));
+api.get('/photos/:pid', mediaAuth, (req, res, next) => {
   try {
     const { file, mime } = S.photoFile(req.user, req.params.pid);
-    res.set('Cache-Control', 'private, max-age=3600'); res.type(mime); res.sendFile(file);
+    media.sendFileRange(req, res, file, mime);
   } catch (e) { next(e); }
 });
+
+api.get('/form-checks', auth, wrap((req) => FC.listAllFormChecks(req.user)));
+api.get('/clients/:id/form-checks', auth, wrap((req) => FC.listFormChecks(req.user, req.params.id)));
+api.post('/clients/:id/form-checks', auth, acceptVideo, wrap((req) => FC.createFormCheck(req.user, req.params.id, {
+  file: req.file, exercise_id: (req.body || {}).exercise_id, exercise_name: (req.body || {}).exercise_name, notes: (req.body || {}).notes,
+})));
+api.get('/form-checks/:id/video', mediaAuth, (req, res, next) => {
+  try {
+    const { file, mime } = FC.formCheckFile(req.user, req.params.id);
+    media.sendFileRange(req, res, file, mime);
+  } catch (e) { next(e); }
+});
+api.get('/form-checks/:id', auth, wrap((req) => FC.getFormCheck(req.user, req.params.id)));
+api.post('/form-checks/:id/comments', auth, wrap((req) => FC.addFormCheckComment(req.user, req.params.id, req.body || {})));
+api.put('/form-checks/:id/reply', auth, wrap((req) => FC.formCheckReply(req.user, req.params.id, req.body || {})));
+api.delete('/form-checks/:id', auth, wrap((req) => FC.deleteFormCheck(req.user, req.params.id)));
+api.get('/storage', auth, wrap((req) => FC.coachStorage(req.user)));
 
 api.get('/clients/:id/journal', auth, wrap((req) => S.listJournal(req.user, req.params.id)));
 api.put('/clients/:id/journal/:date', auth, wrap((req) => S.saveJournal(req.user, req.params.id, req.params.date, req.body)));

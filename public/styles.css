@@ -214,3 +214,30 @@ button.big, .btn.big { min-height: 52px; font-size: 1.05rem; display: block; }
   .tpl-preview { min-height: 7rem; }
   .modal-wide { width: 100%; max-height: 92vh; }
 }
+
+/* check-in trend + compare, form-check video */
+svg.trend { width: 100%; height: auto; max-height: 240px; display: block; margin: 4px 0 8px; }
+svg.trend .grid line { stroke: var(--line); stroke-dasharray: 3 5; }
+svg.trend .tick, svg.trend .axis text { fill: var(--muted); font-size: 11px; font-family: Montserrat, system-ui, sans-serif; }
+svg.trend .line { fill: none; stroke: var(--gold); stroke-width: 2.5; }
+svg.trend circle { fill: var(--gold-2); }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.compare figure, .photos figure { margin: 0; }
+.compare img, .photos figure img { width: 100%; height: 220px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); cursor: zoom-in; }
+.compare .empty-pose { min-height: 220px; display: grid; place-items: center; border: 1px dashed var(--line); border-radius: 8px; }
+.compare figcaption, .photos figcaption { font-size: .75rem; color: var(--muted); text-align: center; margin-top: 4px; text-transform: capitalize; }
+.compare-row { margin-top: 12px; }
+.compare-row h3 { text-transform: capitalize; margin-bottom: 6px; }
+.fc-video { width: 100%; max-height: 70vh; background: #000; border-radius: 10px; margin: 10px 0; }
+.ts-list { list-style: none; padding: 0; margin: 8px 0 14px; display: flex; flex-direction: column; gap: 6px; }
+.ts-list li { display: flex; gap: 10px; align-items: flex-start; }
+.ts-list button { flex: none; min-width: 3.5rem; }
+.storage-table { margin-top: 12px; }
+.storage-warn { border-color: var(--warn); }
+.warn-text { color: var(--warn); }
+.review-form textarea { min-height: 70px; }
+details { margin: 8px 0 14px; }
+details summary { cursor: pointer; }
+@media (max-width: 820px) {
+  .compare img, .photos figure img, .compare .empty-pose { height: 160px; }
+}

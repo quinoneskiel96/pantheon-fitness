@@ -159,6 +159,37 @@ addColumn('profiles', 'ref_code', 'TEXT');
 // v5: optional username so a client can sign in without typing their email
 addColumn('users', 'username', 'TEXT');
 db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users(lower(username)) WHERE username IS NOT NULL`);
+// v6: weekly check-in review + optional sleep hours; form-check videos
+addColumn('checkins', 'reviewed_at', 'TEXT');
+addColumn('checkins', 'sleep_hours', 'REAL');
+db.exec(`
+CREATE TABLE IF NOT EXISTS form_checks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exercise_id TEXT,
+  exercise_name TEXT,
+  notes TEXT,
+  filename TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  duration_sec REAL,
+  coach_reply TEXT,
+  reviewed_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS form_check_comments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  form_check_id INTEGER NOT NULL REFERENCES form_checks(id) ON DELETE CASCADE,
+  coach_id INTEGER NOT NULL REFERENCES users(id),
+  at_sec REAL NOT NULL,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_checkins_coach ON checkins(reviewed_at, created_at);
+CREATE INDEX IF NOT EXISTS idx_form_checks_client ON form_checks(client_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_form_checks_review ON form_checks(reviewed_at, created_at);
+CREATE INDEX IF NOT EXISTS idx_form_check_comments ON form_check_comments(form_check_id, at_sec);
+`);
 
 
 db.exec(`

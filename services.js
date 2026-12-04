@@ -7,9 +7,9 @@ const { db } = require('./db');
 const { serverToday, addDays } = require('./dates');
 const Tpl = require('./program-templates');
 const R = require('./referral-source');
+const media = require('./media');
 
-const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, 'uploads');
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+const UPLOAD_DIR = media.UPLOAD_DIR;
 const SESSION_DAYS = 30;
 
 class HttpError extends Error {
@@ -180,7 +180,9 @@ function deleteClient(coach, clientId) {
   requireCoach(coach);
   const client = assertClientAccess(coach, clientId);
   const photos = db.prepare(`SELECT cp.filename FROM checkin_photos cp JOIN checkins c ON c.id = cp.checkin_id WHERE c.client_id = ?`).all(client.id);
-  for (const p of photos) fs.rmSync(path.join(UPLOAD_DIR, p.filename), { force: true });
+  for (const p of photos) fs.rmSync(media.safeJoin(p.filename), { force: true });
+  const videos = db.prepare('SELECT filename FROM form_checks WHERE client_id = ?').all(client.id);
+  for (const v of videos) fs.rmSync(media.safeJoin(v.filename), { force: true });
   db.prepare('DELETE FROM users WHERE id = ?').run(client.id);
 }
 
@@ -405,52 +407,110 @@ function unreadCount(user) {
 }
 
 // ---------- check-ins & photos ----------
-const MIME_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const POSES = new Set(['front', 'side', 'back']);
+function rating(v, field) {
+  const n0 = num(v);
+  if (n0 === null) return null;
+  if (!Number.isInteger(n0) || n0 < 1 || n0 > 5) throw bad(field + ' must be a whole number from 1 to 5');
+  return n0;
+}
+function sleepHours(v) {
+  const n0 = num(v);
+  if (n0 === null) return null;
+  if (n0 < 0 || n0 > 24) throw bad('Sleep hours must be between 0 and 24');
+  return n0;
+}
+function attachPhotos(row) {
+  row.photos = db.prepare('SELECT id, pose, created_at FROM checkin_photos WHERE checkin_id = ? ORDER BY id').all(row.id);
+  row.reviewed = !!row.reviewed_at;
+  return row;
+}
+function checkinById(id) {
+  const row = db.prepare(`SELECT ci.*, u.name AS client_name FROM checkins ci JOIN users u ON u.id = ci.client_id WHERE ci.id = ?`).get(Number(id));
+  return row ? attachPhotos(row) : null;
+}
 function listCheckins(user, clientId) {
   const c = assertClientAccess(user, clientId);
   const rows = db.prepare('SELECT * FROM checkins WHERE client_id = ? ORDER BY date DESC, id DESC').all(c.id);
-  for (const r of rows) r.photos = db.prepare('SELECT id, pose, created_at FROM checkin_photos WHERE checkin_id = ? ORDER BY id').all(r.id);
-  return rows;
+  return rows.map(attachPhotos);
+}
+function listAllCheckins(user) {
+  requireCoach(user);
+  const rows = db.prepare(`SELECT ci.*, u.name AS client_name
+    FROM checkins ci JOIN users u ON u.id = ci.client_id
+    WHERE u.coach_id = ? AND u.status = 'active'
+    ORDER BY (ci.reviewed_at IS NULL) DESC, ci.created_at DESC, ci.id DESC`).all(user.id);
+  return rows.map(attachPhotos);
+}
+function getCheckin(user, id) {
+  const ci = checkinById(id);
+  if (!ci) throw notFound('Check-in not found');
+  assertClientAccess(user, ci.client_id);
+  return ci;
 }
 function createCheckin(user, clientId, b) {
   const c = assertClientAccess(user, clientId);
+  if (user.role !== 'client') throw forbidden();
   const date = isDate(b.date) ? b.date : today();
-  const photos = Array.isArray(b.photos) ? b.photos.slice(0, 6) : [];
-  const decoded = photos.map((p) => {
+  const weight = num(b.weight);
+  if (weight === null) throw bad('Weight is required');
+  if (weight <= 0 || weight > 1000) throw bad('Weight looks off');
+  const energy = rating(b.energy, 'Energy');
+  const sleep = rating(b.sleep, 'Sleep quality');
+  const hours = sleepHours(b.sleep_hours);
+  const adherence = rating(b.adherence, 'How the week went');
+  if (energy === null) throw bad('Energy (1-5) is required');
+  if (adherence === null) throw bad('How the week went (1-5) is required');
+  if (sleep === null && hours === null) throw bad('Add sleep quality (1-5) or average sleep hours');
+  const photos = Array.isArray(b.photos) ? b.photos : [];
+  if (photos.length > media.PHOTO_MAX_COUNT) throw bad('Up to 3 progress photos (front, side, back)');
+  const decoded = photos.map((p, i) => {
     const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(String(p.data || ''));
     if (!m) throw bad('Photos must be JPEG, PNG or WebP');
     const buf = Buffer.from(m[2], 'base64');
-    if (buf.length > 8 * 1024 * 1024) throw bad('Each photo must be under 8 MB');
-    return { mime: m[1], buf, pose: str(p.pose) };
+    if (buf.length > media.PHOTO_MAX_BYTES) throw bad('Each photo must be under 5 MB');
+    const sniffed = media.sniffImage(buf);
+    if (!sniffed) throw bad('Photos must be JPEG, PNG or WebP');
+    const pose = str(p.pose) && POSES.has(str(p.pose)) ? str(p.pose) : (['front', 'side', 'back'][i] || 'front');
+    return { mime: sniffed, buf, pose };
   });
-  const info = db.prepare(`INSERT INTO checkins (client_id, date, weight, body_fat, energy, sleep, adherence, wins, struggles, notes)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(c.id, date, num(b.weight), num(b.body_fat), num(b.energy), num(b.sleep),
-    num(b.adherence), str(b.wins), str(b.struggles), str(b.notes));
+  media.assertRoom(decoded.reduce((n, p) => n + p.buf.length, 0));
+  const info = db.prepare(`INSERT INTO checkins (client_id, date, weight, body_fat, energy, sleep, sleep_hours, adherence, wins, struggles, notes)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(c.id, date, weight, num(b.body_fat), energy, sleep, hours,
+    adherence, str(b.wins), str(b.struggles), str(b.notes));
   const id = Number(info.lastInsertRowid);
   for (const p of decoded) {
-    const filename = `${c.id}-${id}-${crypto.randomBytes(8).toString('hex')}.${MIME_EXT[p.mime]}`;
-    fs.writeFileSync(path.join(UPLOAD_DIR, filename), p.buf);
+    const filename = `${c.id}-ci${id}-${crypto.randomBytes(8).toString('hex')}.${media.IMAGE_EXT[p.mime]}`;
+    fs.writeFileSync(media.safeJoin(filename), p.buf);
     db.prepare('INSERT INTO checkin_photos (checkin_id, filename, mime, pose) VALUES (?, ?, ?, ?)').run(id, filename, p.mime, p.pose);
   }
-  if (num(b.weight) !== null || num(b.body_fat) !== null) {
+  if (weight !== null || num(b.body_fat) !== null) {
     addMeasurement(user, c.id, { date, weight: b.weight, body_fat: b.body_fat, notes: 'From check-in' });
   }
-  return listCheckins(user, c.id).find((r) => r.id === id);
+  return getCheckin(user, id);
 }
 function checkinFeedback(user, id, b) {
   requireCoach(user);
   const ci = db.prepare('SELECT * FROM checkins WHERE id = ?').get(Number(id));
   if (!ci) throw notFound(); assertClientAccess(user, ci.client_id);
-  db.prepare('UPDATE checkins SET coach_feedback = ? WHERE id = ?').run(str(b.coach_feedback), ci.id);
-  return db.prepare('SELECT * FROM checkins WHERE id = ?').get(ci.id);
+  const feedback = b.coach_feedback !== undefined ? str(b.coach_feedback) : ci.coach_feedback;
+  const mark = b.reviewed === undefined ? true : !!b.reviewed;
+  const reviewedAt = mark ? (ci.reviewed_at || new Date().toISOString()) : null;
+  db.prepare('UPDATE checkins SET coach_feedback = ?, reviewed_at = ? WHERE id = ?').run(feedback, reviewedAt, ci.id);
+  return getCheckin(user, ci.id);
 }
 function photoFile(user, photoId) {
   const p = db.prepare('SELECT cp.*, c.client_id FROM checkin_photos cp JOIN checkins c ON c.id = cp.checkin_id WHERE cp.id = ?').get(Number(photoId));
   if (!p) throw notFound('Photo not found');
   assertClientAccess(user, p.client_id);
-  const file = path.join(UPLOAD_DIR, p.filename);
+  const file = media.safeJoin(p.filename);
   if (!fs.existsSync(file)) throw notFound('Photo file missing');
   return { file, mime: p.mime };
+}
+function unreviewedCheckinCount(user) {
+  if (user.role !== 'coach') return 0;
+  return db.prepare(`SELECT COUNT(*) c FROM checkins ci JOIN users u ON u.id = ci.client_id
+    WHERE u.coach_id = ? AND u.status = 'active' AND ci.reviewed_at IS NULL`).get(user.id).c;
 }
 
 // ---------- journal ----------
@@ -517,6 +577,6 @@ module.exports = {
   listProgramTemplates, getProgramTemplate, applyStarterProgram,
   getTargets, setTargets, nutritionDay, nutritionHistory, addFood, deleteFood, addWater,
   conversation, sendMessage, unreadCount,
-  listCheckins, createCheckin, checkinFeedback, photoFile,
+  listCheckins, listAllCheckins, getCheckin, createCheckin, checkinFeedback, photoFile, unreviewedCheckinCount,
   listJournal, saveJournal, journalComment, getClientOverview,
 };

@@ -48,6 +48,20 @@ async function api(path, opts = {}) {
   if (!res.ok) throw new Error(data.error || 'Request failed');
   return data;
 }
+async function apiUpload(path, form) {
+  const res = await fetch('/api' + path, {
+    method: 'POST',
+    headers: { ...(state.token ? { Authorization: 'Bearer ' + state.token } : {}) },
+    body: form,
+  });
+  if (res.status === 401) { signOut(true); throw new Error('Please sign in again'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+function mediaUrl(path) {
+  return '/api' + path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(state.token || '');
+}
 const run = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
 function destroyCharts() { state.charts.forEach((c) => c.destroy()); state.charts = []; if (state.ticker) { clearInterval(state.ticker); state.ticker = null; } }
 function chart(canvas, cfg) {
@@ -203,7 +217,7 @@ function bindPhotos(root) {
     img.addEventListener('click', () => { const lb = document.createElement('div'); lb.className = 'lightbox'; lb.innerHTML = `<img src="${img.src}">`; lb.onclick = () => lb.remove(); document.body.appendChild(lb); });
   });
 }
-function resizeImage(file, max = 1400) {
+function resizeImage(file, max = 1600) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = reject;
@@ -214,7 +228,11 @@ function resizeImage(file, max = 1400) {
         const s = Math.min(1, max / Math.max(img.width, img.height));
         const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        resolve(c.toDataURL('image/jpeg', 0.85));
+        let q = 0.85, data = c.toDataURL('image/jpeg', q);
+        while (data.length * 0.75 > 5 * 1024 * 1024 && q > 0.5) {
+          q -= 0.1; data = c.toDataURL('image/jpeg', q);
+        }
+        resolve(data);
       };
       img.src = reader.result;
     };
@@ -255,9 +273,9 @@ function renderLogin() {
 
 // ---------- shell ----------
 const CLIENT_NAV = [['home', 'Today'], ['workout', 'Workout'], ['trophies', 'Olympus'], ['progress', 'Goals & Progress'], ['program', 'My Program'], ['nutrition', 'Nutrition'],
-  ['checkins', 'Check-ins'], ['journal', 'Daily Journal'], ['messages', 'Messages'], ['profile', 'My Profile']];
+  ['checkins', 'Check-ins'], ['form-checks', 'Form checks'], ['journal', 'Daily Journal'], ['messages', 'Messages'], ['profile', 'My Profile']];
 const COACH_TABS = [['overview', 'Overview'], ['profile', 'Profile'], ['progress', 'Goals & Progress'], ['program', 'Program'],
-  ['habits', 'Habits'], ['workouts', 'Workouts'], ['nutrition', 'Nutrition'], ['checkins', 'Check-ins'], ['journal', 'Journal'], ['messages', 'Messages']];
+  ['habits', 'Habits'], ['workouts', 'Workouts'], ['nutrition', 'Nutrition'], ['checkins', 'Check-ins'], ['form-checks', 'Form checks'], ['journal', 'Journal'], ['messages', 'Messages']];
 
 function shell(navHtml, mainHtml) {
   const u = state.user;
@@ -307,7 +325,7 @@ async function renderClient(parts) {
   const main = shell(nav, SPIN);
   const id = state.user.id;
   const views = { home: viewHome, progress: viewProgress, program: viewProgram, nutrition: viewNutrition, checkins: viewCheckins,
-    journal: viewJournal, messages: viewMessages, profile: viewProfile };
+    'form-checks': viewFormChecks, journal: viewJournal, messages: viewMessages, profile: viewProfile };
   if (tab === 'workout') return viewWorkout(main, id, false, parts.slice(1));
   if (tab === 'trophies') return viewTrophies(main, id, false);
   await (views[tab] || viewHome)(main, id, false);
@@ -639,43 +657,395 @@ async function viewNutrition(el, id, isCoach, date) {
 }
 
 // ---------- Check-ins ----------
-async function viewCheckins(el, id, isCoach) {
-  const list = await api(`/clients/${id}/checkins`);
-  el.innerHTML = `${isCoach ? '' : '<h1>Check-ins</h1>'}
-    ${!isCoach ? `<div class="card section"><h2>New check-in</h2><form id="cf">
-      <div class="grid g3" style="gap:0 12px"><label>Date<input name="date" type="date" value="${today()}"></label>
-      <label>Weight (lb)<input name="weight" type="number" step="0.1"></label><label>Body fat (%)<input name="body_fat" type="number" step="0.1"></label></div>
-      <div class="grid g3" style="gap:0 12px"><label>Energy (1-5)${scale('energy')}</label><label>Sleep quality (1-5)${scale('sleep')}</label>
-      <label>Plan adherence (%)<input name="adherence" type="number" min="0" max="100"></label></div>
-      <label>Wins this week<textarea name="wins"></textarea></label><label>Struggles<textarea name="struggles"></textarea></label>
-      <label>Anything else for ${esc('Professor')}?<textarea name="notes"></textarea></label>
-      <label>Progress photos (front, side, back: up to 6)<input type="file" id="cph" accept="image/*" multiple></label>
-      <div class="photos" id="prev"></div><button id="csub">Send check-in</button></form></div>` : ''}
-    ${list.length ? list.map((c) => `<div class="card section"><div class="row spread"><h3>${fmtDate(c.date)}</h3>
-      <span class="small muted">${c.weight != null ? n(c.weight, 1) + ' lb' : ''}${c.body_fat != null ? ' · ' + n(c.body_fat, 1) + '% BF' : ''}</span></div>
-      <div class="small muted">Energy ${n(c.energy)}/5 · Sleep ${n(c.sleep)}/5 · Adherence ${n(c.adherence)}%</div>
-      ${c.wins ? `<p><b>Wins:</b> ${esc(c.wins)}</p>` : ''}${c.struggles ? `<p><b>Struggles:</b> ${esc(c.struggles)}</p>` : ''}${c.notes ? `<p><b>Notes:</b> ${esc(c.notes)}</p>` : ''}
-      ${c.photos.length ? `<div class="photos">${c.photos.map((p) => `<img data-photo="${p.id}" alt="Progress photo">`).join('')}</div>` : ''}
-      ${isCoach ? `<form data-fb="${c.id}" class="row" style="margin-top:10px"><textarea name="coach_feedback" placeholder="Feedback for the client" style="flex:1">${esc(c.coach_feedback)}</textarea><button class="sm">Save feedback</button></form>`
-        : (c.coach_feedback ? `<div class="banner" style="margin-top:10px"><b>Professor:</b> ${esc(c.coach_feedback)}</div>` : '<div class="small muted">Awaiting coach feedback</div>')}
-    </div>`).join('') : '<div class="empty">No check-ins yet.</div>'}`;
+function fmtAdherence(v) {
+  if (v == null || v === '') return '–';
+  return Number(v) > 5 ? n(v) + '%' : n(v) + '/5';
+}
+function fmtSleep(c) {
+  const bits = [];
+  if (c.sleep_hours != null && c.sleep_hours !== '') bits.push(n(c.sleep_hours, 1) + ' h');
+  if (c.sleep != null && c.sleep !== '') bits.push('quality ' + n(c.sleep) + '/5');
+  return bits.length ? bits.join(' · ') : '–';
+}
+function weightTrendSvg(list) {
+  const pts = [...list].filter((c) => c.weight != null).sort((a, b) => String(a.date).localeCompare(b.date) || a.id - b.id);
+  if (pts.length < 2) {
+    return pts.length === 1
+      ? `<p class="muted small">One weigh-in so far (${esc(n(pts[0].weight, 1))} lb). A trend line appears after the next check-in.</p>`
+      : '<p class="muted small">Weight will chart here after a couple of check-ins.</p>';
+  }
+  const w = 640, h = 200, padL = 48, padR = 16, padT = 18, padB = 36;
+  const ys = pts.map((p) => Number(p.weight));
+  let min = Math.min(...ys), max = Math.max(...ys);
+  if (min === max) { min -= 1; max += 1; }
+  const xAt = (i) => padL + (i / (pts.length - 1)) * (w - padL - padR);
+  const yAt = (v) => padT + (1 - (v - min) / (max - min)) * (h - padT - padB);
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${xAt(i).toFixed(1)} ${yAt(p.weight).toFixed(1)}`).join(' ');
+  const grid = [min, (min + max) / 2, max].map((v) => {
+    const y = yAt(v).toFixed(1);
+    return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}"/><text class="tick" x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end">${esc(n(v, 1))}</text>`;
+  }).join('');
+  const show = (i) => i === 0 || i === pts.length - 1 || (pts.length > 2 && i === Math.floor((pts.length - 1) / 2));
+  const labels = pts.map((p, i) => show(i)
+    ? `<text x="${xAt(i).toFixed(1)}" y="${h - 10}" text-anchor="middle">${esc(fmtDate(p.date).replace(/, \d{4}$/, ''))}</text>` : '').join('');
+  const dots = pts.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.weight).toFixed(1)}" r="4"><title>${esc(fmtDate(p.date) + ': ' + n(p.weight, 1) + ' lb')}</title></circle>`).join('');
+  return `<svg class="trend" viewBox="0 0 ${w} ${h}" role="img" aria-label="Weight trend from ${esc(fmtDate(pts[0].date))} to ${esc(fmtDate(pts[pts.length - 1].date))}">
+    <g class="grid">${grid}</g><path class="line" d="${d}"/>${dots}<g class="axis">${labels}</g></svg>
+    <div class="row small muted"><span>Start ${esc(n(pts[0].weight, 1))} lb</span><span>Latest ${esc(n(pts[pts.length - 1].weight, 1))} lb</span>
+    <span>${Number(pts[pts.length - 1].weight) - Number(pts[0].weight) >= 0 ? '+' : ''}${esc(n(pts[pts.length - 1].weight - pts[0].weight, 1))} lb</span></div>`;
+}
+function photoByPose(c, pose) { return (c.photos || []).find((p) => p.pose === pose) || (c.photos || [])[0]; }
+function compareHtml(a, b) {
+  if (!a || !b) return '<div class="empty">Pick two check-ins to compare.</div>';
+  const poses = ['front', 'side', 'back'];
+  const cell = (c, pose) => {
+    const p = (c.photos || []).find((x) => x.pose === pose);
+    return p ? `<figure><img data-photo="${p.id}" alt="${esc(pose)}"><figcaption>${esc(pose)} · ${esc(fmtDate(c.date))}</figcaption></figure>`
+      : `<figure class="empty-pose"><div class="muted small">No ${esc(pose)} photo</div><figcaption>${esc(fmtDate(c.date))}</figcaption></figure>`;
+  };
+  return `<div class="compare-grid">${poses.map((pose) => `<div class="compare-row"><h3>${esc(pose)}</h3><div class="compare">${cell(a, pose)}${cell(b, pose)}</div></div>`).join('')}</div>`;
+}
+function checkinBodyHtml(c, isCoach, { showClient } = {}) {
+  return `<div class="row spread"><h3 style="margin:0">${showClient ? esc(c.client_name) + ' · ' : ''}${fmtDate(c.date)}</h3>
+      <span class="row">${c.reviewed ? '<span class="pill ok">Reviewed</span>' : '<span class="pill warn">Unreviewed</span>'}
+      <span class="small muted">${c.weight != null ? n(c.weight, 1) + ' lb' : ''}${c.body_fat != null ? ' · ' + n(c.body_fat, 1) + '% BF' : ''}</span></span></div>
+      <div class="small muted">Energy ${n(c.energy)}/5 · Sleep ${esc(fmtSleep(c))} · Week ${fmtAdherence(c.adherence)}</div>
+      ${c.wins ? `<p><b>Wins:</b> ${esc(c.wins)}</p>` : ''}${c.struggles ? `<p><b>Struggles:</b> ${esc(c.struggles)}</p>` : ''}
+      ${c.notes ? `<p><b>Notes:</b> ${esc(c.notes)}</p>` : ''}
+      ${c.photos && c.photos.length ? `<div class="photos">${c.photos.map((p) => `<figure><img data-photo="${p.id}" alt="${esc(p.pose || 'Progress photo')}"><figcaption>${esc(p.pose || '')}</figcaption></figure>`).join('')}</div>` : ''}
+      ${isCoach ? `<form data-fb="${c.id}" class="review-form">
+          <label>Reply to ${esc(c.client_name || 'the client')}<textarea name="coach_feedback" placeholder="Feedback for the client">${esc(c.coach_feedback)}</textarea></label>
+          <div class="row"><button class="sm">Save reply and mark reviewed</button>
+            ${c.reviewed ? `<button type="button" class="ghost sm" data-unrev="${c.id}">Mark unreviewed</button>` : ''}</div></form>`
+        : (c.coach_feedback ? `<div class="banner" style="margin-top:10px"><b>Professor:</b> ${esc(c.coach_feedback)}</div>` : '<div class="small muted">Awaiting coach feedback</div>')}`;
+}
+function bindCheckinReviews(el, onSaved) {
   bindPhotos(el); bindScales(el);
-  el.querySelectorAll('[data-fb]').forEach((f) => f.addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/checkins/${f.dataset.fb}/feedback`, { method: 'PUT', body: formData(f) }); toast('Feedback saved'); })));
-  const cf = el.querySelector('#cf'); if (!cf) return;
-  let photos = [];
-  el.querySelector('#cph').onchange = run(async (e) => {
-    const files = [...e.target.files].slice(0, 6);
-    photos = await Promise.all(files.map(async (f, i) => ({ data: await resizeImage(f), pose: ['front', 'side', 'back'][i] || 'other' })));
-    el.querySelector('#prev').innerHTML = photos.map((p) => `<img src="${p.data}" alt="">`).join('');
-  });
-  cf.addEventListener('submit', run(async (e) => {
-    e.preventDefault(); const btn = el.querySelector('#csub'); btn.disabled = true; btn.textContent = 'Sending…';
-    try { await api(`/clients/${id}/checkins`, { method: 'POST', body: { ...formData(cf), photos } }); toast('Check-in sent to Professor'); viewCheckins(el, id, isCoach); checkTrophies(); }
-    finally { btn.disabled = false; btn.textContent = 'Send check-in'; }
+  el.querySelectorAll('[data-fb]').forEach((f) => f.addEventListener('submit', run(async (e) => {
+    e.preventDefault();
+    await api(`/checkins/${f.dataset.fb}/feedback`, { method: 'PUT', body: { ...formData(f), reviewed: true } });
+    toast('Reply saved'); onSaved && onSaved();
+  })));
+  el.querySelectorAll('[data-unrev]').forEach((b) => b.onclick = run(async () => {
+    await api(`/checkins/${b.dataset.unrev}/feedback`, { method: 'PUT', body: { reviewed: false } });
+    toast('Marked unreviewed'); onSaved && onSaved();
   }));
 }
 
+async function viewCheckins(el, id, isCoach) {
+  const list = await api(`/clients/${id}/checkins`);
+  const withPhotos = list.filter((c) => c.photos && c.photos.length);
+  const thenId = withPhotos.length > 1 ? withPhotos[withPhotos.length - 1].id : (withPhotos[0] && withPhotos[0].id);
+  const nowId = withPhotos[0] && withPhotos[0].id;
+  const opt = (c) => `<option value="${c.id}">${esc(fmtDate(c.date))}${c.weight != null ? ' · ' + n(c.weight, 1) + ' lb' : ''}</option>`;
+  el.innerHTML = `${isCoach ? '' : '<h1>Check-ins</h1>'}
+    ${!isCoach ? `<div class="card section"><h2>This week's check-in</h2><form id="cf">
+      <div class="grid g3" style="gap:0 12px"><label>Date<input name="date" type="date" value="${today()}"></label>
+      <label>Weight (lb)<input name="weight" type="number" step="0.1" min="1" required></label>
+      <label>Body fat (%) <span class="muted">optional</span><input name="body_fat" type="number" step="0.1" min="0" max="80"></label></div>
+      <div class="grid g3" style="gap:0 12px"><label>Energy (1-5)${scale('energy')}</label>
+      <label>Sleep quality (1-5)${scale('sleep')}</label>
+      <label>How the week went (1-5)${scale('adherence')}</label></div>
+      <label>Average sleep (hours)<input name="sleep_hours" type="number" step="0.5" min="0" max="24" placeholder="e.g. 7.5"></label>
+      <label>Notes<textarea name="notes" placeholder="How did the week go?"></textarea></label>
+      <details><summary class="small muted">Wins and struggles (optional)</summary>
+        <label>Wins this week<textarea name="wins"></textarea></label><label>Struggles<textarea name="struggles"></textarea></label></details>
+      <div class="grid g3" style="gap:0 12px">
+        ${['front', 'side', 'back'].map((pose) => `<label>${pose[0].toUpperCase() + pose.slice(1)} photo
+          <input type="file" accept="image/*" data-pose="${pose}" class="cph"></label>`).join('')}
+      </div>
+      <div class="photos" id="prev"></div>
+      <p class="small muted">Up to 3 photos, resized on your phone to about 1600px. Each must be under 5 MB.</p>
+      <button id="csub">Send check-in</button></form></div>` : ''}
+    <div class="card section"><h2>Weight trend</h2>${weightTrendSvg(list)}</div>
+    ${withPhotos.length ? `<div class="card section"><h2>Then vs now</h2>
+      <div class="grid g2" style="gap:0 12px"><label>Then<select id="cmp-a">${withPhotos.map((c) => `<option value="${c.id}" ${c.id === thenId && c.id !== nowId ? 'selected' : ''}>${esc(fmtDate(c.date))}</option>`).join('')}</select></label>
+      <label>Now<select id="cmp-b">${withPhotos.map((c) => `<option value="${c.id}" ${c.id === nowId ? 'selected' : ''}>${esc(fmtDate(c.date))}</option>`).join('')}</select></label></div>
+      <div id="cmp"></div></div>` : ''}
+    ${list.length ? list.map((c) => `<div class="card section">${checkinBodyHtml(c, isCoach)}</div>`).join('') : '<div class="empty">No check-ins yet.</div>'}`;
+  const refresh = () => viewCheckins(el, id, isCoach);
+  bindCheckinReviews(el, refresh);
+  const drawCmp = () => {
+    const box = el.querySelector('#cmp'); if (!box) return;
+    const a = list.find((c) => String(c.id) === String(el.querySelector('#cmp-a').value));
+    const b = list.find((c) => String(c.id) === String(el.querySelector('#cmp-b').value));
+    box.innerHTML = compareHtml(a, b);
+    bindPhotos(box);
+  };
+  if (el.querySelector('#cmp-a')) {
+    el.querySelector('#cmp-a').onchange = drawCmp;
+    el.querySelector('#cmp-b').onchange = drawCmp;
+    drawCmp();
+  }
+  const cf = el.querySelector('#cf'); if (!cf) return;
+  const photos = { front: null, side: null, back: null };
+  const showPrev = () => {
+    el.querySelector('#prev').innerHTML = ['front', 'side', 'back'].map((pose) => photos[pose]
+      ? `<figure><img src="${photos[pose].data}" alt="${pose}"><figcaption>${pose}</figcaption></figure>` : '').join('');
+  };
+  el.querySelectorAll('.cph').forEach((inp) => inp.onchange = run(async (e) => {
+    const f = e.target.files[0]; if (!f) { photos[inp.dataset.pose] = null; showPrev(); return; }
+    if (f.size > 12 * 1024 * 1024) { toast('Choose a photo under 12 MB; it will be compressed before upload.', true); e.target.value = ''; return; }
+    photos[inp.dataset.pose] = { data: await resizeImage(f), pose: inp.dataset.pose };
+    showPrev();
+  }));
+  cf.addEventListener('submit', run(async (e) => {
+    e.preventDefault();
+    const body = formData(cf);
+    if (!body.energy) { toast('Rate your energy (1-5).', true); return; }
+    if (!body.adherence) { toast('Rate how the week went (1-5).', true); return; }
+    if (!body.sleep && !body.sleep_hours) { toast('Add sleep quality or average hours.', true); return; }
+    const btn = el.querySelector('#csub'); btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      await api(`/clients/${id}/checkins`, { method: 'POST', body: { ...body, photos: ['front', 'side', 'back'].map((p) => photos[p]).filter(Boolean) } });
+      toast('Check-in sent to Professor'); refresh(); checkTrophies();
+    } finally { btn.disabled = false; btn.textContent = 'Send check-in'; }
+  }));
+}
+
+async function coachCheckinQueue(el, openId) {
+  const list = await api('/checkins');
+  const unreviewed = list.filter((c) => !c.reviewed).length;
+  if (openId) {
+    const c = list.find((x) => String(x.id) === String(openId)) || await api('/checkins/' + openId);
+    el.innerHTML = `<a href="#/checkins" class="small">← All check-ins</a>
+      <div class="card section" style="margin-top:12px">${checkinBodyHtml(c, true, { showClient: true })}
+      <div class="row" style="margin-top:10px"><a class="small" href="#/client/${c.client_id}/checkins">Open ${esc(c.client_name)}'s history</a></div></div>`;
+    bindCheckinReviews(el, () => coachCheckinQueue(el, c.id));
+    return;
+  }
+  el.innerHTML = `<div class="row spread section"><div><h1>Check-ins</h1>
+      <div class="muted">${unreviewed ? unreviewed + ' waiting for review' : 'All caught up'}</div></div></div>
+    ${list.length ? list.map((c) => `<div class="card click section" data-open="${c.id}">
+        <div class="row spread"><b>${esc(c.client_name)}</b>
+          ${c.reviewed ? '<span class="pill ok">Reviewed</span>' : '<span class="pill warn">Unreviewed</span>'}</div>
+        <div class="small muted">${fmtDate(c.date)} · ${c.weight != null ? n(c.weight, 1) + ' lb' : 'No weight'}
+          ${c.body_fat != null ? ' · ' + n(c.body_fat, 1) + '% BF' : ''} · Energy ${n(c.energy)}/5
+          · ${(c.photos || []).length} photo${(c.photos || []).length === 1 ? '' : 's'}</div>
+        ${c.notes ? `<div class="small" style="margin-top:6px">${esc(c.notes).slice(0, 160)}</div>` : ''}
+      </div>`).join('') : '<div class="empty">No check-ins yet.</div>'}`;
+  el.querySelectorAll('[data-open]').forEach((c) => c.onclick = () => { location.hash = '#/checkins/' + c.dataset.open; });
+}
+
+// ---------- Form checks ----------
+function fmtTs(sec) {
+  sec = Math.max(0, Number(sec) || 0);
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+function formCheckTitle(fc) {
+  return fc.exercise_name ? fc.exercise_name : 'Form check';
+}
+function bindSeekComments(root, video) {
+  root.querySelectorAll('[data-seek]').forEach((b) => b.onclick = () => {
+    if (!video) return;
+    video.currentTime = Number(b.dataset.seek) || 0;
+    video.play().catch(() => {});
+  });
+}
+function commentsHtml(fc) {
+  if (!(fc.comments || []).length) return '<div class="small muted">No timestamped comments yet.</div>';
+  return `<ol class="ts-list">${fc.comments.map((c) => `<li>
+      <button type="button" class="ghost sm" data-seek="${c.at_sec}">${fmtTs(c.at_sec)}</button>
+      <span>${esc(c.body)}</span>
+    </li>`).join('')}</ol>`;
+}
+function videoPlayer(fc) {
+  return `<video id="fc-video" class="fc-video" controls playsinline preload="metadata" src="${mediaUrl('/form-checks/' + fc.id + '/video')}"></video>`;
+}
+async function bindExercisePicker(root) {
+  const lib = await getLibrary();
+  const list = root.querySelector('#fc-ex-list');
+  if (list) list.innerHTML = lib.map((e) => `<option value="${esc(e.name)}"></option>`).join('');
+  const input = root.querySelector('#fc-ex');
+  const hidden = root.querySelector('#fc-ex-id');
+  if (!input || !hidden) return;
+  const sync = () => {
+    const hit = lib.find((e) => e.name.toLowerCase() === input.value.trim().toLowerCase());
+    hidden.value = hit ? hit.id : '';
+  };
+  input.addEventListener('input', sync);
+  input.addEventListener('change', sync);
+}
+
+function formCheckDetailHtml(fc, isCoach, { showClient } = {}) {
+  return `${showClient ? `<div class="muted small">${esc(fc.client_name)}</div>` : ''}<h2 style="margin-top:0">${esc(formCheckTitle(fc))}</h2>
+    <div class="row small muted"><span>${fmtTime(fc.created_at)}</span>
+      ${fc.duration_sec != null ? `<span>${fmtTs(fc.duration_sec)}</span>` : ''}
+      ${fc.size_bytes != null ? `<span>${(fc.size_bytes / (1024 * 1024)).toFixed(1).replace(/\\.0$/, '')} MB</span>` : ''}
+      ${fc.reviewed ? '<span class="pill ok">Reviewed</span>' : '<span class="pill warn">Unreviewed</span>'}</div>
+    ${fc.notes ? `<p>${esc(fc.notes)}</p>` : ''}
+    ${videoPlayer(fc)}
+    <h3>Comments</h3>${commentsHtml(fc)}
+    ${fc.coach_reply ? `<div class="banner"><b>Professor:</b> ${esc(fc.coach_reply)}</div>` : (!isCoach ? '<div class="small muted">Awaiting coach feedback</div>' : '')}
+    ${isCoach ? `<div class="row" style="margin-top:10px">
+        <button type="button" class="ghost" id="fc-at">Comment at current time</button>
+      </div>
+      <form id="fc-comment" class="row" style="margin-top:8px">
+        <input type="hidden" name="at_sec" id="fc-at-sec">
+        <input name="body" placeholder="Comment at that moment" style="flex:1" required>
+        <button class="sm">Add comment</button></form>
+      <form id="fc-reply" style="margin-top:12px">
+        <label>Overall reply<textarea name="coach_reply" placeholder="Overall notes for the client">${esc(fc.coach_reply)}</textarea></label>
+        <div class="row"><button class="sm">Save reply and mark reviewed</button>
+          ${fc.reviewed ? `<button type="button" class="ghost sm" id="fc-unrev">Mark unreviewed</button>` : ''}
+          <button type="button" class="danger sm" id="fc-del">Delete video</button></div>
+      </form>` : ''}`;
+}
+
+function bindFormCheckDetail(el, fc, isCoach, onSaved) {
+  const video = el.querySelector('#fc-video');
+  bindSeekComments(el, video);
+  const atBtn = el.querySelector('#fc-at');
+  if (atBtn) atBtn.onclick = () => {
+    const t = video ? video.currentTime : 0;
+    el.querySelector('#fc-at-sec').value = String(Math.round(t * 10) / 10);
+    el.querySelector('#fc-comment [name=body]').focus();
+    toast('Commenting at ' + fmtTs(t));
+  };
+  const cf = el.querySelector('#fc-comment');
+  if (cf) cf.addEventListener('submit', run(async (e) => {
+    e.preventDefault();
+    let at = Number(el.querySelector('#fc-at-sec').value);
+    if (!Number.isFinite(at) || at < 0) at = video ? video.currentTime : 0;
+    await api('/form-checks/' + fc.id + '/comments', { method: 'POST', body: { at_sec: at, body: cf.body.value } });
+    toast('Comment added'); onSaved && onSaved();
+  }));
+  const rf = el.querySelector('#fc-reply');
+  if (rf) rf.addEventListener('submit', run(async (e) => {
+    e.preventDefault();
+    await api('/form-checks/' + fc.id + '/reply', { method: 'PUT', body: { ...formData(rf), reviewed: true } });
+    toast('Reply saved'); onSaved && onSaved();
+  }));
+  const un = el.querySelector('#fc-unrev');
+  if (un) un.onclick = run(async () => {
+    await api('/form-checks/' + fc.id + '/reply', { method: 'PUT', body: { reviewed: false } });
+    toast('Marked unreviewed'); onSaved && onSaved();
+  });
+  const del = el.querySelector('#fc-del');
+  if (del) del.onclick = run(async () => {
+    if (!confirm('Delete this form-check video? This frees space on the data disk and cannot be undone.')) return;
+    await api('/form-checks/' + fc.id, { method: 'DELETE' });
+    toast('Video deleted');
+    if (location.hash.startsWith('#/form-checks/')) location.hash = '#/form-checks';
+    else onSaved && onSaved();
+  });
+}
+
+function storagePanel(st) {
+  if (!st) return '';
+  const pct = Math.min(100, Math.round((st.used_bytes / st.budget_bytes) * 100));
+  const warn = pct >= 80;
+  return `<div class="card section ${warn ? 'storage-warn' : ''}"><h2>Storage</h2>
+    <p class="small ${warn ? 'warn-text' : 'muted'}">${esc(st.used_label)} of ${esc(st.budget_label)} used on the 1 GB data disk
+      (uploads ${esc(st.upload_label)}, database ${esc(st.db_label)}). ${esc(st.remaining_label)} free.</p>
+    <div class="bar ${pct >= 90 ? 'over' : ''}"><i style="width:${pct}%"></i></div>
+    <div class="small muted">Photos: ${st.photos.count} · ${esc(st.photos.label)} · Videos: ${st.videos.count} · ${esc(st.videos.label)}</div>
+    <p class="small muted">The disk is 1 GB and also holds the client database. Delete old form-check videos if it fills up. Raising the disk size needs Professor's approval.</p>
+    ${st.videos.items && st.videos.items.length ? `<table class="storage-table"><tr><th>Client</th><th>Video</th><th>Size</th><th></th></tr>
+      ${st.videos.items.map((v) => `<tr>
+        <td>${esc(v.client_name)}</td>
+        <td><a href="#/form-checks/${v.id}">${esc(v.exercise_name || 'Form check')}</a><div class="small muted">${fmtTime(v.created_at)}</div></td>
+        <td>${(v.size_bytes / (1024 * 1024)).toFixed(1).replace(/\\.0$/, '')} MB</td>
+        <td><button type="button" class="danger sm" data-vdel="${v.id}">Delete</button></td>
+      </tr>`).join('')}</table>` : ''}</div>`;
+}
+
+async function viewFormChecks(el, id, isCoach) {
+  const list = await api(`/clients/${id}/form-checks`);
+  el.innerHTML = `${isCoach ? '' : '<h1>Form checks</h1>'}
+    ${!isCoach ? `<div class="card section"><h2>Send a form check</h2><form id="fcf">
+      <label>Video of a set<input type="file" name="video" id="fc-vid" accept="video/*" required></label>
+      <p class="small muted" id="fc-meta">MP4, MOV or WebM. 60 seconds and 50 MB or less.</p>
+      <label>Exercise (optional)<input id="fc-ex" list="fc-ex-list" placeholder="Start typing an exercise" autocomplete="off">
+        <datalist id="fc-ex-list"></datalist>
+        <input type="hidden" name="exercise_id" id="fc-ex-id"></label>
+      <label>Note (optional)<textarea name="notes" placeholder="What should Professor look at?"></textarea></label>
+      <button id="fc-sub">Upload form check</button></form></div>` : ''}
+    ${list.length ? list.map((fc) => `<div class="card section" id="fc-${fc.id}">${formCheckDetailHtml(fc, isCoach)}</div>`).join('')
+      : '<div class="empty">No form checks yet.</div>'}`;
+  const refresh = () => viewFormChecks(el, id, isCoach);
+  if (!isCoach) {
+    await bindExercisePicker(el);
+    const input = el.querySelector('#fc-vid');
+    input.onchange = run(async () => {
+      const f = input.files[0]; const meta = el.querySelector('#fc-meta');
+      if (!f) { meta.textContent = 'MP4, MOV or WebM. 60 seconds and 50 MB or less.'; return; }
+      if (f.size > 50 * 1024 * 1024) { toast('Videos must be 50 MB or less.', true); input.value = ''; return; }
+      const url = URL.createObjectURL(f);
+      const dur = await new Promise((resolve, reject) => {
+        const v = document.createElement('video'); v.preload = 'metadata';
+        v.onloadedmetadata = () => { const d = v.duration; URL.revokeObjectURL(url); resolve(d); };
+        v.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that video')); };
+        v.src = url;
+      });
+      if (dur > 60.5) { toast('Videos must be 60 seconds or less.', true); input.value = ''; meta.textContent = 'That clip is too long.'; return; }
+      meta.textContent = `${f.name} · ${fmtTs(dur)} · ${(f.size / (1024 * 1024)).toFixed(1)} MB`;
+    });
+    el.querySelector('#fcf').addEventListener('submit', run(async (e) => {
+      e.preventDefault();
+      const f = input.files[0]; if (!f) { toast('Choose a video first.', true); return; }
+      if (f.size > 50 * 1024 * 1024) { toast('Videos must be 50 MB or less.', true); return; }
+      const btn = el.querySelector('#fc-sub'); btn.disabled = true; btn.textContent = 'Uploading…';
+      try {
+        const fd = new FormData();
+        fd.append('video', f);
+        const exId = el.querySelector('#fc-ex-id').value;
+        const exName = el.querySelector('#fc-ex').value.trim();
+        if (exId) fd.append('exercise_id', exId);
+        if (exName) fd.append('exercise_name', exName);
+        const notes = el.querySelector('#fcf [name=notes]').value;
+        if (notes) fd.append('notes', notes);
+        await apiUpload(`/clients/${id}/form-checks`, fd);
+        toast('Form check sent to Professor'); refresh();
+      } finally { btn.disabled = false; btn.textContent = 'Upload form check'; }
+    }));
+  }
+  list.forEach((fc) => {
+    const card = el.querySelector('#fc-' + fc.id);
+    if (card) bindFormCheckDetail(card, fc, isCoach, refresh);
+  });
+}
+
+async function coachFormCheckQueue(el, openId) {
+  const [list, storage] = await Promise.all([api('/form-checks'), api('/storage')]);
+  const unreviewed = list.filter((c) => !c.reviewed).length;
+  const bindStorage = () => {
+    el.querySelectorAll('[data-vdel]').forEach((b) => b.onclick = run(async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (!confirm('Delete this form-check video? This cannot be undone.')) return;
+      await api('/form-checks/' + b.dataset.vdel, { method: 'DELETE' });
+      toast('Video deleted');
+      coachFormCheckQueue(el, openId && String(openId) === String(b.dataset.vdel) ? undefined : openId);
+    }));
+  };
+  if (openId) {
+    const fc = list.find((x) => String(x.id) === String(openId)) || await api('/form-checks/' + openId);
+    el.innerHTML = `<a href="#/form-checks" class="small">← All form checks</a>
+      <div class="card section" style="margin-top:12px">${formCheckDetailHtml(fc, true, { showClient: true })}
+      <div class="row" style="margin-top:10px"><a class="small" href="#/client/${fc.client_id}/form-checks">Open ${esc(fc.client_name)}'s form checks</a></div></div>
+      ${storagePanel(storage)}`;
+    bindFormCheckDetail(el, fc, true, () => coachFormCheckQueue(el, fc.id));
+    bindStorage();
+    return;
+  }
+  el.innerHTML = `<div class="row spread section"><div><h1>Form checks</h1>
+      <div class="muted">${unreviewed ? unreviewed + ' waiting for review' : 'All caught up'}</div></div></div>
+    ${list.length ? list.map((fc) => `<div class="card click section" data-open="${fc.id}">
+        <div class="row spread"><b>${esc(fc.client_name)}</b>
+          ${fc.reviewed ? '<span class="pill ok">Reviewed</span>' : '<span class="pill warn">Unreviewed</span>'}</div>
+        <div class="small muted">${fmtTime(fc.created_at)} · ${esc(formCheckTitle(fc))}
+          ${fc.duration_sec != null ? ' · ' + fmtTs(fc.duration_sec) : ''}
+          · ${(fc.comments || []).length} comment${(fc.comments || []).length === 1 ? '' : 's'}</div>
+        ${fc.notes ? `<div class="small" style="margin-top:6px">${esc(fc.notes).slice(0, 160)}</div>` : ''}
+      </div>`).join('') : '<div class="empty">No form checks yet.</div>'}
+    ${storagePanel(storage)}`;
+  el.querySelectorAll('[data-open]').forEach((c) => c.onclick = () => { location.hash = '#/form-checks/' + c.dataset.open; });
+  bindStorage();
+}
+
 // ---------- Journal ----------
+
 async function viewJournal(el, id, isCoach) {
   const entries = await api(`/clients/${id}/journal`);
   const t = entries.find((e) => e.date === today()) || {};
@@ -747,11 +1117,15 @@ async function renderCoach(parts) {
   const section = parts[0] || 'clients';
   const nav = `<a href="#/clients" class="${section === 'clients' ? 'active' : ''}">Clients</a>
     <a href="#/members" class="${section === 'members' ? 'active' : ''}">New members${me.pending_members ? `<span class="badge">${me.pending_members}</span>` : ''}</a>
+    <a href="#/checkins" class="${section === 'checkins' ? 'active' : ''}">Check-ins${me.unreviewed_checkins ? `<span class="badge">${me.unreviewed_checkins}</span>` : ''}</a>
+    <a href="#/form-checks" class="${section === 'form-checks' ? 'active' : ''}">Form checks${me.unreviewed_form_checks ? `<span class="badge">${me.unreviewed_form_checks}</span>` : ''}</a>
     <a href="#/inbox" class="${section === 'inbox' ? 'active' : ''}">Inbox${me.unread ? `<span class="badge">${me.unread}</span>` : ''}</a>`;
   const main = shell(nav, SPIN);
   if (section === 'client' && parts[1]) return coachClient(main, Number(parts[1]), parts[2] || 'overview');
   if (section === 'inbox') return coachInbox(main);
   if (section === 'members') return coachMembers(main);
+  if (section === 'checkins') return coachCheckinQueue(main, parts[1]);
+  if (section === 'form-checks') return coachFormCheckQueue(main, parts[1]);
   return coachRoster(main);
 }
 async function coachRoster(el) {
@@ -794,7 +1168,7 @@ async function coachClient(el, id, tab) {
     <div id="tab"></div>`;
   const t = el.querySelector('#tab');
   const views = { overview: coachOverview, profile: viewProfile, progress: viewProgress, program: viewProgram, nutrition: viewNutrition,
-    checkins: viewCheckins, journal: viewJournal, messages: viewMessages, habits: coachHabits,
+    checkins: viewCheckins, 'form-checks': viewFormChecks, journal: viewJournal, messages: viewMessages, habits: coachHabits,
     workouts: (e, cid) => viewWorkout(e, cid, true, []) };
   const view = views[tab] || coachOverview;
   await (view === coachOverview ? coachOverview(t, id, true, o) : view(t, id, true));

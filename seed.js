@@ -119,6 +119,8 @@ function removeRetiredDemoClients() {
   for (const r of rows) {
     const photos = db.prepare('SELECT cp.filename FROM checkin_photos cp JOIN checkins c ON c.id = cp.checkin_id WHERE c.client_id = ?').all(r.id);
     for (const p of photos) fs.rmSync(path.join(S.UPLOAD_DIR, p.filename), { force: true });
+    const videos = db.prepare('SELECT filename FROM form_checks WHERE client_id = ?').all(r.id);
+    for (const v of videos) fs.rmSync(path.join(S.UPLOAD_DIR, v.filename), { force: true });
     db.prepare('DELETE FROM users WHERE id = ?').run(r.id);
   }
   if (rows.length) console.log(`[seed] Removed ${rows.length} retired demo client(s).`);
@@ -147,7 +149,7 @@ function migrateCoachEmail() {
 
 function resetAndSeed() {
   db.exec('PRAGMA foreign_keys = OFF');
-  for (const t of ['trophy_awards', 'workout_sets', 'workouts', 'habit_logs', 'habits', 'meta', 'checkin_photos', 'checkins', 'journal_entries', 'messages', 'water_logs', 'food_logs', 'nutrition_targets',
+  for (const t of ['trophy_awards', 'workout_sets', 'workouts', 'habit_logs', 'habits', 'meta', 'form_check_comments', 'form_checks', 'checkin_photos', 'checkins', 'journal_entries', 'messages', 'water_logs', 'food_logs', 'nutrition_targets',
     'exercises', 'program_days', 'programs', 'measurements', 'goals', 'profiles', 'sessions', 'users']) db.exec(`DELETE FROM ${t}`);
   db.exec("DELETE FROM sqlite_sequence");
   db.exec('PRAGMA foreign_keys = ON');

@@ -4,9 +4,9 @@ Coach + client portal for Pantheon Fitness. The coach ("Professor") manages clie
 
 ## Features
 - **Coach view:** client roster, in-depth client profiles (with private coach notes), goals, programs (draft / active / archived),
-  nutrition targets, check-in review with progress photos and feedback, journal comments, messaging, client login management.
+  nutrition targets, a weekly check-in queue (weight trend, progress photos, replies, unreviewed badge), form-check video review with timestamped comments, a storage readout, journal comments, messaging, client login management.
 - **Client view:** dashboard, goals & progress charts (weight / body fat), active program, food + water logging against targets,
-  weekly check-ins with progress photos, a daily fitness journal, and messaging with Professor.
+  weekly check-ins with progress photos, a weight trend and then-vs-now photo compare, form-check video uploads, a daily fitness journal, and messaging with Professor.
 - **Join page (`/#/join`):** public new-member application (name, email, password, age, height, weight, goal, experience, days/week).
   Applicants are *pending* and only see a "Professor will review your application" screen until the coach approves them under **New members**.
   Protected by validation, a unique email, a honeypot field, a per-IP rate limit (`SIGNUP_RATE_LIMIT`, default 5/hour) and scrypt-hashed passwords.
@@ -72,7 +72,7 @@ Schema changes are applied automatically on start (new tables / columns only), s
 | `PORT` | Port to listen on (default 3000) |
 | `NODE_ENV` | `production` hides the dev quick-login and requires the seed password from env |
 | `DB_PATH` | SQLite file (default `./data/pantheon.db`) |
-| `UPLOAD_DIR` | Progress-photo folder (default `./uploads`) |
+| `UPLOAD_DIR` | Photo and form-check video folder (default: `uploads` next to the SQLite file, so `/var/data/uploads` when `DB_PATH` is `/var/data/pantheon.db`) |
 | `SEED_COACH_PASSWORD` | Coach password used when seeding an empty DB |
 | `SIGNUP_RATE_LIMIT` | Max sign-ups per IP per hour (default 5) |
 | `SEED_AMARI_PASSWORD` | Optional. Otherwise the coach creates Amari's login from his Profile tab |
@@ -82,5 +82,4 @@ Clients can sign in with their email or, if one is set, a username (matched case
 Seeded logins: `kiel@pantheonfitness.net` (in development the password is `Apollo2020`, or `SEED_COACH_PASSWORD` if that is set) and Amari at `amari@pantheon.example` or username `THEGOAT` (no password until the coach sets one).
 
 ## Deploy (Render)
-`render.yaml` describes a free Node web service (health check `/api/health`). On the free plan the disk is ephemeral: data and photos reset when the service restarts or redeploys.
-For real client data, use a paid instance with a persistent disk and point `DB_PATH` / `UPLOAD_DIR` at it.
+`render.yaml` describes a Node web service (health check `/api/health`). Live production uses a paid instance with a 1 GB persistent disk at `/var/data` (`DB_PATH=/var/data/pantheon.db`). Uploads go in the same directory (`/var/data/uploads`) so they survive deploys. Photos are capped at 5 MB each (3 per check-in) and form-check videos at 60 seconds / 50 MB. The coach dashboard shows disk use and can delete old videos. Do not raise the disk size without Professor's approval.
