@@ -191,6 +191,31 @@ CREATE INDEX IF NOT EXISTS idx_form_checks_review ON form_checks(reviewed_at, cr
 CREATE INDEX IF NOT EXISTS idx_form_check_comments ON form_check_comments(form_check_id, at_sec);
 `);
 
+// v7: Form Forge (beta) analysis of a form-check clip. Coach-only; drafts never reach a client until the coach accepts them.
+db.exec(`
+CREATE TABLE IF NOT EXISTS form_check_analyses (
+  form_check_id INTEGER PRIMARY KEY REFERENCES form_checks(id) ON DELETE CASCADE,
+  exercise_id TEXT NOT NULL,
+  headline TEXT,
+  tool_version TEXT,
+  summary_json TEXT NOT NULL,
+  created_by INTEGER REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS form_check_drafts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  form_check_id INTEGER NOT NULL REFERENCES form_checks(id) ON DELETE CASCADE,
+  at_sec REAL NOT NULL,
+  rep INTEGER,
+  severity TEXT,
+  text TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','accepted','dismissed')),
+  comment_id INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_form_check_drafts ON form_check_drafts(form_check_id, status, at_sec);
+`);
+
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);

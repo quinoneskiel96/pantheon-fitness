@@ -9,3 +9,6 @@ SEEDED_LOGINS.md
 PUBLIC_LINK_STATUS.md
 PRODUCTION_LOGINS.md
 .env
+
+form-tracker/vendor/
+form-tracker/test/

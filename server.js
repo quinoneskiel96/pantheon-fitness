@@ -9,6 +9,7 @@ const F = require('./features');
 const R = require('./rewards');
 const Referral = require('./referral-source');
 const FC = require('./form-checks');
+const FF = require('./form-forge');
 const media = require('./media');
 const { DB_PATH } = require('./db');
 const { seedIfEmpty, removeRetiredDemoClients, migrateCoachEmail, COACH_EMAIL, DEV_PASSWORDS } = require('./seed');
@@ -79,6 +80,7 @@ function auth(req, res, next) {
   }
   next();
 }
+const wrapAsync = (fn) => (req, res, next) => { Promise.resolve().then(() => fn(req, res)).then((out) => { if (out !== undefined && !res.headersSent) res.json(out); }).catch(next); };
 const wrap = (fn) => (req, res, next) => {
   try { const out = fn(req, res); if (out !== undefined && !res.headersSent) res.json(out); } catch (e) { next(e); }
 };
@@ -114,7 +116,8 @@ api.post('/auth/password', auth, wrap((req) => { S.changePassword(req.user, req.
 api.get('/me', auth, wrap((req) => ({ user: S.publicUser(req.user), unread: S.unreadCount(req.user),
   pending_members: req.user.role === 'coach' ? F.listApplications(req.user).length : 0,
   unreviewed_checkins: req.user.role === 'coach' ? S.unreviewedCheckinCount(req.user) : 0,
-  unreviewed_form_checks: req.user.role === 'coach' ? FC.unreviewedFormCheckCount(req.user) : 0 })));
+  unreviewed_form_checks: req.user.role === 'coach' ? FC.unreviewedFormCheckCount(req.user) : 0,
+  features: FF.featuresFor(req.user) })));
 api.post('/signup', signupLimiter, wrap((req) => F.signup(req.body || {})));
 
 // coach: new member applications
@@ -211,6 +214,16 @@ api.put('/form-checks/:id/reply', auth, wrap((req) => FC.formCheckReply(req.user
 api.delete('/form-checks/:id', auth, wrap((req) => FC.deleteFormCheck(req.user, req.params.id)));
 api.get('/storage', auth, wrap((req) => FC.coachStorage(req.user)));
 
+// Form Forge (beta): coach-only and behind a feature flag. Anyone else gets 404.
+api.get('/form-tracker/status', auth, wrap((req) => FF.status(req.user)));
+api.put('/form-tracker/setting', auth, wrap((req) => FF.setEnabled(req.user, !!(req.body || {}).enabled)));
+api.post('/form-tracker/session', auth, (req, res, next) => { try { res.json(FF.startSession(req.user, req.token, req, res)); } catch (e) { next(e); } });
+api.get('/form-tracker/draft-counts', auth, wrap((req) => FF.draftCounts(req.user)));
+api.get('/form-checks/:id/analysis', auth, wrap((req) => FF.getAnalysis(req.user, req.params.id)));
+api.post('/form-checks/:id/analysis', auth, wrapAsync((req) => FF.saveAnalysis(req.user, req.params.id, req.body || {})));
+api.post('/form-check-drafts/:did/accept', auth, wrap((req) => FF.acceptDraft(req.user, req.params.did, req.body || {})));
+api.post('/form-check-drafts/:did/dismiss', auth, wrap((req) => FF.dismissDraft(req.user, req.params.did)));
+
 api.get('/clients/:id/journal', auth, wrap((req) => S.listJournal(req.user, req.params.id)));
 api.put('/clients/:id/journal/:date', auth, wrap((req) => S.saveJournal(req.user, req.params.id, req.params.date, req.body)));
 api.put('/journal/:jid/comment', auth, wrap((req) => S.journalComment(req.user, req.params.jid, req.body)));
@@ -218,6 +231,8 @@ api.put('/journal/:jid/comment', auth, wrap((req) => S.journalComment(req.user, 
 api.use((req, res) => res.status(404).json({ error: 'Not found' }));
 app.use('/api', api);
 
+// Form Forge assets: never in public/. Served only to a signed-in coach with the flag on; test clips are not part of this folder.
+app.use('/form-tracker', FF.assetGate, express.static(FF.DIR, { index: 'index.html', dotfiles: 'deny', setHeaders: FF.assetHeaders }));
 app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: PROD ? '1h' : 0, index: 'index.html',
   setHeaders: (res, file) => { if (/\.(html|webmanifest)$/.test(file)) res.setHeader('Cache-Control', 'no-cache'); },

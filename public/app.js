@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const $app = document.getElementById('app');
-const state = { token: localStorage.getItem('pf_token'), user: null, config: { demoLogins: [] }, charts: [] };
+const state = { token: localStorage.getItem('pf_token'), user: null, config: { demoLogins: [] }, charts: [], features: {}, cleanups: [] };
 
 // ---------- helpers ----------
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -63,7 +63,7 @@ function mediaUrl(path) {
   return '/api' + path + (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(state.token || '');
 }
 const run = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
-function destroyCharts() { state.charts.forEach((c) => c.destroy()); state.charts = []; if (state.ticker) { clearInterval(state.ticker); state.ticker = null; } }
+function destroyCharts() { state.cleanups.forEach((f) => { try { f(); } catch { /* ignore */ } }); state.cleanups = []; state.charts.forEach((c) => c.destroy()); state.charts = []; if (state.ticker) { clearInterval(state.ticker); state.ticker = null; } }
 function chart(canvas, cfg) {
   if (!window.Chart || !canvas) return;
   Chart.defaults.color = '#bcb4a6'; Chart.defaults.borderColor = 'rgba(241,235,224,.08)';
@@ -877,6 +877,7 @@ function formCheckDetailHtml(fc, isCoach, { showClient } = {}) {
     ${fc.notes ? `<p>${esc(fc.notes)}</p>` : ''}
     ${videoPlayer(fc)}
     <h3>Comments</h3>${commentsHtml(fc)}
+    ${isCoach && state.features.form_tracker ? `<div class="ff-box card-inner" data-ffbox="${fc.id}"></div>` : ''}
     ${fc.coach_reply ? `<div class="banner"><b>Professor:</b> ${esc(fc.coach_reply)}</div>` : (!isCoach ? '<div class="small muted">Awaiting coach feedback</div>' : '')}
     ${isCoach ? `<div class="row" style="margin-top:10px">
         <button type="button" class="ghost" id="fc-at">Comment at current time</button>
@@ -896,6 +897,8 @@ function formCheckDetailHtml(fc, isCoach, { showClient } = {}) {
 function bindFormCheckDetail(el, fc, isCoach, onSaved) {
   const video = el.querySelector('#fc-video');
   bindSeekComments(el, video);
+  const ffBox = el.querySelector('[data-ffbox]');
+  if (ffBox && isCoach && state.features.form_tracker) bindFormForgeBox(ffBox, fc, video, onSaved);
   const atBtn = el.querySelector('#fc-at');
   if (atBtn) atBtn.onclick = () => {
     const t = video ? video.currentTime : 0;
@@ -1007,8 +1010,124 @@ async function viewFormChecks(el, id, isCoach) {
   });
 }
 
+// ---------- Form Forge (beta, coach only) ----------
+const FF_EXERCISE = (id) => (/goblet/.test(id || '') ? 'goblet_squat' : /split-squat/.test(id || '') ? 'split_squat' : /glute-bridge/.test(id || '') ? 'glute_bridge' : null);
+const FF_ORIGIN = location.origin;
+async function ffIframe(host, { height = '80vh' } = {}) {
+  const sess = await api('/form-tracker/session', { method: 'POST' });
+  const frame = document.createElement('iframe');
+  frame.className = 'ff-frame'; frame.style.height = height;
+  frame.setAttribute('allow', 'camera'); frame.setAttribute('title', 'Form Forge');
+  frame.src = sess.url;
+  host.appendChild(frame);
+  return frame;
+}
+function ffListen(frame, handlers) {
+  const fn = (e) => {
+    if (e.origin !== FF_ORIGIN || e.source !== frame.contentWindow) return;
+    const m = e.data || {};
+    if (m.type === 'pantheon.formcheck.ready' && handlers.ready) handlers.ready();
+    if (m.type === 'pantheon.formcheck.summary' && handlers.summary) handlers.summary(m.summary);
+  };
+  window.addEventListener('message', fn);
+  state.cleanups.push(() => window.removeEventListener('message', fn));
+  return () => window.removeEventListener('message', fn);
+}
+function ffAnalysisHtml(a, drafts) {
+  const pending = drafts.filter((d) => d.status === 'draft');
+  const done = drafts.filter((d) => d.status !== 'draft');
+  const tot = a && a.totals;
+  const repRows = a && a.reps && a.reps.length ? `<details><summary class="small muted">Rep table</summary><table class="ff-reps"><tr><th>Rep</th><th>Time</th><th>Flags</th></tr>
+    ${a.reps.map((r) => `<tr><td>${esc(r.n)}</td><td><button type="button" class="ghost sm" data-seek="${esc(r.bottomSec ?? r.startSec)}">${fmtTs(r.startSec)}–${fmtTs(r.endSec)}</button></td>
+      <td>${(r.faults || []).concat(r.tips || []).map((f) => `<span class="pill ${f.severity === 'info' || !f.severity ? '' : 'warn'}">${esc(f.cue)}</span>`).join(' ') || '<span class="pill ok">clean</span>'}</td></tr>`).join('')}</table></details>` : '';
+  return `${a ? `<div class="small"><b>${esc(a.headline || 'Form Forge analysis')}</b></div>
+      <div class="small muted">Auto-detected (2D pose estimate), coach to confirm. Tool v${esc(a.tool_version || '?')} · ${fmtTime(a.created_at)}${tot ? ` · ${esc(tot.partialAttempts || 0)} partial attempt${tot.partialAttempts === 1 ? '' : 's'}` : ''}</div>${repRows}` : '<div class="small muted">No Form Forge analysis for this clip yet.</div>'}
+    ${pending.length ? `<h4>Draft comments <span class="small muted">(clients cannot see these until you accept them)</span></h4>
+      <ul class="ff-drafts">${pending.map((d) => `<li data-draft="${d.id}">
+        <button type="button" class="ghost sm" data-seek="${d.at_sec}">${fmtTs(d.at_sec)}</button>
+        <input value="${esc(d.text)}" data-dtext maxlength="300" aria-label="Draft comment">
+        <span class="pill ${d.severity === 'warn' ? 'warn' : ''}">${esc(d.severity)}</span>
+        <button type="button" class="sm" data-daccept>Accept</button>
+        <button type="button" class="ghost sm" data-ddismiss>Dismiss</button></li>`).join('')}</ul>` : (a ? '<div class="small muted">No pending drafts.</div>' : '')}
+    ${done.length ? `<div class="small muted">${done.filter((d) => d.status === 'accepted').length} accepted · ${done.filter((d) => d.status === 'dismissed').length} dismissed</div>` : ''}`;
+}
+async function bindFormForgeBox(box, fc, video, onSaved) {
+  const draw = async () => {
+    const { analysis, drafts } = await api(`/form-checks/${fc.id}/analysis`);
+    box.innerHTML = `<h3>Form Forge <span class="pill gold">beta</span></h3>
+      <div id="ff-body-${fc.id}">${ffAnalysisHtml(analysis, drafts)}</div>
+      <div class="row" style="margin:8px 0"><button type="button" class="ghost sm" data-ffrun>${analysis ? 'Re-analyze this clip' : 'Analyze this clip'}</button>
+        <label class="ghost sm btn-like">Import summary JSON<input type="file" accept="application/json,.json" data-ffimport hidden></label></div>
+      <div data-ffslot></div><div data-ffbar></div>`;
+    bindSeekComments(box, video);
+    box.querySelectorAll('[data-draft]').forEach((li) => {
+      const id = li.dataset.draft;
+      li.querySelector('[data-daccept]').onclick = run(async () => {
+        await api(`/form-check-drafts/${id}/accept`, { method: 'POST', body: { text: li.querySelector('[data-dtext]').value } });
+        toast('Comment added for the client'); onSaved && onSaved();
+      });
+      li.querySelector('[data-ddismiss]').onclick = run(async () => { await api(`/form-check-drafts/${id}/dismiss`, { method: 'POST' }); await draw(); });
+    });
+    const save = async (summary) => {
+      const r = await api(`/form-checks/${fc.id}/analysis`, { method: 'POST', body: { summary } });
+      toast(`${r.drafts.filter((d) => d.status === 'draft').length} draft comments ready to review`); await draw();
+    };
+    box.querySelector('[data-ffimport]').onchange = run(async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      if (f.size > 300000) throw new Error('That file is too large to be a Form Forge summary.');
+      await save(JSON.parse(await f.text()));
+    });
+    box.querySelector('[data-ffrun]').onclick = run(async (e) => {
+      const btn = e.currentTarget; btn.disabled = true;
+      const slot = box.querySelector('[data-ffslot]'); slot.innerHTML = '<p class="small muted">Loading Form Forge. The clip is analyzed on this device; nothing is uploaded.</p>';
+      const frame = await ffIframe(slot, { height: '90vh' });
+      const bar = box.querySelector('[data-ffbar]');
+      ffListen(frame, {
+        ready: run(async () => {
+          const r = await fetch(`/api/form-checks/${fc.id}/video`, { headers: { Authorization: 'Bearer ' + state.token } });
+          if (!r.ok) throw new Error('Could not load the clip');
+          frame.contentWindow.postMessage({ type: 'pantheon.formcheck.loadClip', blob: await r.blob(), fileName: `form-check-${fc.id}`, clipId: 'fc-' + fc.id, exercise: FF_EXERCISE(fc.exercise_id) }, FF_ORIGIN);
+        }),
+        summary: (summary) => {
+          bar.innerHTML = `<div class="banner">Analysis finished: ${esc(summary.totals ? summary.totals.reps : 0)} reps, ${esc(summary.totals ? summary.totals.faults : 0)} faults.
+            <button type="button" class="sm" data-ffsave>Save as draft comments</button></div>`;
+          bar.querySelector('[data-ffsave]').onclick = run(async () => { await save(summary); });
+        },
+      });
+    });
+  };
+  await draw();
+}
+
+async function coachFormForge(el) {
+  el.innerHTML = `<div class="row spread section"><div><h1>Form Forge <span class="pill gold">beta</span></h1>
+    <div class="muted">On-device pose tracking. Video never leaves this phone or laptop. Coaching aid, not medical advice.</div></div></div>
+    <div class="card section"><p class="small">Run a live set or analyze a clip here. To turn a clip&rsquo;s analysis into draft comments, open that clip under <a href="#/form-checks">Form checks</a> and use <b>Analyze this clip</b>, or attach a finished summary below.</p>
+    <div id="ff-host"></div><div id="ff-bar"></div></div>`;
+  const frame = await ffIframe(el.querySelector('#ff-host'), { height: '90vh' });
+  const bar = el.querySelector('#ff-bar');
+  const list = await api('/form-checks');
+  ffListen(frame, {
+    summary: (summary) => {
+      const upload = summary.source && summary.source.mode === 'upload';
+      bar.innerHTML = `<div class="banner"><b>Set finished:</b> ${esc(summary.totals ? summary.totals.reps : 0)} reps, ${esc(summary.totals ? summary.totals.faults : 0)} faults.
+        ${upload && list.length ? `<div class="row" style="margin-top:8px"><label style="margin:0">Attach to form check
+          <select id="ff-target">${list.map((f) => `<option value="${f.id}">${esc(f.client_name)} · ${esc(formCheckTitle(f))} · ${fmtTime(f.created_at)}</option>`).join('')}</select></label>
+          <button type="button" class="sm" id="ff-attach">Save as draft comments</button></div>`
+          : '<div class="small muted">Live-camera sets have no clip to attach to. Use <b>Download JSON</b> in the tool if you want to keep it.</div>'}</div>`;
+      const btn = bar.querySelector('#ff-attach');
+      if (btn) btn.onclick = run(async () => {
+        const id = bar.querySelector('#ff-target').value;
+        await api(`/form-checks/${id}/analysis`, { method: 'POST', body: { summary } });
+        toast('Draft comments saved. Review them on that form check.'); location.hash = '#/form-checks/' + id;
+      });
+    },
+  });
+}
+
 async function coachFormCheckQueue(el, openId) {
   const [list, storage] = await Promise.all([api('/form-checks'), api('/storage')]);
+  const draftCounts = state.features.form_tracker ? await api('/form-tracker/draft-counts').catch(() => ({})) : {};
   const unreviewed = list.filter((c) => !c.reviewed).length;
   const bindStorage = () => {
     el.querySelectorAll('[data-vdel]').forEach((b) => b.onclick = run(async (e) => {
@@ -1033,7 +1152,8 @@ async function coachFormCheckQueue(el, openId) {
       <div class="muted">${unreviewed ? unreviewed + ' waiting for review' : 'All caught up'}</div></div></div>
     ${list.length ? list.map((fc) => `<div class="card click section" data-open="${fc.id}">
         <div class="row spread"><b>${esc(fc.client_name)}</b>
-          ${fc.reviewed ? '<span class="pill ok">Reviewed</span>' : '<span class="pill warn">Unreviewed</span>'}</div>
+          <span class="row">${draftCounts[fc.id] ? `<span class="pill gold">${draftCounts[fc.id]} draft${draftCounts[fc.id] === 1 ? '' : 's'}</span>` : ''}
+          ${fc.reviewed ? '<span class="pill ok">Reviewed</span>' : '<span class="pill warn">Unreviewed</span>'}</span></div>
         <div class="small muted">${fmtTime(fc.created_at)} · ${esc(formCheckTitle(fc))}
           ${fc.duration_sec != null ? ' · ' + fmtTs(fc.duration_sec) : ''}
           · ${(fc.comments || []).length} comment${(fc.comments || []).length === 1 ? '' : 's'}</div>
@@ -1120,7 +1240,10 @@ async function renderCoach(parts) {
     <a href="#/checkins" class="${section === 'checkins' ? 'active' : ''}">Check-ins${me.unreviewed_checkins ? `<span class="badge">${me.unreviewed_checkins}</span>` : ''}</a>
     <a href="#/form-checks" class="${section === 'form-checks' ? 'active' : ''}">Form checks${me.unreviewed_form_checks ? `<span class="badge">${me.unreviewed_form_checks}</span>` : ''}</a>
     <a href="#/inbox" class="${section === 'inbox' ? 'active' : ''}">Inbox${me.unread ? `<span class="badge">${me.unread}</span>` : ''}</a>`;
-  const main = shell(nav, SPIN);
+  state.features = me.features || {};
+  const navFF = state.features.form_tracker ? `<a href="#/form-forge" class="${section === 'form-forge' ? 'active' : ''}">Form Forge <span class="pill gold">beta</span></a>` : '';
+  const main = shell(nav + navFF, SPIN);
+  if (section === 'form-forge' && state.features.form_tracker) return coachFormForge(main);
   if (section === 'client' && parts[1]) return coachClient(main, Number(parts[1]), parts[2] || 'overview');
   if (section === 'inbox') return coachInbox(main);
   if (section === 'members') return coachMembers(main);
@@ -1137,9 +1260,20 @@ async function coachRoster(el) {
     <span class="muted">${c.last_checkin ? 'Check-in ' + fmtDate(c.last_checkin) : 'No check-ins yet'}</span>${c.has_login ? '' : '<span class="pill warn">No login</span>'}</div>
     <div class="row small" style="margin-top:6px">${c.habits && c.habits.total ? `<span class="pill ${pctClass(c.habits.pct7)}">Habits 7d ${c.habits.pct7 ?? '–'}%</span><span class="muted">30d ${c.habits.pct30 ?? '–'}% · today ${c.habits.done_today}/${c.habits.total}</span>` : '<span class="muted">No habits assigned</span>'}
     <span class="muted">${c.last_workout ? 'Last workout ' + fmtDate(c.last_workout.slice(0, 10)) + ` · ${c.workouts_7d} this week` : 'No logged workouts'}</span></div></div>`;
-  el.innerHTML = `<div class="row spread section"><div><h1>Clients</h1><div class="muted">Signed in as <span class="gold">${esc(state.user.display_name)}</span></div></div><button id="addC">Add client</button></div>
+  el.innerHTML = `<div class="row spread section"><div><h1>Clients</h1><div class="muted">Signed in as <span class="gold">${esc(state.user.display_name)}</span></div></div><span class="row">${state.features && state.features.form_tracker ? '<a class="btn ghost" href="#/form-forge" style="text-decoration:none">Form Forge (beta)</a>' : ''}<button id="addC">Add client</button></span></div>
     ${colonnade()}<div class="grid g3">${clients.map(card).join('') || '<div class="empty">No clients yet.</div>'}</div>`;
   el.querySelectorAll('[data-open]').forEach((c) => c.onclick = () => { location.hash = `#/client/${c.dataset.open}/overview`; });
+  const feat = state.features || {};
+  const betaCard = document.createElement('div'); betaCard.className = 'card section'; betaCard.style.marginTop = '24px';
+  betaCard.innerHTML = `<h2>Beta features <span class="small muted">(only you can see this)</span></h2>
+    <label class="row" style="color:var(--text)"><input type="checkbox" id="ffToggle" ${feat.form_tracker ? 'checked' : ''} ${feat.form_tracker_env ? 'disabled' : ''}>
+      Form Forge, the on-device form tracker${feat.form_tracker_env ? ' (turned on by the server)' : ''}</label>
+    <p class="small muted">Clients never see this. When on, it appears in your menu and on each form-check clip.</p>`;
+  el.appendChild(betaCard);
+  betaCard.querySelector('#ffToggle').onchange = run(async (e) => {
+    await api('/form-tracker/setting', { method: 'PUT', body: { enabled: e.target.checked } });
+    toast(e.target.checked ? 'Form Forge turned on for your account' : 'Form Forge turned off'); render();
+  });
   el.querySelector('#addC').onclick = () => modal(`<h2>Add client</h2><form class="grid g2" style="gap:0 12px">
     <label>Name<input name="name" required></label><label>Email<input name="email" type="email" required></label>
     <label>Username (optional)<input name="username" type="text" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" placeholder="Letters, numbers, underscore"></label><label>Temporary password (optional, 8+)<input name="password" type="text" minlength="8"></label>

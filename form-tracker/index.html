@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1014">
+  <title>Form Forge · Pantheon Fitness</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230e1014'/%3E%3Cpath d='M14 46h36M18 46V22l14-8 14 8v24M26 46V28M38 46V28' stroke='%23d9a441' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><path d="M10 50h44M16 50V24l16-9 16 9v26M25 50V30M39 50V30M32 50V30" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><strong>Form Forge</strong><span>Pantheon Fitness · prototype</span></div>
+    </div>
+    <div id="modelStatus" class="chip chip-wait" role="status">Loading pose model…</div>
+  </header>
+
+  <main class="layout">
+    <!-- ================= controls ================= -->
+    <section class="card controls" aria-labelledby="h-setup">
+      <h2 id="h-setup">1 · Set up</h2>
+      <div class="row">
+        <label>Exercise
+          <select id="exercise"></select>
+        </label>
+        <label>Camera view
+          <select id="view"></select>
+        </label>
+      </div>
+      <div id="viewNote" class="note" aria-live="polite"></div>
+
+      <div class="tabs" role="tablist" aria-label="Video source">
+        <button role="tab" id="tabLive" aria-selected="true" class="tab active">Live camera</button>
+        <button role="tab" id="tabUpload" aria-selected="false" class="tab">Upload a video</button>
+      </div>
+
+      <!-- live -->
+      <div id="panelLive" class="panel">
+        <div class="btnrow">
+          <button id="btnCamera" class="btn primary" disabled>Start camera</button>
+          <button id="btnFlip" class="btn" disabled title="Switch front/back camera">Flip camera</button>
+        </div>
+        <div class="btnrow">
+          <button id="btnSetStart" class="btn gold" disabled>Start set (3 s countdown)</button>
+          <button id="btnSetEnd" class="btn" disabled>End set &amp; summarize</button>
+        </div>
+        <p class="hint">Tip: prop your phone against something at hip height, tap <em>Start set</em>, then step into position.</p>
+      </div>
+
+      <!-- upload -->
+      <div id="panelUpload" class="panel" hidden>
+        <label class="file">
+          <span>Choose a client clip (MP4 / MOV / WebM)</span>
+          <input id="file" type="file" accept="video/*">
+        </label>
+        <div class="row">
+          <label>Analysis speed
+            <select id="speed">
+              <option value="0.5">0.5× (slow phones)</option>
+              <option value="1" selected>1× (recommended)</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+        </div>
+        <div class="btnrow">
+          <button id="btnAnalyze" class="btn gold" disabled>Analyze clip</button>
+          <button id="btnStopAnalyze" class="btn" disabled>Stop &amp; summarize</button>
+        </div>
+        <p class="hint">The video stays on this device — nothing is uploaded.</p>
+      </div>
+
+      <details class="opts">
+        <summary>Options</summary>
+        <label class="check"><input type="checkbox" id="optVoice"> Speak coaching cues (live &amp; upload)</label>
+        <label class="check"><input type="checkbox" id="optSkeleton" checked> Show skeleton overlay</label>
+        <label>Client / clip ID for the summary (optional)
+          <input type="text" id="clipId" maxlength="64" placeholder="e.g. review-queue clip id" autocomplete="off">
+        </label>
+      </details>
+      <details class="opts">
+        <summary>Current thresholds (edit <code>js/config.js</code> to tune)</summary>
+        <pre id="cfgDump" class="cfg"></pre>
+      </details>
+    </section>
+
+    <!-- ================= stage ================= -->
+    <section class="stage-wrap" aria-labelledby="h-live">
+      <h2 id="h-live" class="sr-only">Live view</h2>
+      <div id="stage" class="stage empty">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div id="placeholder" class="placeholder">
+          <div>
+            <strong>Start the camera or upload a clip</strong>
+            <span>Pose tracking runs in your browser. Whole body in frame, good light, fitted clothing.</span>
+          </div>
+        </div>
+        <div id="hud" class="hud" hidden>
+          <div class="hud-reps"><b id="repCount">0</b><small>reps</small></div>
+          <div class="hud-state"><span id="phase">ready</span></div>
+        </div>
+        <div id="countdown" class="countdown" hidden></div>
+        <div id="cue" class="cue" role="status" aria-live="assertive" hidden></div>
+      </div>
+      <div id="metrics" class="metrics" aria-label="Live measurements"></div>
+      <div class="status-line" id="statusLine" aria-live="polite">Pick an exercise, then start the camera or upload a clip.</div>
+    </section>
+
+    <!-- ================= log + summary ================= -->
+    <section class="card log" aria-labelledby="h-log">
+      <h2 id="h-log">2 · Coaching log</h2>
+      <ol id="faultLog" class="faultlog"><li class="muted">Cues and counted faults appear here during the set.</li></ol>
+    </section>
+
+    <section id="summarySection" class="card summary" aria-labelledby="h-sum" hidden>
+      <h2 id="h-sum">3 · Set summary</h2>
+      <div id="sumCards" class="sumcards"></div>
+      <div class="tablewrap"><table id="repTable" class="reptable"></table></div>
+      <h3>Faults &amp; notes</h3>
+      <ul id="sumFaults" class="sumfaults"></ul>
+      <div class="btnrow">
+        <button id="btnDownload" class="btn gold">Download JSON for coach review</button>
+        <button id="btnCopy" class="btn">Copy JSON</button>
+        <button id="btnNewSet" class="btn">New set</button>
+      </div>
+      <details class="opts"><summary>View JSON</summary><pre id="jsonView" class="cfg"></pre></details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><strong>Coaching aid, not medical advice.</strong> Automated pose estimation is approximate and can be wrong; no results are promised. Stop if you feel pain and talk to your coach or a medical professional.</p>
+    <p>Video is analyzed on your device and is never uploaded by this tool. © Pantheon Fitness · Form Forge prototype v<span id="ver"></span></p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

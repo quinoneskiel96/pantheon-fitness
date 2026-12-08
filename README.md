@@ -83,3 +83,15 @@ Seeded logins: `kiel@pantheonfitness.net` (in development the password is `Apoll
 
 ## Deploy (Render)
 `render.yaml` describes a Node web service (health check `/api/health`). Live production uses a paid instance with a 1 GB persistent disk at `/var/data` (`DB_PATH=/var/data/pantheon.db`). Uploads go in the same directory (`/var/data/uploads`) so they survive deploys. Photos are capped at 5 MB each (3 per check-in) and form-check videos at 60 seconds / 50 MB. The coach dashboard shows disk use and can delete old videos. Do not raise the disk size without Professor's approval.
+
+## Form Forge (beta, coach only)
+
+Hephaestus's on-device form tracker (MediaPipe Pose in the browser; goblet squat, split squat, glute bridge). Source of truth for the tool: `form-tracker/` (the app's copy of his prototype with two small additions in `js/app.js`: the `?vendor=1` self-host switch and the host-app `loadClip` message). His test clips and tests are **not** in this repo.
+
+- **Flag, OFF by default.** On when `FORM_TRACKER_BETA=1` (env var on the server) **or** the coach ticks "Form Forge" under *Beta features* on the Clients page (stored in the `meta` table). Clients never see it either way: `/me` omits `features` for them, every Form Forge API route answers 404 to anyone but the coach, and the tool's files are not in `public/`.
+- **Files are gated.** `/form-tracker/*` is served only to a signed-in coach with the flag on, via a short-lived `HttpOnly` cookie (`pf_ft`, path `/form-tracker`) that the app sets with `POST /api/form-tracker/session`. Only `index.html`, `css/*.css`, `js/*.js` and `vendor/*` are served.
+- **Where it shows.** Coach menu *Form Forge (beta)* (live camera or uploaded clip), and on every form-check clip *Analyze this clip* / *Import summary JSON*.
+- **Drafts, never auto-sent.** A clip's `pantheon.formcheck.v1` summary is validated server-side (untrusted input), stored in `form_check_analyses`, and turned into rows in `form_check_drafts` using Hephaestus's `review.js`. Clients cannot see analyses or drafts. A draft becomes a normal timestamped comment (visible to the client) only when the coach taps **Accept**, optionally after editing it. Live-camera summaries have no clip timestamps, so they cannot be attached.
+- **Privacy.** Frames are analyzed in the coach's browser; only the ~5-20 KB JSON summary reaches the server. By default MediaPipe is fetched from jsDelivr / Google Storage (pinned in `form-tracker/js/config.js`). `npm run form-tracker:vendor` downloads those files into `form-tracker/vendor/` (git-ignored) and the app then self-hosts them automatically.
+- **Thresholds.** Every threshold is in `form-tracker/js/config.js`.
+
