@@ -305,22 +305,37 @@ function stepUpCount(clientId, match) {
   const rows = db.prepare('SELECT exercise FROM step_ups WHERE client_id = ?').all(clientId);
   return match ? rows.filter((r) => match.test(r.exercise)).length : rows.length;
 }
-/** Water or protein target-hit streaks from the daily log, falling back to the nutrition logs: { longest, current }. */
-function hitStreak(clientId, kind) {
+/** Which days hit the water or protein target (the daily log answer wins, else the nutrition logs): { hit(date), first, today }. Read-only. */
+function hitContext(clientId, kind) {
   if (kind !== 'water' && kind !== 'protein') throw new Error('kind must be water or protein');
   const key = kind + '_hit';
   const days = activityDays(clientId);
   const first = db.prepare(kind === 'water' ? 'SELECT MIN(date) d FROM water_logs WHERE client_id = ?' : 'SELECT MIN(date) d FROM food_logs WHERE client_id = ?').get(clientId).d;
   const dates = [...days.keys()].concat(first ? [first] : []).sort();
   const today = serverToday();
-  if (!dates.length) return { longest: 0, current: 0 };
-  const nut = nutritionAuto(clientId, dates[0] < today ? dates[0] : today, today);
+  if (!dates.length) return { hit: () => false, first: null, today };
+  const start = dates[0] < today ? dates[0] : today;
+  const nut = nutritionAuto(clientId, start, today);
   const hit = (d) => { const x = days.get(d); if (x && x[key] !== null) return x[key]; const n = nut.get(d); return !!(n && n[key]); };
+  return { hit, first: start, today };
+}
+/** Water or protein target-hit streaks from the daily log, falling back to the nutrition logs: { longest, current }. */
+function hitStreak(clientId, kind) {
+  const { hit, first, today } = hitContext(clientId, kind);
+  if (!first) return { longest: 0, current: 0 };
   let longest = 0, run = 0;
-  for (let d = dates[0]; d <= today; d = addDays(d, 1)) { run = hit(d) ? run + 1 : 0; longest = Math.max(longest, run); }
+  for (let d = first; d <= today; d = addDays(d, 1)) { run = hit(d) ? run + 1 : 0; longest = Math.max(longest, run); }
   let current = 0; // today still counts as in progress: start from yesterday if today isn't hit yet
   for (let d = hit(today) ? today : addDays(today, -1); hit(d); d = addDays(d, -1)) current++;
   return { longest, current };
+}
+/** Days in each Monday-start week that hit the water or protein target: Map<weekStart, count>. */
+function hitDaysPerWeek(clientId, kind) {
+  const { hit, first, today } = hitContext(clientId, kind);
+  const out = new Map();
+  if (!first) return out;
+  for (let d = first; d <= today; d = addDays(d, 1)) if (hit(d)) { const k = weekStart(d); out.set(k, (out.get(k) || 0) + 1); }
+  return out;
 }
 function healthFormCompleted(clientId) { return healthFor(clientId).completed; }
 /** Comebacks: a week with no strength or Pilates at all (after the client had started), followed by a full week.
@@ -341,5 +356,5 @@ module.exports = {
   EDIT_DAYS, localDate, weekStart,
   getDay, saveDay, addStepUp, listStepUps, deleteStepUp, ackPain, getWeek, recentDays,
   getHealthForm, submitHealthForm, alertsFor, openPainCount,
-  activityDays, weeklyCounts, pilatesSessionsPerWeek, fullSessionWeeks, stepUpCount, hitStreak, healthFormCompleted, comebacks,
+  activityDays, weeklyCounts, pilatesSessionsPerWeek, fullSessionWeeks, stepUpCount, hitStreak, hitDaysPerWeek, healthFormCompleted, comebacks,
 };

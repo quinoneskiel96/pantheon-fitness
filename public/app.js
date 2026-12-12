@@ -137,6 +137,19 @@ const GLYPHS = {
   hestia: '<path d="M50 16c6 14 20 22 20 40a20 20 0 0 1-40 0c0-10 6-16 10-22 2 8 6 10 8 10-2-10 0-20 2-28z"/><path d="M30 80h40" stroke-width="5" stroke-linecap="round"/>',
   aphrodite: '<path d="M50 80C26 64 20 50 20 40a14 14 0 0 1 30-6 14 14 0 0 1 30 6c0 10-6 24-30 40z"/>',
   nike: '<path d="M22 60c14 0 26-8 34-22 4 8 12 12 22 10-8 10-20 16-34 16-8 0-16-2-22-4z"/><path d="M46 34c4-6 10-10 18-12-2 6-6 10-12 12"/>',
+  // program honors (calisthenics extras)
+  hermes_sandals: '<path d="M18 74h60c7 0 9-8 4-12L66 50l-10 9-20-4z"/><path d="M40 52c-12 2-22-4-28-14 12-4 22 0 30 8zM48 42c-10-4-16-14-14-26 10 4 18 12 20 24z"/>',
+  horkos: '<rect x="28" y="22" width="44" height="54" rx="5" fill="none" stroke-width="5"/><path d="M38 38h24M38 50h24" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="66" r="7"/>',
+  week_olympus: '<path d="M16 78L50 22l34 56z" fill="none" stroke-width="5" stroke-linejoin="round"/><circle cx="36" cy="66" r="4"/><circle cx="50" cy="66" r="4"/><circle cx="64" cy="66" r="4"/><path d="M50 22v-9l9 4-9 4" stroke-width="3" stroke-linejoin="round"/>',
+  halfway_olympus: '<path d="M16 78L50 20l34 58z" fill="none" stroke-width="5" stroke-linejoin="round"/><path d="M16 78l17-26h34l17 26z"/>',
+  hephaestus: '<path d="M14 40h62l-10 10H60v10h12v14H28V60h12V50H26z"/><path d="M60 14l18 12-8 10-18-12z"/>',
+  hades: '<path d="M30 56a22 22 0 1 0 6-24" fill="none" stroke-width="6" stroke-linecap="round"/><path d="M20 24l20 3-8 16z"/>',
+  athena_ladder: '<path d="M34 24v56M66 24v56" stroke-width="5" stroke-linecap="round"/><path d="M34 36h32M34 50h32M34 64h32" stroke-width="4" stroke-linecap="round"/><path d="M50 8l-10 12h20z"/>',
+  trident: '<path d="M50 16C36 36 30 46 30 58a20 20 0 0 0 40 0c0-12-6-22-20-42z"/>',
+  demeter_table: '<circle cx="56" cy="50" r="22" fill="none" stroke-width="5"/><circle cx="56" cy="50" r="10"/><path d="M24 22v20M18 22v16M30 22v16M24 42v38" stroke-width="4" stroke-linecap="round" fill="none"/>',
+  tidekeeper: '<path d="M14 40c9-10 15-10 24 0s15 10 24 0 15-10 24 0" fill="none" stroke-width="6" stroke-linecap="round"/><path d="M14 58c9-10 15-10 24 0s15 10 24 0 15-10 24 0" fill="none" stroke-width="6" stroke-linecap="round"/><path d="M14 76c9-10 15-10 24 0s15 10 24 0 15-10 24 0" fill="none" stroke-width="6" stroke-linecap="round"/>',
+  deload_laurel: '<path d="M30 80C20 58 26 36 44 22M70 80c10-22 4-44-14-58" fill="none" stroke-width="4" stroke-linecap="round"/>' + [34, 48, 62].map((y) => `<ellipse cx="${26 + (y - 34) * 0.2}" cy="${y}" rx="8" ry="4" transform="rotate(-50 ${26 + (y - 34) * 0.2} ${y})"/><ellipse cx="${74 - (y - 34) * 0.2}" cy="${y}" rx="8" ry="4" transform="rotate(50 ${74 - (y - 34) * 0.2} ${y})"/>`).join(''),
+  nike_program: '<path d="M50 14l9 20 22 2-17 14 5 22-19-12-19 12 5-22-17-14 22-2z"/>',
 };
 function medalSVG(key, tier, size = 88) {
   const id = 'md' + (++svgSeq);

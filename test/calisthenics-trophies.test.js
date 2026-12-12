@@ -51,7 +51,9 @@ describe('calisthenics program honors', () => {
     db.prepare('INSERT INTO checkins (client_id, date, weight) VALUES (?, ?, ?)').run(clientId, '2026-12-20', 106.5);
     const r = R.getTrophies(coach, clientId);
     for (const k of ['zeus', 'achilles', 'artemis', 'demeter', 'hestia', 'aphrodite']) assert.ok(keys(r).includes(k), k);
-    assert.equal(r.total, (R.TROPHIES.length + R.CALISTHENICS_TROPHIES.length) * 3);
+    // 7 global + 6 calisthenics honors, plus the 12 program honors except Tidekeeper (no Pilates in this program), with Hermes' Sandals a one-medal honor
+    assert.equal(r.total, (R.TROPHIES.length + R.CALISTHENICS_TROPHIES.length + R.PROGRAM_TROPHIES.length - 1) * 3 - 2);
+    for (const k of R.PROGRAM_TROPHIES.map((t) => t.key).filter((x) => x !== 'tidekeeper')) assert.ok(keys(r).includes(k), k);
     assert.equal(get(r, 'zeus').value, 3);       // negatives don't count
     assert.equal(get(r, 'zeus').tier, 'silver');
     assert.equal(get(r, 'achilles').value, 11);  // incline doesn't count
