@@ -31,7 +31,7 @@ describe('calisthenics program honors', () => {
     seedIfEmpty();
     const login = S.login(COACH_EMAIL, 'test-coach-pass');
     coach = login.user;
-    const ov = S.createClient(coach, { name: 'Cali Client', email: 'cali@example.com', password: 'cali-pass-1', start_weight: 104 });
+    const ov = S.createClient(coach, { name: 'Cali Client', email: 'cali@example.com', password: 'cali-pass-1', start_weight: 104, goal_summary: 'More toned build while gaining weight (lean mass gain)' });
     clientId = ov.client.id;
   });
 
@@ -59,5 +59,13 @@ describe('calisthenics program honors', () => {
     assert.equal(get(r, 'demeter').value, 2.5);
     assert.equal(get(r, 'hestia').value, 1);
     assert.equal(get(r, 'aphrodite').value, 12);
+  });
+
+  it('hides the weight-gain honor for a client whose goal is fat loss', () => {
+    const ov = S.createClient(coach, { name: 'Cut Client', email: 'cut@example.com', password: 'cut-pass-11', goal_summary: 'Lose 15 lb and tone up' });
+    S.createProgram(coach, ov.client.id, { name: 'Calisthenics Base', status: 'active', days: [] });
+    const r = R.getTrophies(coach, ov.client.id);
+    assert.ok(keys(r).includes('zeus'));
+    assert.equal(keys(r).includes('demeter'), false);
   });
 });

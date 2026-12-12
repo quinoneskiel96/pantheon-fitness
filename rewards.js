@@ -27,7 +27,17 @@ const ALL_TROPHIES = [...TROPHIES, ...CALISTHENICS_TROPHIES];
 function hasCalisthenicsProgram(clientId) {
   return !!db.prepare("SELECT 1 FROM programs WHERE client_id = ? AND status = 'active' AND lower(name) LIKE '%calisthenics%'").get(clientId);
 }
-function trophiesFor(clientId) { return hasCalisthenicsProgram(clientId) ? ALL_TROPHIES : TROPHIES; }
+function wantsWeightGain(clientId) {
+  const p = db.prepare('SELECT goal_summary FROM profiles WHERE user_id = ?').get(clientId);
+  const g = (p && p.goal_summary) || '';
+  return /gain(ing)? (weight|mass|muscle)|weight gain|bulk|lean[- ]mass|put on (weight|size)/i.test(g) && !/lose|loss|cut|lean(ing)? out/i.test(g);
+}
+// Demeter (weight gained) only shows for clients whose goal is gaining weight.
+function trophiesFor(clientId) {
+  if (!hasCalisthenicsProgram(clientId)) return TROPHIES;
+  const gain = wantsWeightGain(clientId);
+  return ALL_TROPHIES.filter((t) => t.key !== 'demeter' || gain);
+}
 function bestReps(clientId, include, exclude) {
   const rows = db.prepare('SELECT exercise, MAX(reps) r FROM workout_sets WHERE client_id = ? AND done = 1 AND reps IS NOT NULL GROUP BY exercise').all(clientId);
   return rows.filter((x) => include.test(x.exercise) && !exclude.test(x.exercise)).reduce((m, x) => Math.max(m, x.r || 0), 0);
