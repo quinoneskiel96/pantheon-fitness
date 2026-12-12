@@ -130,6 +130,12 @@ const GLYPHS = {
   apollo: '<circle cx="50" cy="50" r="12"/>' + Array.from({ length: 12 }, (_, i) => { const a = i * 30 * Math.PI / 180; return `<path d="M${(50 + Math.cos(a) * 18).toFixed(1)} ${(50 + Math.sin(a) * 18).toFixed(1)}L${(50 + Math.cos(a) * 27).toFixed(1)} ${(50 + Math.sin(a) * 27).toFixed(1)}" stroke-width="4" stroke-linecap="round"/>`; }).join(''),
   atlas: '<circle cx="50" cy="40" r="17" fill="none" stroke-width="4"/><ellipse cx="50" cy="40" rx="7" ry="17" fill="none" stroke-width="3"/><path d="M33 40h34" stroke-width="3"/><path d="M28 80c4-12 12-18 22-18s18 6 22 18" fill="none" stroke-width="5" stroke-linecap="round"/>',
   hercules: '<path d="M40 78l6-40c1-8 14-8 15 0l1 8c1 6-3 8-6 6l-4 26z"/>',
+  zeus: '<path d="M56 16L30 54h16l-6 30 30-42H54z"/>',
+  achilles: '<path d="M50 18l26 10v20c0 18-12 28-26 34-14-6-26-16-26-34V28z" fill="none" stroke-width="5"/><path d="M50 30v40M36 46h28" stroke-width="4" stroke-linecap="round"/>',
+  artemis: '<path d="M62 18a32 32 0 1 0 0 64 26 26 0 1 1 0-64z"/><path d="M30 50h40M62 44l8 6-8 6" fill="none" stroke-width="4" stroke-linecap="round"/>',
+  demeter: '<path d="M50 84V30" stroke-width="4" stroke-linecap="round"/>' + [26, 38, 50, 62].map((y) => `<ellipse cx="42" cy="${y}" rx="8" ry="4" transform="rotate(-35 42 ${y})"/><ellipse cx="58" cy="${y}" rx="8" ry="4" transform="rotate(35 58 ${y})"/>`).join('') + '<ellipse cx="50" cy="20" rx="4" ry="8"/>',
+  hestia: '<path d="M50 16c6 14 20 22 20 40a20 20 0 0 1-40 0c0-10 6-16 10-22 2 8 6 10 8 10-2-10 0-20 2-28z"/><path d="M30 80h40" stroke-width="5" stroke-linecap="round"/>',
+  aphrodite: '<path d="M50 80C26 64 20 50 20 40a14 14 0 0 1 30-6 14 14 0 0 1 30 6c0 10-6 24-30 40z"/>',
   nike: '<path d="M22 60c14 0 26-8 34-22 4 8 12 12 22 10-8 10-20 16-34 16-8 0-16-2-22-4z"/><path d="M46 34c4-6 10-10 18-12-2 6-6 10-12 12"/>',
 };
 function medalSVG(key, tier, size = 88) {
