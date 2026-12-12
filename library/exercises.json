@@ -9545,5 +9545,373 @@
     "progressions": [],
     "video_url": null,
     "image_url": null
+  },
+  {
+    "id": "negative-pull-up",
+    "name": "Negative Pull-Up",
+    "aliases": [
+      "Eccentric Pull-Up"
+    ],
+    "category": "Back",
+    "primary_muscles": [
+      "latissimus-dorsi"
+    ],
+    "secondary_muscles": [
+      "biceps",
+      "lower-trapezius",
+      "rhomboids",
+      "forearms"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "vertical-pull",
+    "type": "strength",
+    "difficulty": "intermediate",
+    "cues": [
+      "Step or jump so your chin is over the bar.",
+      "Start with your shoulders pulled down.",
+      "Lower yourself for 3 to 5 seconds.",
+      "Reset at the top and repeat."
+    ],
+    "common_mistakes": [
+      "Dropping fast instead of lowering slowly.",
+      "Shrugging up to your ears at the bottom.",
+      "Swinging to get started."
+    ],
+    "regressions": [
+      "band-assisted-pull-up",
+      "scapular-pull-up"
+    ],
+    "progressions": [
+      "pull-up"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "band-row",
+    "name": "Band Row",
+    "aliases": [
+      "Resistance Band Row"
+    ],
+    "category": "Back",
+    "primary_muscles": [
+      "latissimus-dorsi",
+      "rhomboids",
+      "middle-trapezius"
+    ],
+    "secondary_muscles": [
+      "biceps",
+      "posterior-deltoid"
+    ],
+    "equipment": [
+      "band"
+    ],
+    "movement_pattern": "horizontal-pull",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Anchor the band at chest height.",
+      "Sit or stand tall with your ribs down.",
+      "Pull your elbows back past your ribs.",
+      "Squeeze your shoulder blades, then return slowly."
+    ],
+    "common_mistakes": [
+      "Shrugging the shoulders up.",
+      "Leaning back to finish the rep.",
+      "Letting the band snap back."
+    ],
+    "regressions": [],
+    "progressions": [
+      "inverted-row",
+      "dumbbell-row"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "feet-elevated-inverted-row",
+    "name": "Feet-Elevated Inverted Row",
+    "aliases": [
+      "Decline Inverted Row"
+    ],
+    "category": "Back",
+    "primary_muscles": [
+      "latissimus-dorsi",
+      "rhomboids",
+      "middle-trapezius"
+    ],
+    "secondary_muscles": [
+      "biceps",
+      "posterior-deltoid",
+      "rectus-abdominis"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "horizontal-pull",
+    "type": "strength",
+    "difficulty": "intermediate",
+    "cues": [
+      "Set your heels on a stable bench under the bar or rings.",
+      "Keep one straight line from head to heels.",
+      "Pull your chest to the bar or rings.",
+      "Lower with control."
+    ],
+    "common_mistakes": [
+      "Letting the hips sag.",
+      "Craning the neck toward the bar.",
+      "Cutting the range short."
+    ],
+    "regressions": [
+      "inverted-row"
+    ],
+    "progressions": [
+      "pull-up"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "bodyweight-hip-thrust",
+    "name": "Bodyweight Hip Thrust",
+    "aliases": [
+      "Bench Hip Thrust"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "hamstrings",
+      "erector-spinae",
+      "quadriceps"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "hinge",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Rest your upper back on a stable bench.",
+      "Set your feet flat, shins near vertical at the top.",
+      "Tuck your ribs down as you drive your hips up.",
+      "Squeeze your glutes at the top, then lower with control."
+    ],
+    "common_mistakes": [
+      "Arching the low back at the top.",
+      "Pushing through the toes.",
+      "Letting the bench slide."
+    ],
+    "regressions": [
+      "glute-bridge"
+    ],
+    "progressions": [
+      "single-leg-hip-thrust",
+      "barbell-hip-thrust"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "box-pistol-squat",
+    "name": "Box Pistol Squat",
+    "aliases": [
+      "Pistol Squat to Box"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "quadriceps",
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "hamstrings",
+      "hip-adductors",
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "strength",
+    "difficulty": "advanced",
+    "cues": [
+      "Stand on one leg in front of a box or chair.",
+      "Reach the free leg forward.",
+      "Sit back and down until you touch the box.",
+      "Stand up without bouncing off the box."
+    ],
+    "common_mistakes": [
+      "Collapsing the knee inward.",
+      "Dropping onto the box.",
+      "Letting the heel lift."
+    ],
+    "regressions": [
+      "skater-squat"
+    ],
+    "progressions": [
+      "pistol-squat"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "hands-elevated-pike-push-up",
+    "name": "Hands-Elevated Pike Push-Up",
+    "aliases": [
+      "Incline Pike Push-Up"
+    ],
+    "category": "Shoulders",
+    "primary_muscles": [
+      "anterior-deltoid",
+      "triceps"
+    ],
+    "secondary_muscles": [
+      "lateral-deltoid",
+      "serratus-anterior",
+      "upper-trapezius"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "vertical-push",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Set your hands on a stable bench or chair seat.",
+      "Walk your feet in and lift your hips high.",
+      "Bend your elbows and lower the top of your head toward the bench.",
+      "Press the bench away to return."
+    ],
+    "common_mistakes": [
+      "Flaring the elbows wide.",
+      "Letting the hips drop into a normal push-up.",
+      "Rushing the lowering."
+    ],
+    "regressions": [
+      "incline-push-up"
+    ],
+    "progressions": [
+      "pike-push-up"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "feet-elevated-pike-push-up",
+    "name": "Feet-Elevated Pike Push-Up",
+    "aliases": [
+      "Decline Pike Push-Up"
+    ],
+    "category": "Shoulders",
+    "primary_muscles": [
+      "anterior-deltoid",
+      "triceps"
+    ],
+    "secondary_muscles": [
+      "lateral-deltoid",
+      "serratus-anterior",
+      "upper-trapezius"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "vertical-push",
+    "type": "strength",
+    "difficulty": "intermediate",
+    "cues": [
+      "Place your feet on a stable bench and your hands on the floor.",
+      "Lift your hips high into an upside-down V.",
+      "Lower the top of your head toward the floor with control.",
+      "Press back up until your arms are straight."
+    ],
+    "common_mistakes": [
+      "Flaring the elbows wide.",
+      "Bouncing off the floor.",
+      "Letting the lower back sag."
+    ],
+    "regressions": [
+      "pike-push-up"
+    ],
+    "progressions": [
+      "wall-handstand-push-up"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "bodyweight-calf-raise",
+    "name": "Bodyweight Calf Raise",
+    "aliases": [
+      "Standing Calf Raise on Step"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "calves"
+    ],
+    "secondary_muscles": [],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "squat",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand with the balls of your feet on a step edge.",
+      "Hold a wall or rail for balance.",
+      "Rise as high as you can, then pause.",
+      "Lower slowly into a full stretch."
+    ],
+    "common_mistakes": [
+      "Bouncing at the bottom.",
+      "Rolling onto the outside of the feet.",
+      "Skipping the pause at the top."
+    ],
+    "regressions": [],
+    "progressions": [
+      "single-leg-calf-raise"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "band-lateral-raise",
+    "name": "Band Lateral Raise",
+    "aliases": [
+      "Resistance Band Lateral Raise"
+    ],
+    "category": "Shoulders",
+    "primary_muscles": [
+      "lateral-deltoid"
+    ],
+    "secondary_muscles": [
+      "upper-trapezius",
+      "anterior-deltoid"
+    ],
+    "equipment": [
+      "band"
+    ],
+    "movement_pattern": "vertical-push",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand on a loop band and hold the other end.",
+      "Keep a soft bend in your elbows.",
+      "Raise your arms out to shoulder height.",
+      "Lower slowly without leaning."
+    ],
+    "common_mistakes": [
+      "Shrugging the shoulders.",
+      "Swinging the torso to lift.",
+      "Raising the hands above the shoulders."
+    ],
+    "regressions": [],
+    "progressions": [
+      "dumbbell-lateral-raise"
+    ],
+    "video_url": null,
+    "image_url": null
   }
 ]
