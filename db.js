@@ -269,4 +269,37 @@ CREATE TABLE IF NOT EXISTS trophy_awards (
 );
 `);
 
+// v8: Daily Log (one entry per client per day), step-ups ("moved up a step"), profile health form, pain alerts
+db.exec(`
+CREATE TABLE IF NOT EXISTS daily_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  date TEXT NOT NULL,
+  strength INTEGER NOT NULL DEFAULT 0,
+  pilates INTEGER NOT NULL DEFAULT 0, pilates_min INTEGER, pilates_effort INTEGER,
+  other_class INTEGER NOT NULL DEFAULT 0, other_min INTEGER, other_effort INTEGER,
+  rest INTEGER NOT NULL DEFAULT 0,
+  water_hit INTEGER, protein_hit INTEGER,
+  sleep_hours REAL, energy INTEGER, soreness INTEGER,
+  pain INTEGER NOT NULL DEFAULT 0, pain_where TEXT, pain_ack_at TEXT,
+  note TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (client_id, date)
+);
+CREATE TABLE IF NOT EXISTS step_ups (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  date TEXT NOT NULL,
+  exercise TEXT NOT NULL,
+  from_version TEXT, to_version TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_daily_logs_client ON daily_logs(client_id, date);
+CREATE INDEX IF NOT EXISTS idx_daily_logs_pain ON daily_logs(pain, pain_ack_at);
+CREATE INDEX IF NOT EXISTS idx_step_ups_client ON step_ups(client_id, date);
+`);
+// Health form from the profile reuses profiles.parq / waiver_* (same as sign-up); remember where it was completed.
+addColumn('profiles', 'health_form_source', 'TEXT');
+
 module.exports = { db, DB_PATH };

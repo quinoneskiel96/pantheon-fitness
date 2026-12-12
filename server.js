@@ -10,6 +10,7 @@ const R = require('./rewards');
 const Referral = require('./referral-source');
 const FC = require('./form-checks');
 const FF = require('./form-forge');
+const DL = require('./daily-log');
 const media = require('./media');
 const { DB_PATH } = require('./db');
 const { seedIfEmpty, removeRetiredDemoClients, migrateCoachEmail, COACH_EMAIL, DEV_PASSWORDS } = require('./seed');
@@ -117,6 +118,7 @@ api.get('/me', auth, wrap((req) => ({ user: S.publicUser(req.user), unread: S.un
   pending_members: req.user.role === 'coach' ? F.listApplications(req.user).length : 0,
   unreviewed_checkins: req.user.role === 'coach' ? S.unreviewedCheckinCount(req.user) : 0,
   unreviewed_form_checks: req.user.role === 'coach' ? FC.unreviewedFormCheckCount(req.user) : 0,
+  pain_alerts: req.user.role === 'coach' ? DL.openPainCount(req.user) : 0,
   features: FF.featuresFor(req.user) })));
 api.post('/signup', signupLimiter, wrap((req) => F.signup(req.body || {})));
 
@@ -148,7 +150,7 @@ api.get('/clients/:id/prs', auth, wrap((req) => F.personalRecords(req.user, req.
 // coach: client roster
 api.get('/clients', auth, wrap((req) => S.listClients(req.user).map((c) => ({ ...c,
   habits: F.habitsFor(c.id, req.query.date && /^\d{4}-\d{2}-\d{2}$/.test(req.query.date) ? req.query.date : F.serverToday()).summary,
-  ...F.workoutSummaryForClient(c.id) }))));
+  ...F.workoutSummaryForClient(c.id), alerts: DL.alertsFor(c.id) }))));
 api.post('/clients', auth, wrap((req) => S.createClient(req.user, req.body)));
 api.delete('/clients/:id', auth, wrap((req) => { S.deleteClient(req.user, req.params.id); return { ok: true }; }));
 api.post('/clients/:id/login', auth, wrap((req) => S.setClientLogin(req.user, req.params.id, req.body)));
@@ -227,6 +229,19 @@ api.post('/form-check-drafts/:did/dismiss', auth, wrap((req) => FF.dismissDraft(
 api.get('/clients/:id/journal', auth, wrap((req) => S.listJournal(req.user, req.params.id)));
 api.put('/clients/:id/journal/:date', auth, wrap((req) => S.saveJournal(req.user, req.params.id, req.params.date, req.body)));
 api.put('/journal/:jid/comment', auth, wrap((req) => S.journalComment(req.user, req.params.jid, req.body)));
+
+// daily log, step-ups and the profile health form (client fills in; coach reads)
+api.get('/clients/:id/daily-log', auth, wrap((req) => DL.getDay(req.user, req.params.id, req.query.date)));
+api.put('/clients/:id/daily-log', auth, wrap((req) => DL.saveDay(req.user, req.params.id, req.query.date || (req.body || {}).date, req.body || {})));
+api.get('/clients/:id/daily-log/week', auth, wrap((req) => DL.getWeek(req.user, req.params.id, req.query.start)));
+api.get('/clients/:id/daily-log/recent', auth, wrap((req) => DL.recentDays(req.user, req.params.id)));
+api.post('/clients/:id/daily-log/:date/pain-ack', auth, wrap((req) => DL.ackPain(req.user, req.params.id, req.params.date)));
+api.get('/clients/:id/alerts', auth, wrap((req) => { S.assertClientAccess(req.user, req.params.id); return DL.alertsFor(Number(req.params.id)); }));
+api.get('/clients/:id/step-ups', auth, wrap((req) => DL.listStepUps(req.user, req.params.id)));
+api.post('/clients/:id/step-ups', auth, wrap((req) => DL.addStepUp(req.user, req.params.id, req.body || {})));
+api.delete('/step-ups/:sid', auth, wrap((req) => DL.deleteStepUp(req.user, req.params.sid)));
+api.get('/clients/:id/health-form', auth, wrap((req) => DL.getHealthForm(req.user, req.params.id)));
+api.post('/clients/:id/health-form', auth, wrap((req) => DL.submitHealthForm(req.user, req.params.id, req.body || {})));
 
 api.use((req, res) => res.status(404).json({ error: 'Not found' }));
 app.use('/api', api);

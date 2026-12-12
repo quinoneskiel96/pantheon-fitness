@@ -281,7 +281,7 @@ function renderLogin() {
 const CLIENT_NAV = [['home', 'Today'], ['workout', 'Workout'], ['trophies', 'Olympus'], ['progress', 'Goals & Progress'], ['program', 'My Program'], ['nutrition', 'Nutrition'],
   ['checkins', 'Check-ins'], ['form-checks', 'Form checks'], ['journal', 'Daily Journal'], ['messages', 'Messages'], ['profile', 'My Profile']];
 const COACH_TABS = [['overview', 'Overview'], ['profile', 'Profile'], ['progress', 'Goals & Progress'], ['program', 'Program'],
-  ['habits', 'Habits'], ['workouts', 'Workouts'], ['nutrition', 'Nutrition'], ['checkins', 'Check-ins'], ['form-checks', 'Form checks'], ['journal', 'Journal'], ['messages', 'Messages']];
+  ['daily', 'Daily Log'], ['habits', 'Habits'], ['workouts', 'Workouts'], ['nutrition', 'Nutrition'], ['checkins', 'Check-ins'], ['form-checks', 'Form checks'], ['journal', 'Journal'], ['messages', 'Messages']];
 
 function shell(navHtml, mainHtml) {
   const u = state.user;
@@ -343,7 +343,9 @@ async function viewHome(el, id) {
   const bf = o.goals.find((g) => g.metric === 'body_fat');
   el.innerHTML = `<h1>Welcome back, ${esc(o.client.name)}</h1>
     <p class="muted">Your coach: <span class="gold">${esc(o.coach?.display_name || '')}</span></p>
+    <div id="healthPrompt"></div>
     <div id="habitsCard" class="section"></div>
+    <div id="dailyLogCard" class="section"></div>
     <div class="grid g4 section">
       <div class="card"><div class="muted small">Current weight</div><div class="stat">${n(o.latest?.weight, 1)} <small>lb</small></div>
         <div class="small muted">Start ${n(o.first?.weight, 1)} lb</div></div>
@@ -365,7 +367,7 @@ async function viewHome(el, id) {
       </div>
     </div>
     <div class="card section" style="margin-top:16px"><h2>Goals</h2>${goalsList(o.goals)}</div>`;
-  await renderHabitChecklist(el.querySelector('#habitsCard'), id);
+  await Promise.all([renderHabitChecklist(el.querySelector('#habitsCard'), id), renderDailyLog(el.querySelector('#dailyLogCard'), id), renderHealthPrompt(el.querySelector('#healthPrompt'), id)]);
   checkTrophies();
 }
 function programPreview(p) {
@@ -1220,7 +1222,7 @@ const PROFILE_FORM = [['age', 'Age', 'number'], ['sex', 'Sex'], ['height_in', 'H
 async function viewProfile(el, id, isCoach) {
   const p = await api(`/clients/${id}/profile`);
   const heard = (p.source || p.ref_code) ? `<div class="card">${referralHeardHtml(p)}</div>` : '';
-  el.innerHTML = `${isCoach ? '' : '<h1>My Profile</h1>'}${heard}<form id="pf" class="card"><div class="grid g3" style="gap:0 12px">
+  el.innerHTML = `${isCoach ? '' : '<h1>My Profile</h1>'}<div id="healthForm"></div>${heard}<form id="pf" class="card"><div class="grid g3" style="gap:0 12px">
     ${isCoach ? `<label>Name<input name="name" value="${esc(p.name)}"></label>` : ''}
     ${PROFILE_FORM.map(([k, l, t]) => t === 'area' ? `<label style="grid-column:1/-1">${l}<textarea name="${k}">${esc(p[k])}</textarea></label>`
       : `<label>${l}<input name="${k}" ${t === 'number' ? 'type="number" step="0.1"' : ''} value="${esc(p[k])}"></label>`).join('')}
@@ -1232,6 +1234,7 @@ async function viewProfile(el, id, isCoach) {
       <label>Username (optional)<input name="username" type="text" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" value="${esc(p.username)}" placeholder="Letters, numbers, underscore"></label>
       <label>New password (8+)<input name="password" type="text" minlength="8" required></label><div style="align-self:end;margin-bottom:10px"><button>${p.has_login ? 'Reset password' : 'Create login'}</button></div></form>
       <button class="danger sm" id="delc" style="margin-top:10px">Delete client</button></div>` : ''}`;
+  renderHealthForm(el.querySelector('#healthForm'), id, isCoach);
   el.querySelector('#pf').addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/clients/${id}/profile`, { method: 'PUT', body: formData(e.target) }); toast('Profile saved'); }));
   const lf = el.querySelector('#lf'); if (lf) lf.addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/clients/${id}/login`, { method: 'POST', body: formData(lf) }); toast('Login saved. Share it with the client privately.'); viewProfile(el, id, isCoach); }));
   const dc = el.querySelector('#delc'); if (dc) dc.onclick = run(async () => { if (prompt(`Type DELETE to permanently remove ${p.name} and all their data.`) !== 'DELETE') return; await api('/clients/' + id, { method: 'DELETE' }); location.hash = '#/'; });
@@ -1241,7 +1244,7 @@ async function viewProfile(el, id, isCoach) {
 async function renderCoach(parts) {
   const me = await api('/me');
   const section = parts[0] || 'clients';
-  const nav = `<a href="#/clients" class="${section === 'clients' ? 'active' : ''}">Clients</a>
+  const nav = `<a href="#/clients" class="${section === 'clients' ? 'active' : ''}">Clients${me.pain_alerts ? `<span class="badge bad" title="Clients who reported pain">${me.pain_alerts}</span>` : ''}</a>
     <a href="#/members" class="${section === 'members' ? 'active' : ''}">New members${me.pending_members ? `<span class="badge">${me.pending_members}</span>` : ''}</a>
     <a href="#/checkins" class="${section === 'checkins' ? 'active' : ''}">Check-ins${me.unreviewed_checkins ? `<span class="badge">${me.unreviewed_checkins}</span>` : ''}</a>
     <a href="#/form-checks" class="${section === 'form-checks' ? 'active' : ''}">Form checks${me.unreviewed_form_checks ? `<span class="badge">${me.unreviewed_form_checks}</span>` : ''}</a>
@@ -1265,7 +1268,7 @@ async function coachRoster(el) {
     <div class="row small"><span>${n(c.latest?.weight, 1)} lb</span><span>${n(c.latest?.body_fat, 1)}% BF</span>
     <span class="muted">${c.last_checkin ? 'Check-in ' + fmtDate(c.last_checkin) : 'No check-ins yet'}</span>${c.has_login ? '' : '<span class="pill warn">No login</span>'}</div>
     <div class="row small" style="margin-top:6px">${c.habits && c.habits.total ? `<span class="pill ${pctClass(c.habits.pct7)}">Habits 7d ${c.habits.pct7 ?? '–'}%</span><span class="muted">30d ${c.habits.pct30 ?? '–'}% · today ${c.habits.done_today}/${c.habits.total}</span>` : '<span class="muted">No habits assigned</span>'}
-    <span class="muted">${c.last_workout ? 'Last workout ' + fmtDate(c.last_workout.slice(0, 10)) + ` · ${c.workouts_7d} this week` : 'No logged workouts'}</span></div></div>`;
+    ${alertPills(c.alerts)}<span class="muted">${c.last_workout ? 'Last workout ' + fmtDate(c.last_workout.slice(0, 10)) + ` · ${c.workouts_7d} this week` : 'No logged workouts'}</span></div></div>`;
   el.innerHTML = `<div class="row spread section"><div><h1>Clients</h1><div class="muted">Signed in as <span class="gold">${esc(state.user.display_name)}</span></div></div><span class="row">${state.features && state.features.form_tracker ? '<a class="btn ghost" href="#/form-forge" style="text-decoration:none">Form Forge (beta)</a>' : ''}<button id="addC">Add client</button></span></div>
     ${colonnade()}<div class="grid g3">${clients.map(card).join('') || '<div class="empty">No clients yet.</div>'}</div>`;
   el.querySelectorAll('[data-open]').forEach((c) => c.onclick = () => { location.hash = `#/client/${c.dataset.open}/overview`; });
@@ -1305,10 +1308,11 @@ async function coachClient(el, id, tab) {
     <div class="row spread" style="margin-top:8px"><h1 style="margin:0">${esc(o.client.name)}</h1>
     <span class="row"><span class="pill gold">${esc(o.profile.status || 'active')}</span></span></div>
     ${colonnade(12)}<div class="tabs">${COACH_TABS.map(([k, l]) => `<a href="#/client/${id}/${k}" class="${k === tab ? 'active' : ''}">${l}${k === 'messages' && o.unread ? ` <span class="badge">${o.unread}</span>` : ''}</a>`).join('')}</div>
-    <div id="tab"></div>`;
+    <div id="alerts"></div><div id="tab"></div>`;
   const t = el.querySelector('#tab');
+  coachAlertBanner(el.querySelector('#alerts'), id);
   const views = { overview: coachOverview, profile: viewProfile, progress: viewProgress, program: viewProgram, nutrition: viewNutrition,
-    checkins: viewCheckins, 'form-checks': viewFormChecks, journal: viewJournal, messages: viewMessages, habits: coachHabits,
+    checkins: viewCheckins, 'form-checks': viewFormChecks, journal: viewJournal, messages: viewMessages, habits: coachHabits, daily: coachDailyWeek,
     workouts: (e, cid) => viewWorkout(e, cid, true, []) };
   const view = views[tab] || coachOverview;
   await (view === coachOverview ? coachOverview(t, id, true, o) : view(t, id, true));
@@ -1922,4 +1926,207 @@ async function exerciseHistoryView(el, id, name, isCoach) {
   try { state.config = await api('/config'); } catch { /* offline */ }
   render();
 })();
+
+// =====================================================================
+// v8: Daily Log, step-ups, profile health form, coach weekly view
+// =====================================================================
+const DL_ACTS = [['strength', 'Strength day'], ['pilates', 'Pilates'], ['other_class', 'Other class'], ['rest', 'Rest']];
+const dlDay = (d) => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' });
+const dlFmtSleep = (v) => (v === null || v === undefined ? '–' : n(v, 1) + ' h');
+function dlRating(field, value, label) {
+  return '<div class="dl-row"><span class="dl-lbl">' + label + '</span><div class="dl-rate">' + [1, 2, 3, 4, 5].map((i) =>
+    '<button type="button" class="' + (Number(value) === i ? 'on' : '') + '" data-set="' + field + '" data-v="' + i + '">' + i + '</button>').join('') + '</div></div>';
+}
+function dlYesNo(field, value, hint) {
+  return '<div class="dl-row"><span class="dl-lbl">' + (field === 'water_hit' ? 'Water target' : 'Protein target') + (hint ? '<small>' + hint + '</small>' : '') + '</span>' +
+    '<div class="seg dl-yn"><button type="button" class="' + (value === true ? 'on' : '') + '" data-set="' + field + '" data-v="true">Yes</button>' +
+    '<button type="button" class="' + (value === false ? 'on' : '') + '" data-set="' + field + '" data-v="false">No</button></div></div>';
+}
+async function renderHealthPrompt(box, id) {
+  if (!box) return;
+  const h = await api('/clients/' + id + '/health-form');
+  box.innerHTML = h.completed ? (h.flagged ? '<div class="banner small">Check with your doctor before starting and let Professor know.</div>' : '')
+    : '<div class="banner row spread"><span><b>One quick step:</b> complete your health form and waiver.</span><a class="btn sm" href="#/profile" style="text-decoration:none">Open health form</a></div>';
+}
+async function renderDailyLog(box, id, date) {
+  if (!box) return;
+  const [d, recent] = await Promise.all([api('/clients/' + id + '/daily-log' + (date ? '?date=' + date : '')), api('/clients/' + id + '/daily-log/recent')]);
+  const L = d.log || {}; const A = d.auto;
+  const acts = new Set(DL_ACTS.map(([k]) => k).filter((k) => L[k]));
+  if (A.strength) acts.add('strength');
+  const m = {
+    pilates_min: L.pilates_min ?? null, pilates_effort: L.pilates_effort ?? null, other_min: L.other_min ?? null, other_effort: L.other_effort ?? null,
+    water_hit: d.log && L.water_hit !== null ? L.water_hit : (A.water_hit ? true : null),
+    protein_hit: d.log && L.protein_hit !== null ? L.protein_hit : (A.protein_hit ? true : null),
+    sleep_hours: L.sleep_hours ?? null, energy: L.energy ?? null, soreness: L.soreness ?? null,
+    pain: !!L.pain, pain_where: L.pain_where || '', note: L.note || '',
+  };
+  let steps = d.step_ups.slice();
+  const ro = !d.editable;
+  const classRow = (act, k, label) => !acts.has(act) ? '' : '<div class="dl-sub"><span class="dl-lbl">' + label + ' minutes</span><div class="chips">' +
+    [30, 45, 60, 75, 90].map((v) => '<button type="button" class="ghost sm ' + (m[k + '_min'] === v ? 'on' : '') + '" data-set="' + k + '_min" data-v="' + v + '">' + v + '</button>').join('') + '</div>' +
+    dlRating(k + '_effort', m[k + '_effort'], 'How hard') + '</div>';
+  const waterHint = A.water_target ? n(A.water_oz) + ' / ' + n(A.water_target) + ' oz logged' : '';
+  const protHint = A.protein_target ? n(A.protein) + ' / ' + n(A.protein_target) + ' g logged' : '';
+  function draw() {
+    box.innerHTML = '<div class="card dl-card' + (ro ? ' ro' : '') + '"><div class="row spread"><h2 style="margin:0">Daily Log</h2>' +
+      '<span class="pill ' + (d.log ? 'ok' : 'gold') + '">' + (d.log ? 'Logged ✓' : (ro ? 'Not logged' : 'About 20 seconds')) + '</span></div>' +
+      '<div class="chips dl-days">' + recent.map((r) => '<button type="button" class="ghost sm ' + (r.date === d.date ? 'on' : '') + '" data-day="' + r.date + '">' +
+        (r.date === d.today ? 'Today' : dlDay(r.date)) + (r.logged ? ' ✓' : '') + '</button>').join('') + '</div>' +
+      '<div class="dl-sec">Training</div><div class="dl-acts">' + DL_ACTS.map(([k, label]) => '<button type="button" class="habit dl-act ' + (acts.has(k) ? 'done' : '') + '" data-act="' + k + '" aria-pressed="' + acts.has(k) + '">' +
+        '<span class="tick">' + (acts.has(k) ? '✓' : '') + '</span><span class="hname">' + label + (k === 'strength' && A.strength ? '<small>Logged in Workout</small>' : '') + '</span></button>').join('') + '</div>' +
+      classRow('pilates', 'pilates', 'Pilates') + classRow('other_class', 'other', 'Class') +
+      '<div class="dl-sec">Fuel</div>' + dlYesNo('water_hit', m.water_hit, waterHint) + dlYesNo('protein_hit', m.protein_hit, protHint) +
+      '<div class="dl-sec">Recovery</div><div class="dl-row"><span class="dl-lbl">Sleep</span><div class="dl-step"><button type="button" class="ghost sm" data-sleep="-0.5" aria-label="Less sleep">−</button><b>' + dlFmtSleep(m.sleep_hours) +
+        '</b><button type="button" class="ghost sm" data-sleep="0.5" aria-label="More sleep">+</button></div></div>' +
+      dlRating('energy', m.energy, 'Energy') + dlRating('soreness', m.soreness, 'Soreness') +
+      '<button type="button" class="habit dl-pain ' + (m.pain ? 'done' : '') + '" data-pain aria-pressed="' + m.pain + '"><span class="tick">' + (m.pain ? '!' : '') + '</span><span class="hname">Something hurts</span></button>' +
+      (m.pain ? '<div class="dl-sub"><input id="dlWhere" maxlength="120" placeholder="Where? (optional)" value="' + esc(m.pain_where) + '"><div class="small muted" style="margin-top:6px">Professor will reach out.</div></div>' : '') +
+      '<div class="dl-sec">Progress</div><div class="row" style="flex-wrap:wrap;gap:6px">' + steps.map((s) => '<span class="pill gold">' + esc(s.exercise) + (s.to_version ? ' → ' + esc(s.to_version) : '') +
+        (ro ? '' : ' <a href="#" data-delstep="' + s.id + '" aria-label="Remove">×</a>') + '</span>').join('') +
+        (ro ? (steps.length ? '' : '<span class="small muted">No steps up</span>') : '<button type="button" class="ghost sm" id="dlStep">⬆ Moved up a step</button>') + '</div>' +
+      '<input id="dlNote" maxlength="200" placeholder="Win of the day (optional)" value="' + esc(m.note) + '" style="margin-top:12px">' +
+      (ro ? '<div class="small muted" style="margin-top:8px">Past days older than a week are read-only.</div>' : '<button type="button" class="big" id="dlSave" style="width:100%;margin-top:12px">' + (d.log ? 'Update log' : 'Save today’s log') + '</button>') +
+      '</div>';
+    if (ro) box.querySelectorAll('.dl-card button:not([data-day])').forEach((b) => { if (!b.dataset.day) b.disabled = true; });
+  }
+  draw();
+  const keep = () => { const w = box.querySelector('#dlWhere'); if (w) m.pain_where = w.value; const nt = box.querySelector('#dlNote'); if (nt) m.note = nt.value; };
+  box.onclick = run(async (e) => {
+    const t = e.target.closest('button, a[data-delstep]'); if (!t || !box.contains(t)) return;
+    if (t.dataset.day) return renderDailyLog(box, id, t.dataset.day);
+    if (ro) return;
+    keep();
+    if (t.dataset.act) {
+      const k = t.dataset.act;
+      if (acts.has(k)) { if (!(k === 'strength' && A.strength)) acts.delete(k); } else { acts.add(k); if (k === 'rest') ['strength', 'pilates', 'other_class'].forEach((x) => !(x === 'strength' && A.strength) && acts.delete(x)); else acts.delete('rest'); }
+    } else if (t.dataset.set) {
+      const v = t.dataset.v === 'true' ? true : t.dataset.v === 'false' ? false : Number(t.dataset.v);
+      m[t.dataset.set] = m[t.dataset.set] === v ? null : v;
+    } else if (t.dataset.sleep) {
+      m.sleep_hours = m.sleep_hours === null ? 7 : Math.max(0, Math.min(14, m.sleep_hours + Number(t.dataset.sleep)));
+    } else if (t.hasAttribute('data-pain')) {
+      m.pain = !m.pain;
+    } else if (t.dataset.delstep) {
+      e.preventDefault(); await api('/step-ups/' + t.dataset.delstep, { method: 'DELETE' }); steps = steps.filter((s) => String(s.id) !== t.dataset.delstep);
+    } else if (t.id === 'dlStep') {
+      return stepUpModal(id, d, (s) => { keep(); steps.push(s); draw(); });
+    } else if (t.id === 'dlSave') {
+      const body = { ...m, activities: [...acts], other_min: m.other_min, other_effort: m.other_effort };
+      const nd = await api('/clients/' + id + '/daily-log?date=' + d.date, { method: 'PUT', body });
+      toast(nd.log && nd.log.pain ? 'Log saved. Professor will reach out.' : 'Log saved');
+      if (navigator.vibrate) navigator.vibrate(15);
+      return renderDailyLog(box, id, d.date);
+    } else return;
+    draw();
+  });
+}
+function stepUpModal(id, d, done) {
+  const opts = d.exercises.map((x) => '<option>' + esc(x) + '</option>').join('');
+  modal('<h2>Moved up a step</h2><form id="suf"><label>Exercise<select name="pick">' + opts + '<option value="__other">Other (type it)</option></select></label>' +
+    '<label id="suOther" style="' + (d.exercises.length ? 'display:none' : '') + '">Exercise name<input name="other" maxlength="80"></label>' +
+    '<label>New version (optional)<input name="to_version" maxlength="80" placeholder="e.g. Push-Up"></label>' +
+    '<label>Moved up from (optional)<input name="from_version" maxlength="80" placeholder="e.g. Incline Push-Up"></label>' +
+    '<div class="row"><button>Save step</button><button type="button" class="ghost" data-close>Cancel</button></div></form>', (mm, close) => {
+    const f = mm.querySelector('form');
+    if (!d.exercises.length) f.elements.pick.value = '__other';
+    f.elements.pick.onchange = () => { mm.querySelector('#suOther').style.display = f.elements.pick.value === '__other' ? '' : 'none'; };
+    f.addEventListener('submit', run(async (e) => {
+      e.preventDefault(); const v = formData(f);
+      const exercise = v.pick === '__other' ? v.other : v.pick;
+      const s = await api('/clients/' + id + '/step-ups', { method: 'POST', body: { exercise, to_version: v.to_version, from_version: v.from_version, date: d.date } });
+      close(); toast('Step up recorded'); done(s);
+    }));
+  });
+}
+
+// ---------- health form (PAR-Q + waiver) on the profile ----------
+async function renderHealthForm(box, id, isCoach) {
+  if (!box) return;
+  const h = await api('/clients/' + id + '/health-form');
+  const answersHtml = () => '<ul class="small" style="margin:6px 0 0 18px;padding:0">' + h.questions.map((q) => {
+    const yes = h.answers && h.answers[q.key];
+    return '<li style="margin:3px 0">' + esc(q.text) + ' <b class="' + (yes ? 'bad' : 'muted') + '">' + (h.answers ? (yes ? 'Yes' : 'No') : '–') + '</b></li>';
+  }).join('') + '</ul>';
+  if (h.completed) {
+    box.innerHTML = '<div class="card section"><div class="row spread"><h2 style="margin:0">Health form & waiver</h2><span class="pill ' + (h.flagged ? 'warn' : 'ok') + '">' + (h.flagged ? 'On file · flagged' : 'On file ✓') + '</span></div>' +
+      (h.flagged ? '<div class="banner small" style="margin:10px 0">' + (isCoach ? '<b>Health screening flag.</b> Answered yes to:<ul style="margin:6px 0 0 18px">' + h.yes.map((q) => '<li>' + esc(q) + '</li>').join('') + '</ul>'
+        : 'Check with your doctor before starting and let Professor know.') + '</div>' : '') +
+      '<div class="small muted">Signed by ' + esc(h.waiver_name) + ' · ' + fmtTime(h.signed_at) + ' · waiver ' + esc(h.waiver_version) + (isCoach ? ' · from ' + esc(h.source === 'profile' ? 'profile' : 'sign-up') : '') + '</div>' +
+      (isCoach ? '<details style="margin-top:8px"><summary class="small">All answers</summary>' + answersHtml() + '</details>' : '') + '</div>';
+    return;
+  }
+  if (isCoach) { box.innerHTML = '<div class="card section"><div class="row spread"><h2 style="margin:0">Health form & waiver</h2><span class="pill warn">Not completed</span></div><div class="small muted">The client sees a prompt on Today and can complete it from My Profile.</div></div>'; return; }
+  box.innerHTML = '<form class="card section" id="hff"><h2>Health form & waiver</h2><p class="muted small">One time only. Answer honestly. A "yes" doesn\'t rule you out; it tells Professor to check in with you (and possibly your doctor) before training.</p>' +
+    h.questions.map((q) => '<div style="margin:8px 0"><div class="small">' + esc(q.text) + '</div><div class="seg" data-seg="' + q.key + '" style="max-width:220px;margin-top:4px"><button type="button" data-v="no">No</button><button type="button" data-v="yes">Yes</button></div></div>').join('') +
+    '<h3 style="margin:16px 0 6px">Waiver</h3><div class="card small" style="max-height:180px;overflow:auto;white-space:pre-wrap;margin:0 0 8px">' + esc(JOIN_WAIVER) + '</div>' +
+    '<label class="row" style="gap:8px;align-items:center"><input type="checkbox" name="waiver_accept" style="width:auto"> I have read and accept this waiver.</label>' +
+    '<label>Signature (type your full name: ' + esc(h.client_name) + ')<input name="waiver_name" autocomplete="name" maxlength="80" required></label>' +
+    '<button>Submit health form</button></form>';
+  const f = box.querySelector('#hff'); const parq = {};
+  f.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); parq[seg.dataset.seg] = b.dataset.v;
+  }));
+  f.addEventListener('submit', run(async (e) => {
+    e.preventDefault();
+    if (h.questions.some((q) => !parq[q.key])) throw new Error('Answer every health screening question.');
+    const r = await api('/clients/' + id + '/health-form', { method: 'POST', body: { parq, waiver_accept: f.elements.waiver_accept.checked, waiver_name: f.elements.waiver_name.value } });
+    toast(r.flagged ? 'Saved. Check with your doctor before starting and let Professor know.' : 'Health form saved. Thank you!');
+    renderHealthForm(box, id, false);
+  }));
+}
+
+// ---------- coach: alerts and weekly Daily Log ----------
+function alertPills(a) {
+  if (!a) return '';
+  return (a.pain_open ? '<span class="pill bad">⚠ Pain reported ' + fmtDate(a.pain_latest.date) + '</span>' : '') +
+    (a.health_flagged ? '<span class="pill warn">Health flag</span>' : '') + (!a.health_form_done ? '<span class="pill">Health form pending</span>' : '');
+}
+async function coachAlertBanner(box, id) {
+  const a = await api('/clients/' + id + '/alerts');
+  const parts = [];
+  if (a.pain_open) parts.push('<b>⚠ Pain reported</b> on ' + fmtDate(a.pain_latest.date) + (a.pain_latest.pain_where ? ' (' + esc(a.pain_latest.pain_where) + ')' : '') + (a.pain_open > 1 ? ' and ' + (a.pain_open - 1) + ' more day(s)' : '') +
+    '. <a href="#/client/' + id + '/daily">Open Daily Log</a>');
+  if (a.health_flagged) parts.push('<b>Health screening flag</b> on the PAR-Q. <a href="#/client/' + id + '/profile">See answers</a>');
+  else if (!a.health_form_done) parts.push('Health form and waiver not completed yet.');
+  box.innerHTML = parts.length ? '<div class="banner dl-alert' + (a.pain_open ? ' bad' : '') + '">' + parts.join('<br>') + '</div>' : '';
+}
+async function coachDailyWeek(el, id, start) {
+  const w = await api('/clients/' + id + '/daily-log/week' + (start ? '?start=' + start : ''));
+  const T = w.totals;
+  const yn = (v) => (v ? '<span class="pill ok">✓</span>' : '<span class="muted">–</span>');
+  const actLabel = (x) => {
+    const e = x.effective; const L = x.log || {}; const out = [];
+    if (e.strength) out.push('<span class="pill gold">Strength' + (x.auto.strength ? ' ✓' : '') + '</span>');
+    if (e.pilates) out.push('<span class="pill gold">Pilates' + (L.pilates_min ? ' ' + L.pilates_min + 'm' : '') + (L.pilates_effort ? ' · ' + L.pilates_effort + '/5' : '') + '</span>');
+    if (e.other_class) out.push('<span class="pill gold">Class' + (L.other_min ? ' ' + L.other_min + 'm' : '') + (L.other_effort ? ' · ' + L.other_effort + '/5' : '') + '</span>');
+    if (e.rest) out.push('<span class="pill">Rest</span>');
+    return out.join(' ') || '<span class="muted">–</span>';
+  };
+  const rows = [
+    ['Activity', actLabel],
+    ['Water', (x) => yn(x.effective.water_hit)], ['Protein', (x) => yn(x.effective.protein_hit)],
+    ['Sleep', (x) => (x.log && x.log.sleep_hours != null ? n(x.log.sleep_hours, 1) + ' h' : '<span class="muted">–</span>')],
+    ['Energy', (x) => (x.log && x.log.energy ? x.log.energy + '/5' : '<span class="muted">–</span>')],
+    ['Soreness', (x) => (x.log && x.log.soreness ? x.log.soreness + '/5' : '<span class="muted">–</span>')],
+    ['Pain', (x) => (x.log && x.log.pain ? '<div class="dl-paincell"><b>⚠ ' + esc(x.log.pain_where || 'Reported') + '</b>' +
+      (x.log.pain_ack_at ? '<div class="small muted">Handled</div>' : '<button class="sm danger" data-ack="' + x.date + '">Mark handled</button>') + '</div>' : '<span class="muted">–</span>')],
+    ['Step-ups', (x) => x.step_ups.map((s) => '<div class="small">' + esc(s.exercise) + (s.to_version ? ' → ' + esc(s.to_version) : '') + '</div>').join('') || '<span class="muted">–</span>'],
+    ['Win', (x) => (x.log && x.log.note ? '<span class="small">' + esc(x.log.note) + '</span>' : '<span class="muted">–</span>')],
+  ];
+  el.innerHTML = '<div class="card"><div class="row spread"><h2 style="margin:0">Daily Log · ' + fmtDate(w.start) + ' – ' + fmtDate(w.end) + '</h2>' +
+    '<span class="row"><button class="ghost sm" data-wk="' + w.prev + '">← Prev</button>' + (w.start > w.today ? '' : '<button class="ghost sm" data-wk="' + w.next + '"' + (w.next > w.today ? ' disabled' : '') + '>Next →</button>') + '</span></div>' +
+    '<div class="row small" style="margin:8px 0 12px;flex-wrap:wrap"><span class="pill gold">Strength ' + T.strength + '</span><span class="pill gold">Pilates ' + T.pilates + '</span><span class="pill">Classes ' + T.other_class + '</span>' +
+    '<span class="pill ' + (T.water_hit >= 5 ? 'ok' : '') + '">Water ' + T.water_hit + '/7</span><span class="pill ' + (T.protein_hit >= 5 ? 'ok' : '') + '">Protein ' + T.protein_hit + '/7</span>' +
+    '<span class="pill">Step-ups ' + T.step_ups + '</span><span class="muted">' + T.logged + ' of 7 days logged</span>' + (T.pain_days ? '<span class="pill bad">⚠ Pain ' + T.pain_days + ' day(s)</span>' : '') + '</div>' +
+    '<div class="dl-week"><table><tr><th></th>' + w.days.map((x) => '<th class="' + (x.date === w.today ? 'gold' : '') + '">' + dlDay(x.date) + (x.log ? '' : '<div class="small muted">not logged</div>') + '</th>').join('') + '</tr>' +
+    rows.map(([label, f]) => '<tr><th>' + label + '</th>' + w.days.map((x) => '<td class="' + (label === 'Pain' && x.log && x.log.pain ? 'dl-pain-td' + (x.log.pain_ack_at ? ' acked' : '') : '') + '">' + f(x) + '</td>').join('') + '</tr>').join('') +
+    '</table></div><p class="small muted">Strength ✓ = logged in the workout logger. Water and protein count the client\'s answer, or the nutrition log when they didn\'t answer.</p></div>';
+  el.querySelectorAll('[data-wk]').forEach((b) => b.onclick = run(() => coachDailyWeek(el, id, b.dataset.wk)));
+  el.querySelectorAll('[data-ack]').forEach((b) => b.onclick = run(async () => {
+    await api('/clients/' + id + '/daily-log/' + b.dataset.ack + '/pain-ack', { method: 'POST' }); toast('Marked handled');
+    coachDailyWeek(el, id, w.start); const al = document.getElementById('alerts'); if (al) coachAlertBanner(al, id);
+  }));
+}
 })();
