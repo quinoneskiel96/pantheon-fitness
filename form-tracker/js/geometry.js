@@ -10,8 +10,8 @@ export const LM = {
 };
 
 export const SIDE = {
-  L: { shoulder: LM.L_SHOULDER, hip: LM.L_HIP, knee: LM.L_KNEE, ankle: LM.L_ANKLE, heel: LM.L_HEEL, foot: LM.L_FOOT },
-  R: { shoulder: LM.R_SHOULDER, hip: LM.R_HIP, knee: LM.R_KNEE, ankle: LM.R_ANKLE, heel: LM.R_HEEL, foot: LM.R_FOOT },
+  L: { shoulder: LM.L_SHOULDER, elbow: LM.L_ELBOW, wrist: LM.L_WRIST, ear: LM.L_EAR, hip: LM.L_HIP, knee: LM.L_KNEE, ankle: LM.L_ANKLE, heel: LM.L_HEEL, foot: LM.L_FOOT },
+  R: { shoulder: LM.R_SHOULDER, elbow: LM.R_ELBOW, wrist: LM.R_WRIST, ear: LM.R_EAR, hip: LM.R_HIP, knee: LM.R_KNEE, ankle: LM.R_ANKLE, heel: LM.R_HEEL, foot: LM.R_FOOT },
 };
 
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -30,6 +30,11 @@ export function angleDeg(a, b, c) {
 export function leanFromVertical(hip, shoulder) {
   const dx = shoulder.x - hip.x, dy = shoulder.y - hip.y;
   return (Math.atan2(Math.abs(dx), -dy) * 180) / Math.PI;
+}
+
+/** Signed trunk lean in degrees: + = shoulders AHEAD of the hips in the facing direction (dir = +1 facing image-right, -1 facing left), − = leaning back. */
+export function signedLean(hip, shoulder, dir) {
+  return (Math.atan2((shoulder.x - hip.x) * dir, hip.y - shoulder.y) * 180) / Math.PI;
 }
 
 /**

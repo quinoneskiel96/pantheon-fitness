@@ -13,7 +13,17 @@ const FC = require('./form-checks');
 const DIR = path.join(__dirname, 'form-tracker');
 const VENDOR_DIR = path.join(DIR, 'vendor');
 const SETTING_KEY = 'form_tracker_beta';
-const EXERCISES = new Set(['goblet_squat', 'split_squat', 'glute_bridge']);
+const EXERCISES = new Set(['goblet_squat', 'split_squat', 'glute_bridge', 'back_squat', 'deadlift', 'bench_press']);
+
+// The deadlift "back rounding" check is only a proxy (hip-shoulder-ear angle drift from a 2D pose estimate).
+// It must never be worded to a client as a statement about their back. Coach views say it is a possible
+// back position change to review on video; the draft text that a client would see on Accept is a neutral cue.
+const PROXY_TYPES = new Set(['back_rounding_proxy']);
+const PROXY_COACH_LABEL = 'Possible back position change, review video';
+const PROXY_CLIENT_CUE = 'Brace and stay tall through the pull';
+const TYPE_LABELS = { back_rounding_proxy: PROXY_COACH_LABEL.toLowerCase() };
+/** Unmeasured checks must never show up as results (elbow flare / uneven lockout need a head- or foot-end view). */
+const UNMEASURED_TYPES = new Set(['elbow_flare', 'uneven_lockout']);
 const SEVERITIES = new Set(['warn', 'info', 'tip']);
 const MAX_DRAFTS = 100;
 const MAX_JSON_CHARS = 200_000;
@@ -75,6 +85,7 @@ async function validateSummary(summary, fc) {
     if (summary[list] !== undefined && !Array.isArray(summary[list])) throw bad('Summary ' + list + ' is malformed.');
   }
   const items = [...(summary.faults || []), ...(summary.tips || []), ...(summary.partialAttempts || [])];
+  if (items.some((it) => it && UNMEASURED_TYPES.has(it.type))) throw bad('Summary contains a check this tool does not measure.');
   if (items.length > MAX_DRAFTS) throw bad('Summary has too many flagged moments (max ' + MAX_DRAFTS + ').');
   const clipLen = fc.duration_sec != null ? Number(fc.duration_sec) : null;
   for (const it of items) {
@@ -88,8 +99,20 @@ async function validateSummary(summary, fc) {
   return R;
 }
 
+/** Coach-only wording for proxy checks in stored summaries (the raw summary is kept untouched in summary_json). */
+function coachTotals(t) {
+  if (!t || !t.faultsByType) return t;
+  const byType = {};
+  for (const [k, v] of Object.entries(t.faultsByType)) byType[PROXY_TYPES.has(k) ? 'possible_back_position_change' : k] = v;
+  return { ...t, faultsByType: byType };
+}
+function coachReps(reps) {
+  const fix = (f) => (f && PROXY_TYPES.has(f.type) ? { ...f, cue: PROXY_COACH_LABEL } : f);
+  return (reps || []).map((r) => ({ ...r, faults: (r.faults || []).map(fix), tips: (r.tips || []).map(fix) }));
+}
 function draftRows(fcId) {
-  return db.prepare('SELECT * FROM form_check_drafts WHERE form_check_id = ? ORDER BY at_sec, id').all(fcId);
+  return db.prepare('SELECT * FROM form_check_drafts WHERE form_check_id = ? ORDER BY at_sec, id').all(fcId)
+    .map((d) => (PROXY_TYPES.has(d.fault_type) ? { ...d, coach_label: PROXY_COACH_LABEL, proxy: true } : d));
 }
 function analysisView(fc) {
   const a = db.prepare('SELECT * FROM form_check_analyses WHERE form_check_id = ?').get(fc.id);
@@ -99,7 +122,7 @@ function analysisView(fc) {
     analysis: {
       headline: a.headline, tool_version: a.tool_version, exercise_id: a.exercise_id, created_at: a.created_at,
       trust_label: 'Auto-detected (2D pose estimate). Coach to confirm before anything is sent.',
-      totals: summary.totals, reps: summary.reps, framing: summary.framing, thresholds_used: summary.thresholdsUsed || null,
+      totals: coachTotals(summary.totals), reps: coachReps(summary.reps), framing: summary.framing, thresholds_used: summary.thresholdsUsed || null,
       disclaimer: summary.disclaimer || null,
     },
     drafts: draftRows(fc.id),
@@ -118,13 +141,22 @@ async function saveAnalysis(user, fcId, body) {
   const summary = body && body.summary;
   if (!summary || JSON.stringify(summary).length > MAX_JSON_CHARS) throw bad('Summary is missing or too large.');
   const R = await validateSummary(summary, fc);
-  const drafts = R.summaryToDraftComments(summary).map((d) => ({
-    at_sec: Math.round(Number(d.tSec) * 10) / 10,
-    rep: Number.isInteger(d.rep) ? d.rep : null,
-    severity: SEVERITIES.has(d.severity) ? d.severity : 'warn',
-    text: cleanText(d.text),
-  })).filter((d) => d.text && finite(d.at_sec));
-  const headline = cleanText(R.summaryHeadline(summary), 300);
+  // Which drafts came from a proxy check? (review.js drops the fault type, so match on time, rep and cue.)
+  const proxyKey = new Set((summary.faults || []).concat(summary.tips || []).filter((f) => f && PROXY_TYPES.has(f.type))
+    .map((f) => `${f.tSec}|${f.rep}|Rep ${f.rep}: ${f.cue}`));
+  const drafts = R.summaryToDraftComments(summary).map((d) => {
+    const proxy = proxyKey.has(`${d.tSec}|${d.rep}|${d.text}`);
+    return {
+      at_sec: Math.round(Number(d.tSec) * 10) / 10,
+      rep: Number.isInteger(d.rep) ? d.rep : null,
+      severity: SEVERITIES.has(d.severity) ? d.severity : 'warn',
+      // A client may read this if the coach accepts it, so a proxy check gets a neutral cue, never a claim about their back.
+      text: proxy ? cleanText(`Rep ${d.rep}: ${PROXY_CLIENT_CUE}`) : cleanText(d.text),
+      fault_type: proxy ? 'back_rounding_proxy' : null,
+    };
+  }).filter((d) => d.text && finite(d.at_sec));
+  let headline = cleanText(R.summaryHeadline(summary), 300);
+  for (const [raw, label] of Object.entries(TYPE_LABELS)) headline = headline.split(raw.replace(/_/g, ' ')).join(label);
   db.exec('BEGIN');
   try {
     db.prepare(`INSERT INTO form_check_analyses (form_check_id, exercise_id, headline, tool_version, summary_json, created_by)
@@ -133,8 +165,8 @@ async function saveAnalysis(user, fcId, body) {
       .run(fc.id, summary.exercise.id, headline, cleanText(summary.tool && summary.tool.version, 40) || null, JSON.stringify(summary), user.id);
     // A re-run replaces drafts the coach has not touched; accepted and dismissed ones are kept as a record.
     db.prepare("DELETE FROM form_check_drafts WHERE form_check_id = ? AND status = 'draft'").run(fc.id);
-    const ins = db.prepare('INSERT INTO form_check_drafts (form_check_id, at_sec, rep, severity, text) VALUES (?, ?, ?, ?, ?)');
-    for (const d of drafts) ins.run(fc.id, d.at_sec, d.rep, d.severity, d.text);
+    const ins = db.prepare('INSERT INTO form_check_drafts (form_check_id, at_sec, rep, severity, text, fault_type) VALUES (?, ?, ?, ?, ?, ?)');
+    for (const d of drafts) ins.run(fc.id, d.at_sec, d.rep, d.severity, d.text, d.fault_type);
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
   return analysisView(fc);
@@ -154,6 +186,10 @@ function acceptDraft(user, draftId, body = {}) {
   if (d.status !== 'draft') throw bad('That draft was already ' + d.status + '.');
   const text = body.text !== undefined ? cleanText(body.text, 2000) : d.text;
   if (!text) throw bad('Comment is empty');
+  // A proxy check cannot see the spine: do not let its draft reach a client worded as a finding about their back.
+  if (PROXY_TYPES.has(d.fault_type) && /\b(rounded|rounding|rounds|round(ed)? back|back is round)/i.test(text)) {
+    throw bad('This check is only a rough proxy. Word it as a cue (for example "Brace and stay tall"), not as a finding about their back.');
+  }
   const at = body.at_sec !== undefined && body.at_sec !== '' ? Number(body.at_sec) : d.at_sec;
   const comment = FC.addFormCheckComment(user, fc.id, { at_sec: at, body: text });
   db.prepare("UPDATE form_check_drafts SET status = 'accepted', comment_id = ?, text = ? WHERE id = ?").run(comment.id, text, d.id);

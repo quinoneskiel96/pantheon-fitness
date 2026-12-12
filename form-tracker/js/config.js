@@ -16,7 +16,7 @@
    ========================================================================== */
 
 export const CONFIG = {
-  version: '0.1.0',
+  version: '0.2.0',
 
   /* ---- Where MediaPipe comes from (loaded client-side; no video is uploaded) ---- */
   assets: {
@@ -49,6 +49,7 @@ export const CONFIG = {
     cueHoldSec: 2.5,           // how long a coaching cue stays on screen
     speechCooldownSec: 5,      // don't repeat the same spoken cue more often than this
     minRepDurationSec: 0.7,    // faster "reps" than this are treated as pose jitter, not reps
+    preRollSec: 1.0,           // how much at-rest history is kept in front of each rep (used by checks that compare against the starting position)
     holdBandDeg: 5,            // "time at the top" = time spent within this many degrees of the best point of the rep
     autoViewFrontRatio: 0.45,  // goblet "Auto" view: shoulder-width ÷ torso-length above this = front view
   },
@@ -110,5 +111,70 @@ export const CONFIG = {
     kneeAngleMax: 115,      // knee angle at the top above this → "Pull feet in closer" (target ≈ 90°)
     topHoldMinSec: 0.4,     // TIP (not a fault) if time spent near the top is shorter than this: "Squeeze glutes at top"
     reversalDeg: 6,
+  },
+
+  /* =======================================================================
+     BARBELL BACK SQUAT  (side view primary, front view optional)
+     ======================================================================= */
+  backSquat: {
+    side: {
+      restKnee: 160, startKnee: 150, countKnee: 140, reversalDeg: 8,   // rep counting on knee angle (same idea as goblet squat)
+      depthHipAboveKneeFrac: 0.08, // FAULT "Hit depth" if the hip joint never gets within this × thigh length of knee height
+                                   // (hip joint centre ≈ crease level; 0.08 forgives ~3 cm of landmark noise). 0 = hip exactly level with knee.
+      deepGateKnee: 130,           // lean / heel checks only run below this knee angle
+      maxTorsoLeanDeg: 65,         // FAULT "Chest up…" if trunk leans more than this from vertical at depth (low-bar squats legitimately lean 45–55°)
+      goodMorningLeanIncreaseDeg: 12, // FAULT "Chest up…" (good-morning) if the trunk leans FORWARD by this many more degrees
+                                      // by 40 % of the way up than it did at the bottom (hips rising faster than shoulders)
+      goodMorningCheckpoint: 0.4,  // fraction of the way from the bottom knee angle back to `restKnee` at which the lean is re-measured
+      heelRiseShinFrac: 0.08,      // FAULT "Heels down" (noisy; 99 disables)
+    },
+    front: {
+      restPct: 94, startPct: 90, countPct: 82, reversalPct: 4,
+      depthPct: 66,                // FAULT "Hit depth" if hips never get below this % of standing hip height (parallel ≈ 50–55 %)
+      deepGatePct: 85,
+      valgusKneeAnkleRatio: 0.80, minAnkleWidthFrac: 0.40,            // FAULT "Knees out" (same definition as goblet front)
+      hipShiftShoulderWidths: 0.25, // MILD NOTE "Stay even" if hips drift sideways this many shoulder-widths from their standing position at depth
+      hipTiltDeg: 9,               // MILD NOTE "Stay even" if the hip line tilts more than this from horizontal at depth
+    },
+  },
+
+  /* =======================================================================
+     CONVENTIONAL DEADLIFT  (side view, camera ~hip height, ~8 ft away)
+     rep = floor → lockout → floor, counted on hip angle (shoulder–hip–knee)
+     ======================================================================= */
+  deadlift: {
+    restHip: 125,        // hip angle ≤ this = bar at/near the floor (rep finished, ready for the next). The set must START at the floor
+                         // (standing-before-setup frames are ignored until the lifter has been at the floor once).
+    startHip: 135,       // > this = the pull has started
+    countHip: 155,       // peak must exceed this to count as a rep (else a "partial")
+    reversalDeg: 8,
+    lockoutHip: 168,     // FAULT "Finish your hips" if peak hip angle is below this (180 = fully extended)
+    lockoutKnee: 165,    // …or if the knee never gets past this
+    overLeanBackDeg: 10, // FAULT "Stand tall, don't lean back" if the trunk leans BACK more than this at lockout (hip angle > 150°)
+    lockoutGateHip: 150,
+    hipsShootCheckpoint: 0.35, // when the hip angle has opened this fraction of its total range…
+    hipsShootKneeFrac: 0.10,   // …FAULT "Chest up, push the floor" if the knee has opened less than this fraction of ITS range (hips shot up, knees stayed bent)
+    barDriftShinFrac: 0.45,    // FAULT "Keep the bar close" if the wrist drifts forward of its floor position by more than this × shin length (pull phase)
+    pullGateHip: 150,          // bar-drift / back-round checks only run while hip angle is below this
+    backRoundDeltaDeg: 25,     // PROXY: hip–shoulder–ear angle changes by more than this from its floor-position value during the pull
+    backRoundSeverity: 'info', // 'info' = mild note (default: this is only a proxy) or 'warn' = counted as a fault
+  },
+
+  /* =======================================================================
+     BARBELL BENCH PRESS  (side view, lifter lying on bench, camera at bench height)
+     rep = lockout → chest → lockout, counted on WRIST HEIGHT above the shoulder line, in torso lengths
+     (side-on elbow angles are unreliable when elbows flare toward/away from the camera; wrist height is not)
+     ======================================================================= */
+  bench: {
+    minVisibility: 0.6,     // stricter than other lifts: pose tracking while lying down is weaker, so we refuse to guess
+    restRise: 0.90,         // wrist ≥ this × torso length above the shoulder = arms (nearly) extended: rep finished / at lockout
+    startRise: 0.80,        // < this = the bar has started down
+    countRise: 0.70,        // bottom must get below this to count (else partial "Lower the bar to your chest")
+    touchRise: 0.50,        // FAULT "Touch your chest" if the bottom stays ABOVE this (≈ bar 6–8 cm off the chest; a touch is ≈ 0.3). Must stay < countRise.
+    reversalRise: 0.06,
+    settleSec: 0.4,         // after the bar returns to the top, keep measuring this long to see the real lockout
+    lockoutElbowDeg: 160,   // FAULT "Lock it out" if the elbow angle never exceeds this after the bottom
+    forearmTiltDeg: 22,     // FAULT "Stack wrists over elbows" if at the bottom the forearm is tilted more than this from vertical
+    hipRiseTorsoFrac: 0.12, // FAULT "Keep your hips down" if the hip rises more than this × torso length relative to the shoulder line vs. its resting position
   },
 };

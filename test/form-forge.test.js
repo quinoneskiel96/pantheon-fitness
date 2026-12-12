@@ -231,7 +231,7 @@ describe('Form Forge (beta): coach-only, flag-gated, draft comments', () => {
     const post = (s) => api('POST', `/form-checks/${fcId}/analysis`, { token: coach.token, body: { summary: s } });
     assert.equal((await post({ schema: 'nope' })).status, 400);
     assert.equal((await post(undefined)).status, 400);
-    assert.equal((await post(summary({ exercise: { id: 'deadlift', name: 'x', view: 'side' } }))).status, 400);
+    assert.equal((await post(summary({ exercise: { id: 'overhead_press', name: 'x', view: 'side' } }))).status, 400);
     const live = await post(summary({ source: { mode: 'live', durationSec: 2 } }));
     assert.equal(live.status, 400); assert.match(live.data.error, /live-camera/i);
     const wrong = await post(summary({ source: { mode: 'upload', durationSec: 40 } }));

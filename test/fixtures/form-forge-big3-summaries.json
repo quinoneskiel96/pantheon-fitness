@@ -1,0 +1,482 @@
+{
+ "deadlift": {
+  "schema": "pantheon.formcheck.v1",
+  "generatedAt": "2026-12-11T00:00:00.000Z",
+  "schemaMinor": 1,
+  "tool": {
+   "name": "Pantheon Form Forge",
+   "version": "0.2.0",
+   "model": "pose_landmarker_lite",
+   "processing": "on-device (no video uploaded)"
+  },
+  "context": {
+   "clipId": null
+  },
+  "source": {
+   "mode": "upload",
+   "fileName": "synthetic",
+   "durationSec": 17.5,
+   "framesAnalyzed": 525,
+   "avgAnalysisFps": 30.1,
+   "timestampsAre": "seconds into the uploaded clip"
+  },
+  "exercise": {
+   "id": "deadlift",
+   "name": "Conventional Deadlift",
+   "view": "side",
+   "viewRequested": "side"
+  },
+  "totals": {
+   "reps": 3,
+   "partialAttempts": 1,
+   "faults": 0,
+   "mildNotes": 3,
+   "tips": 0,
+   "cleanReps": 3,
+   "faultsByType": {
+    "back_rounding_proxy": 3
+   }
+  },
+  "reps": [
+   {
+    "n": 1,
+    "startSec": 3.93,
+    "bottomSec": 5.1,
+    "endSec": 5.87,
+    "durationSec": 1.93,
+    "descentSec": 1.17,
+    "ascentSec": 0.77,
+    "metrics": {
+     "peakHipAngleDeg": 178.2,
+     "peakKneeAngleDeg": 178.7,
+     "leanBackAtTopDeg": 0.3,
+     "kneeOpenedAtHipCheck": 0.36,
+     "maxBarDriftShin": 0,
+     "maxBackRoundDeltaDeg": 42.2
+    },
+    "faults": [
+     {
+      "type": "back_rounding_proxy",
+      "cue": "Possible back position change, review video",
+      "severity": "info",
+      "tSec": 3.53
+     }
+    ],
+    "tips": []
+   },
+   {
+    "n": 2,
+    "startSec": 8.43,
+    "bottomSec": 9.53,
+    "endSec": 10.37,
+    "durationSec": 1.93,
+    "descentSec": 1.1,
+    "ascentSec": 0.83,
+    "metrics": {
+     "peakHipAngleDeg": 178.7,
+     "peakKneeAngleDeg": 179,
+     "leanBackAtTopDeg": 0.4,
+     "kneeOpenedAtHipCheck": 0.35,
+     "maxBarDriftShin": 0.01,
+     "maxBackRoundDeltaDeg": 42
+    },
+    "faults": [
+     {
+      "type": "back_rounding_proxy",
+      "cue": "Possible back position change, review video",
+      "severity": "info",
+      "tSec": 8.03
+     }
+    ],
+    "tips": []
+   },
+   {
+    "n": 3,
+    "startSec": 12.93,
+    "bottomSec": 13.9,
+    "endSec": 14.87,
+    "durationSec": 1.93,
+    "descentSec": 0.97,
+    "ascentSec": 0.97,
+    "metrics": {
+     "peakHipAngleDeg": 178.9,
+     "peakKneeAngleDeg": 178.8,
+     "leanBackAtTopDeg": 0.4,
+     "kneeOpenedAtHipCheck": 0.35,
+     "maxBarDriftShin": 0.01,
+     "maxBackRoundDeltaDeg": 42.1
+    },
+    "faults": [
+     {
+      "type": "back_rounding_proxy",
+      "cue": "Possible back position change, review video",
+      "severity": "info",
+      "tSec": 12.5
+     }
+    ],
+    "tips": []
+   }
+  ],
+  "partialAttempts": [
+   {
+    "tSec": 17.47,
+    "bestExtreme": 138.5,
+    "cue": "Pull to full lockout to count the rep"
+   }
+  ],
+  "faults": [
+   {
+    "rep": 1,
+    "type": "back_rounding_proxy",
+    "cue": "Possible back position change, review video",
+    "severity": "info",
+    "tSec": 3.53
+   },
+   {
+    "rep": 2,
+    "type": "back_rounding_proxy",
+    "cue": "Possible back position change, review video",
+    "severity": "info",
+    "tSec": 8.03
+   },
+   {
+    "rep": 3,
+    "type": "back_rounding_proxy",
+    "cue": "Possible back position change, review video",
+    "severity": "info",
+    "tSec": 12.5
+   }
+  ],
+  "tips": [],
+  "framing": {
+   "lowVisibilityFrames": 0,
+   "noPoseFrames": 0,
+   "problemFramePct": 0
+  },
+  "thresholdsUsed": {
+   "general": {
+    "minVisibility": 0.5,
+    "minVisibilityFar": 0.3,
+    "frameMargin": 0.01,
+    "minBodyExtent": 0.2,
+    "framingDelaySec": 0.8,
+    "abortRepAfterSec": 2,
+    "smoothingTauSec": 0.06,
+    "faultSustainSec": 0.25,
+    "cueHoldSec": 2.5,
+    "speechCooldownSec": 5,
+    "minRepDurationSec": 0.7,
+    "preRollSec": 1,
+    "holdBandDeg": 5,
+    "autoViewFrontRatio": 0.45
+   },
+   "exercise": {
+    "restHip": 125,
+    "startHip": 135,
+    "countHip": 155,
+    "reversalDeg": 8,
+    "lockoutHip": 168,
+    "lockoutKnee": 165,
+    "overLeanBackDeg": 10,
+    "lockoutGateHip": 150,
+    "hipsShootCheckpoint": 0.35,
+    "hipsShootKneeFrac": 0.1,
+    "barDriftShinFrac": 0.45,
+    "pullGateHip": 150,
+    "backRoundDeltaDeg": 25,
+    "backRoundSeverity": "info"
+   }
+  },
+  "disclaimer": "Coaching aid only. Not medical advice. Automated 2D pose estimation can be wrong; a coach should review. No results are promised or implied."
+ },
+ "back_squat": {
+  "schema": "pantheon.formcheck.v1",
+  "generatedAt": "2026-12-11T00:00:00.000Z",
+  "schemaMinor": 1,
+  "tool": {
+   "name": "Pantheon Form Forge",
+   "version": "0.2.0",
+   "model": "pose_landmarker_lite",
+   "processing": "on-device (no video uploaded)"
+  },
+  "context": {
+   "clipId": null
+  },
+  "source": {
+   "mode": "upload",
+   "fileName": "synthetic",
+   "durationSec": 13.9,
+   "framesAnalyzed": 418,
+   "avgAnalysisFps": 30.1,
+   "timestampsAre": "seconds into the uploaded clip"
+  },
+  "exercise": {
+   "id": "back_squat",
+   "name": "Barbell Back Squat",
+   "view": "side",
+   "viewRequested": "side"
+  },
+  "totals": {
+   "reps": 3,
+   "partialAttempts": 1,
+   "faults": 0,
+   "mildNotes": 0,
+   "tips": 0,
+   "cleanReps": 3,
+   "faultsByType": {}
+  },
+  "reps": [
+   {
+    "n": 1,
+    "startSec": 1.7,
+    "bottomSec": 3.03,
+    "endSec": 3.97,
+    "durationSec": 2.27,
+    "descentSec": 1.33,
+    "ascentSec": 0.93,
+    "metrics": {
+     "bottomKneeAngleDeg": 53.8,
+     "hipRelKneeAtBottom": 0.14,
+     "peakTorsoLeanDeg": 35.5,
+     "ascentLeanChangeDeg": -8.8,
+     "maxHeelRiseShinFrac": 0.004
+    },
+    "faults": [],
+    "tips": []
+   },
+   {
+    "n": 2,
+    "startSec": 5.6,
+    "bottomSec": 6.67,
+    "endSec": 7.87,
+    "durationSec": 2.27,
+    "descentSec": 1.07,
+    "ascentSec": 1.2,
+    "metrics": {
+     "bottomKneeAngleDeg": 53.8,
+     "hipRelKneeAtBottom": 0.14,
+     "peakTorsoLeanDeg": 35.2,
+     "ascentLeanChangeDeg": -8.7,
+     "maxHeelRiseShinFrac": 0.007
+    },
+    "faults": [],
+    "tips": []
+   },
+   {
+    "n": 3,
+    "startSec": 9.5,
+    "bottomSec": 10.5,
+    "endSec": 11.77,
+    "durationSec": 2.27,
+    "descentSec": 1,
+    "ascentSec": 1.27,
+    "metrics": {
+     "bottomKneeAngleDeg": 53.8,
+     "hipRelKneeAtBottom": 0.14,
+     "peakTorsoLeanDeg": 35.4,
+     "ascentLeanChangeDeg": -8.8,
+     "maxHeelRiseShinFrac": 0.005
+    },
+    "faults": [],
+    "tips": []
+   }
+  ],
+  "partialAttempts": [
+   {
+    "tSec": 13.9,
+    "bestExtreme": 83.7,
+    "cue": "Go lower to count the rep"
+   }
+  ],
+  "faults": [],
+  "tips": [],
+  "framing": {
+   "lowVisibilityFrames": 0,
+   "noPoseFrames": 0,
+   "problemFramePct": 0
+  },
+  "thresholdsUsed": {
+   "general": {
+    "minVisibility": 0.5,
+    "minVisibilityFar": 0.3,
+    "frameMargin": 0.01,
+    "minBodyExtent": 0.2,
+    "framingDelaySec": 0.8,
+    "abortRepAfterSec": 2,
+    "smoothingTauSec": 0.06,
+    "faultSustainSec": 0.25,
+    "cueHoldSec": 2.5,
+    "speechCooldownSec": 5,
+    "minRepDurationSec": 0.7,
+    "preRollSec": 1,
+    "holdBandDeg": 5,
+    "autoViewFrontRatio": 0.45
+   },
+   "exercise": {
+    "side": {
+     "restKnee": 160,
+     "startKnee": 150,
+     "countKnee": 140,
+     "reversalDeg": 8,
+     "depthHipAboveKneeFrac": 0.08,
+     "deepGateKnee": 130,
+     "maxTorsoLeanDeg": 65,
+     "goodMorningLeanIncreaseDeg": 12,
+     "goodMorningCheckpoint": 0.4,
+     "heelRiseShinFrac": 0.08
+    },
+    "front": {
+     "restPct": 94,
+     "startPct": 90,
+     "countPct": 82,
+     "reversalPct": 4,
+     "depthPct": 66,
+     "deepGatePct": 85,
+     "valgusKneeAnkleRatio": 0.8,
+     "minAnkleWidthFrac": 0.4,
+     "hipShiftShoulderWidths": 0.25,
+     "hipTiltDeg": 9
+    }
+   }
+  },
+  "disclaimer": "Coaching aid only. Not medical advice. Automated 2D pose estimation can be wrong; a coach should review. No results are promised or implied."
+ },
+ "bench_press": {
+  "schema": "pantheon.formcheck.v1",
+  "generatedAt": "2026-12-11T00:00:00.000Z",
+  "schemaMinor": 1,
+  "tool": {
+   "name": "Pantheon Form Forge",
+   "version": "0.2.0",
+   "model": "pose_landmarker_lite",
+   "processing": "on-device (no video uploaded)"
+  },
+  "context": {
+   "clipId": null
+  },
+  "source": {
+   "mode": "upload",
+   "fileName": "synthetic",
+   "durationSec": 13.9,
+   "framesAnalyzed": 418,
+   "avgAnalysisFps": 30.1,
+   "timestampsAre": "seconds into the uploaded clip"
+  },
+  "exercise": {
+   "id": "bench_press",
+   "name": "Barbell Bench Press",
+   "view": "side",
+   "viewRequested": "side"
+  },
+  "totals": {
+   "reps": 3,
+   "partialAttempts": 1,
+   "faults": 0,
+   "mildNotes": 0,
+   "tips": 0,
+   "cleanReps": 3,
+   "faultsByType": {}
+  },
+  "reps": [
+   {
+    "n": 1,
+    "startSec": 1.83,
+    "bottomSec": 2.93,
+    "endSec": 4.27,
+    "durationSec": 2.43,
+    "descentSec": 1.1,
+    "ascentSec": 1.33,
+    "metrics": {
+     "bottomWristRiseTorso": 0.1,
+     "bottomElbowAngleDeg": 42.4,
+     "bottomForearmTiltDeg": 0,
+     "lockoutElbowDeg": 171.8,
+     "maxHipRiseTorso": 0
+    },
+    "faults": [],
+    "tips": []
+   },
+   {
+    "n": 2,
+    "startSec": 5.73,
+    "bottomSec": 6.7,
+    "endSec": 8.17,
+    "durationSec": 2.43,
+    "descentSec": 0.97,
+    "ascentSec": 1.47,
+    "metrics": {
+     "bottomWristRiseTorso": 0.1,
+     "bottomElbowAngleDeg": 42.6,
+     "bottomForearmTiltDeg": 0.1,
+     "lockoutElbowDeg": 171.7,
+     "maxHipRiseTorso": 0
+    },
+    "faults": [],
+    "tips": []
+   },
+   {
+    "n": 3,
+    "startSec": 9.63,
+    "bottomSec": 10.67,
+    "endSec": 12.07,
+    "durationSec": 2.43,
+    "descentSec": 1.03,
+    "ascentSec": 1.4,
+    "metrics": {
+     "bottomWristRiseTorso": 0.1,
+     "bottomElbowAngleDeg": 42.5,
+     "bottomForearmTiltDeg": 0.2,
+     "lockoutElbowDeg": 172.1,
+     "maxHipRiseTorso": 0
+    },
+    "faults": [],
+    "tips": []
+   }
+  ],
+  "partialAttempts": [
+   {
+    "tSec": 13.9,
+    "bestExtreme": 0.4,
+    "cue": "Lower the bar to your chest to count the rep"
+   }
+  ],
+  "faults": [],
+  "tips": [],
+  "framing": {
+   "lowVisibilityFrames": 0,
+   "noPoseFrames": 0,
+   "problemFramePct": 0
+  },
+  "thresholdsUsed": {
+   "general": {
+    "minVisibility": 0.5,
+    "minVisibilityFar": 0.3,
+    "frameMargin": 0.01,
+    "minBodyExtent": 0.2,
+    "framingDelaySec": 0.8,
+    "abortRepAfterSec": 2,
+    "smoothingTauSec": 0.06,
+    "faultSustainSec": 0.25,
+    "cueHoldSec": 2.5,
+    "speechCooldownSec": 5,
+    "minRepDurationSec": 0.7,
+    "preRollSec": 1,
+    "holdBandDeg": 5,
+    "autoViewFrontRatio": 0.45
+   },
+   "exercise": {
+    "minVisibility": 0.6,
+    "restRise": 0.9,
+    "startRise": 0.8,
+    "countRise": 0.7,
+    "touchRise": 0.5,
+    "reversalRise": 0.06,
+    "settleSec": 0.4,
+    "lockoutElbowDeg": 160,
+    "forearmTiltDeg": 22,
+    "hipRiseTorsoFrac": 0.12
+   }
+  },
+  "disclaimer": "Coaching aid only. Not medical advice. Automated 2D pose estimation can be wrong; a coach should review. No results are promised or implied."
+ }
+}

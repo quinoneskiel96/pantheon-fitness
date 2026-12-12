@@ -1011,7 +1011,9 @@ async function viewFormChecks(el, id, isCoach) {
 }
 
 // ---------- Form Forge (beta, coach only) ----------
-const FF_EXERCISE = (id) => (/goblet/.test(id || '') ? 'goblet_squat' : /split-squat/.test(id || '') ? 'split_squat' : /glute-bridge/.test(id || '') ? 'glute_bridge' : null);
+// Library exercise -> Form Forge exercise. Exact ids only, so Romanian/sumo/trap-bar deadlifts, front/pause squats and incline/paused bench are not mapped.
+const FF_EXERCISE = (id) => (/goblet/.test(id || '') ? 'goblet_squat' : /split-squat/.test(id || '') ? 'split_squat' : /glute-bridge/.test(id || '') ? 'glute_bridge'
+  : id === 'barbell-back-squat' ? 'back_squat' : id === 'barbell-deadlift' ? 'deadlift' : id === 'barbell-bench-press' ? 'bench_press' : null);
 const FF_ORIGIN = location.origin;
 async function ffIframe(host, { height = '80vh' } = {}) {
   const sess = await api('/form-tracker/session', { method: 'POST' });
@@ -1042,11 +1044,13 @@ function ffAnalysisHtml(a, drafts) {
       <td>${(r.faults || []).concat(r.tips || []).map((f) => `<span class="pill ${f.severity === 'info' || !f.severity ? '' : 'warn'}">${esc(f.cue)}</span>`).join(' ') || '<span class="pill ok">clean</span>'}</td></tr>`).join('')}</table></details>` : '';
   return `${a ? `<div class="small"><b>${esc(a.headline || 'Form Forge analysis')}</b></div>
       <div class="small muted">Auto-detected (2D pose estimate), coach to confirm. Tool v${esc(a.tool_version || '?')} · ${fmtTime(a.created_at)}${tot ? ` · ${esc(tot.partialAttempts || 0)} partial attempt${tot.partialAttempts === 1 ? '' : 's'}` : ''}</div>${repRows}` : '<div class="small muted">No Form Forge analysis for this clip yet.</div>'}
+    ${pending.some((d) => d.proxy) ? '<p class="small muted">Back position is only a rough proxy from a 2D pose estimate. Watch the video before accepting; the draft text is neutral and the client sees only what you accept.</p>' : ''}
     ${pending.length ? `<h4>Draft comments <span class="small muted">(clients cannot see these until you accept them)</span></h4>
       <ul class="ff-drafts">${pending.map((d) => `<li data-draft="${d.id}">
         <button type="button" class="ghost sm" data-seek="${d.at_sec}">${fmtTs(d.at_sec)}</button>
         <input value="${esc(d.text)}" data-dtext maxlength="300" aria-label="Draft comment">
         <span class="pill ${d.severity === 'warn' ? 'warn' : ''}">${esc(d.severity)}</span>
+        ${d.proxy ? `<span class="pill" title="Rough proxy from a 2D pose estimate. It cannot see the spine.">${esc(d.coach_label)}</span>` : ''}
         <button type="button" class="sm" data-daccept>Accept</button>
         <button type="button" class="ghost sm" data-ddismiss>Dismiss</button></li>`).join('')}</ul>` : (a ? '<div class="small muted">No pending drafts.</div>' : '')}
     ${done.length ? `<div class="small muted">${done.filter((d) => d.status === 'accepted').length} accepted · ${done.filter((d) => d.status === 'dismissed').length} dismissed</div>` : ''}`;

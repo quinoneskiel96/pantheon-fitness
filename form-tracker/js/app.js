@@ -41,6 +41,10 @@ const LABELS = {
   maxHeelRiseShinFrac: 'Heel rise (× shin)', bottomHipHeightPct: 'Bottom hip height (% standing)', minKneeToAnkleWidthRatio: 'Knee÷ankle width (min)',
   frontLeg: 'Front leg', bottomFrontKneeAngleDeg: 'Front knee', bottomRearKneeAngleDeg: 'Rear knee', maxKneeOverToeShinFrac: 'Knee past toe (× shin)',
   peakHipExtensionDeg: 'Peak hip extension', kneeAngleAtTopDeg: 'Knee angle at top', topHoldSec: 'Hold at top (s)',
+  hipRelKneeAtBottom: 'Hip vs knee (× thigh, + = below)', ascentLeanChangeDeg: 'Lean change on ascent', maxHipShiftShoulderWidths: 'Hip shift (× shoulder w.)', maxHipTiltDeg: 'Hip tilt (max)',
+  peakHipAngleDeg: 'Lockout hip angle', peakKneeAngleDeg: 'Lockout knee angle', leanBackAtTopDeg: 'Lean back at lockout', kneeOpenedAtHipCheck: 'Knees opened when hips rose (frac)',
+  maxBarDriftShin: 'Bar drift (× shin)', maxBackRoundDeltaDeg: 'Back position change (proxy)',
+  bottomWristRiseTorso: 'Bar height at bottom (× torso)', bottomElbowAngleDeg: 'Elbow at bottom', bottomForearmTiltDeg: 'Forearm tilt at bottom', lockoutElbowDeg: 'Lockout elbow', maxHipRiseTorso: 'Hip rise (× torso)',
 };
 const UNITS = { Deg: '°' };
 const fmtMetric = (k, v) => v === true ? 'yes' : v === false ? 'no' : v == null ? '—' : v + (k.endsWith('Deg') ? '°' : '');
@@ -87,8 +91,7 @@ function onViewChange() {
   const key = v === 'auto' ? 'auto' : v;
   $('viewNote').innerHTML = `<strong>Camera angle:</strong> ${ex.setup[key] || ex.setup.side}`
     + (v === 'auto' ? `<br><small>Side view: ${ex.setup.side}</small><br><small>Front view: ${ex.setup.front}</small>` : '');
-  const cfgKey = { goblet_squat: 'goblet', split_squat: 'split', glute_bridge: 'bridge' }[ex.id];
-  $('cfgDump').textContent = JSON.stringify({ general: CONFIG.general, [cfgKey]: CONFIG[cfgKey] }, null, 2);
+  $('cfgDump').textContent = JSON.stringify({ general: CONFIG.general, [ex.cfgKey]: CONFIG[ex.cfgKey] }, null, 2);
   S.engine = new FormEngine(ex.id, v);
   resetSetUI();
 }
@@ -265,7 +268,7 @@ function draw(out) {
 /* ------------------------------------------------------------------ engine output → UI */
 function handleOutput(out) {
   if ($('repCount').textContent !== String(out.reps)) $('repCount').textContent = out.reps;
-  $('phase').textContent = out.status === 'ok' ? (S.setActive ? out.phase.replace('out', 'moving').replace('back', 'returning') : 'preview') : 'framing';
+  $('phase').textContent = out.status === 'ok' ? (S.setActive ? out.phase.replace('out', 'moving').replace('back', 'returning').replace('settle', 'locking out') : 'preview') : 'framing';
   // live measurements
   if (out.metrics) {
     const ex = S.engine.ex;

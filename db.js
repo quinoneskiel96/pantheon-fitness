@@ -215,6 +215,8 @@ CREATE TABLE IF NOT EXISTS form_check_drafts (
 );
 CREATE INDEX IF NOT EXISTS idx_form_check_drafts ON form_check_drafts(form_check_id, status, at_sec);
 `);
+// v8: the fault type a draft came from (lets the coach UI label proxy checks honestly); additive
+addColumn('form_check_drafts', 'fault_type', 'TEXT');
 
 
 db.exec(`
