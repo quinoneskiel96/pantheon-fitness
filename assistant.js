@@ -146,6 +146,7 @@ function notifyClientMessage(client, msg, opts = {}) {
       created_at: msg.created_at,
       context_url: baseUrl() + '/api/assistant/clients/' + client.id + '/context',
       flags,
+      is_test: !!client.is_test,
     };
     const raw = JSON.stringify(payload);
     const p = deliver(url, raw, secret, opts).then((r) => {
@@ -186,9 +187,9 @@ function messageAlertsFor(clientId) {
 
 // ---------- assistant API (token) ----------
 function listClientsForAssistant() {
-  const rows = db.prepare(`SELECT u.id, u.name, u.display_name, p.status FROM users u LEFT JOIN profiles p ON p.user_id = u.id
+  const rows = db.prepare(`SELECT u.id, u.name, u.display_name, u.is_test, p.status FROM users u LEFT JOIN profiles p ON p.user_id = u.id
     WHERE u.role = 'client' AND u.status = 'active' ORDER BY u.name`).all();
-  return rows.map((r) => ({ id: r.id, name: r.name, display_name: r.display_name || r.name, status: r.status || 'active',
+  return rows.map((r) => ({ id: r.id, name: r.name, display_name: r.display_name || r.name, status: r.status || 'active', is_test: !!r.is_test,
     comped: isComped(r.id), alerts: { ...DL.alertsFor(r.id), ...messageAlertsFor(r.id) },
     pending_drafts: db.prepare("SELECT COUNT(*) n FROM assistant_drafts WHERE client_id = ? AND status = 'pending'").get(r.id).n }));
 }
@@ -234,7 +235,7 @@ function contextForAssistant(id) {
   const h = healthInfo(c.id);
   const open_pain = db.prepare('SELECT date, pain_where FROM daily_logs WHERE client_id = ? AND pain = 1 AND pain_ack_at IS NULL AND date >= ? ORDER BY date DESC').all(c.id, addDays(to, -14));
   return {
-    client: { id: c.id, name: c.name, comped: isComped(c.id), do_not_pitch: isComped(c.id) },
+    client: { id: c.id, name: c.name, comped: isComped(c.id), do_not_pitch: isComped(c.id), is_test: !!c.is_test },
     profile,
     program,
     nutrition_targets: targets,
@@ -316,7 +317,7 @@ function coachListDrafts(user, status) {
 function pendingDraftCount(user) {
   if (!user || user.role !== 'coach') return 0;
   return db.prepare(`SELECT COUNT(*) n FROM assistant_drafts d JOIN users u ON u.id = d.client_id
-    WHERE d.status = 'pending' AND u.coach_id = ? AND u.status = 'active'`).get(user.id).n;
+    WHERE d.status = 'pending' AND u.coach_id = ? AND u.status = 'active' AND COALESCE(u.is_test, 0) = 0`).get(user.id).n;
 }
 function coachDraft(user, id) {
   requireCoach(user);

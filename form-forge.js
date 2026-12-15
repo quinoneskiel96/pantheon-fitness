@@ -171,7 +171,7 @@ function draftCounts(user) {
   requireBeta(user);
   const rows = db.prepare(`SELECT d.form_check_id id, COUNT(*) n FROM form_check_drafts d
     JOIN form_checks fc ON fc.id = d.form_check_id JOIN users u ON u.id = fc.client_id
-    WHERE d.status = 'draft' AND u.coach_id = ? GROUP BY d.form_check_id`).all(user.id);
+    WHERE d.status = 'draft' AND u.coach_id = ? AND COALESCE(u.is_test, 0) = 0 GROUP BY d.form_check_id`).all(user.id);
   return Object.fromEntries(rows.map((r) => [r.id, r.n]));
 }
 

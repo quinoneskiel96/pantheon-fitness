@@ -100,7 +100,7 @@ function listApplications(coach) {
   return db.prepare(`SELECT u.id, u.name, u.email, u.applied_at, p.age, p.height_in, p.start_weight, p.goal_summary, p.experience, p.days_available,
       p.training_history, p.equipment, p.injuries, p.medical, p.parq, p.waiver_name, p.waiver_signed_at,
       p.source, p.source_detail, p.ref_code
-    FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE u.role = 'client' AND u.status = 'pending' ORDER BY u.applied_at`).all()
+    FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE u.role = 'client' AND u.status = 'pending' AND COALESCE(u.is_test, 0) = 0 ORDER BY u.applied_at`).all()
     .map((a) => {
       let pq = null; try { pq = JSON.parse(a.parq || 'null'); } catch { pq = null; }
       const yes = pq ? PARQ.filter(([k]) => pq.answers && pq.answers[k]).map(([, q]) => q) : [];
@@ -112,7 +112,7 @@ function referralTally(coach) {
   requireCoach(coach);
   const rows = db.prepare(`SELECT u.status, p.source, p.source_detail, p.ref_code
     FROM users u LEFT JOIN profiles p ON p.user_id = u.id
-    WHERE u.role = 'client' AND (u.applied_at IS NOT NULL OR p.source IS NOT NULL OR p.ref_code IS NOT NULL)`).all();
+    WHERE u.role = 'client' AND COALESCE(u.is_test, 0) = 0 AND (u.applied_at IS NOT NULL OR p.source IS NOT NULL OR p.ref_code IS NOT NULL)`).all();
   const bump = (map, key, approved) => {
     const cur = map.get(key) || { signups: 0, approved: 0 };
     cur.signups += 1;

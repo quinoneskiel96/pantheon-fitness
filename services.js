@@ -102,7 +102,7 @@ function listClients(coach) {
   requireCoach(coach);
   const rows = db.prepare(`SELECT u.*, p.age, p.goal_summary, p.status, p.start_weight, p.start_body_fat
     FROM users u LEFT JOIN profiles p ON p.user_id = u.id
-    WHERE u.role = 'client' AND u.coach_id = ? AND u.status = 'active' ORDER BY u.name`).all(coach.id);
+    WHERE u.role = 'client' AND u.coach_id = ? AND u.status = 'active' AND COALESCE(u.is_test, 0) = 0 ORDER BY u.name`).all(coach.id);
   return rows.map((r) => {
     const meas = db.prepare('SELECT * FROM measurements WHERE client_id = ? ORDER BY date, id').all(r.id);
     const last = meas.length ? latestOf(meas) : null;
@@ -126,6 +126,8 @@ function createClient(coach, body) {
   const info = db.prepare("INSERT INTO users (email, password_hash, role, name, coach_id, username) VALUES (?, ?, 'client', ?, ?, ?)")
     .run(email, pw ? hashPassword(pw) : null, name, coach.id, username);
   const id = Number(info.lastInsertRowid);
+  // Coach-only endpoint: is_test marks a hidden test client (kept out of coach lists, counts and tallies).
+  if (body.is_test === true || body.is_test === 1 || body.is_test === '1' || body.is_test === 'true') db.prepare('UPDATE users SET is_test = 1 WHERE id = ?').run(id);
   db.prepare('INSERT INTO profiles (user_id) VALUES (?)').run(id);
   updateProfile(coach, id, body);
   if (num(body.start_weight) || num(body.start_body_fat)) {
@@ -403,6 +405,11 @@ function sendMessage(user, clientId, b) {
   return db.prepare('SELECT * FROM messages WHERE id = ?').get(Number(info.lastInsertRowid));
 }
 function unreadCount(user) {
+  if (user.role === 'coach') {
+    // Messages from hidden test clients do not raise the coach's Inbox badge.
+    return db.prepare(`SELECT COUNT(*) c FROM messages m LEFT JOIN users s ON s.id = m.sender_id
+      WHERE m.recipient_id = ? AND m.read_at IS NULL AND COALESCE(s.is_test, 0) = 0`).get(user.id).c;
+  }
   return db.prepare('SELECT COUNT(*) c FROM messages WHERE recipient_id = ? AND read_at IS NULL').get(user.id).c;
 }
 
@@ -438,7 +445,7 @@ function listAllCheckins(user) {
   requireCoach(user);
   const rows = db.prepare(`SELECT ci.*, u.name AS client_name
     FROM checkins ci JOIN users u ON u.id = ci.client_id
-    WHERE u.coach_id = ? AND u.status = 'active'
+    WHERE u.coach_id = ? AND u.status = 'active' AND COALESCE(u.is_test, 0) = 0
     ORDER BY (ci.reviewed_at IS NULL) DESC, ci.created_at DESC, ci.id DESC`).all(user.id);
   return rows.map(attachPhotos);
 }
@@ -510,7 +517,7 @@ function photoFile(user, photoId) {
 function unreviewedCheckinCount(user) {
   if (user.role !== 'coach') return 0;
   return db.prepare(`SELECT COUNT(*) c FROM checkins ci JOIN users u ON u.id = ci.client_id
-    WHERE u.coach_id = ? AND u.status = 'active' AND ci.reviewed_at IS NULL`).get(user.id).c;
+    WHERE u.coach_id = ? AND u.status = 'active' AND COALESCE(u.is_test, 0) = 0 AND ci.reviewed_at IS NULL`).get(user.id).c;
 }
 
 // ---------- journal ----------

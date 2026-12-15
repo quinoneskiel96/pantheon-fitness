@@ -37,7 +37,7 @@ function listAllFormChecks(user) {
   requireCoach(user);
   return db.prepare(`SELECT fc.*, u.name AS client_name
     FROM form_checks fc JOIN users u ON u.id = fc.client_id
-    WHERE u.coach_id = ? AND u.status = 'active'
+    WHERE u.coach_id = ? AND u.status = 'active' AND COALESCE(u.is_test, 0) = 0
     ORDER BY (fc.reviewed_at IS NULL) DESC, fc.created_at DESC, fc.id DESC`).all(user.id).map(attach);
 }
 
@@ -147,7 +147,7 @@ function deleteFormCheck(user, id) {
 function unreviewedFormCheckCount(user) {
   if (user.role !== 'coach') return 0;
   return db.prepare(`SELECT COUNT(*) c FROM form_checks fc JOIN users u ON u.id = fc.client_id
-    WHERE u.coach_id = ? AND u.status = 'active' AND fc.reviewed_at IS NULL`).get(user.id).c;
+    WHERE u.coach_id = ? AND u.status = 'active' AND COALESCE(u.is_test, 0) = 0 AND fc.reviewed_at IS NULL`).get(user.id).c;
 }
 
 function coachStorage(user) {
@@ -156,7 +156,7 @@ function coachStorage(user) {
   const photoFiles = db.prepare('SELECT filename FROM checkin_photos').all();
   const videoRows = db.prepare(`SELECT fc.id, fc.client_id, u.name AS client_name, fc.exercise_name, fc.size_bytes, fc.duration_sec, fc.created_at, fc.reviewed_at
     FROM form_checks fc JOIN users u ON u.id = fc.client_id
-    WHERE u.coach_id = ? ORDER BY fc.created_at DESC`).all(user.id);
+    WHERE u.coach_id = ? AND COALESCE(u.is_test, 0) = 0 ORDER BY fc.created_at DESC`).all(user.id);
   let photoBytes = 0;
   for (const p of photoFiles) {
     try { photoBytes += fs.statSync(media.safeJoin(p.filename)).size; } catch { /* missing file */ }

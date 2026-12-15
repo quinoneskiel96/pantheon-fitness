@@ -301,5 +301,7 @@ CREATE INDEX IF NOT EXISTS idx_step_ups_client ON step_ups(client_id, date);
 `);
 // Health form from the profile reuses profiles.parq / waiver_* (same as sign-up); remember where it was completed.
 addColumn('profiles', 'health_form_source', 'TEXT');
+// Hidden test clients (e.g. for the Apollo assistant end-to-end test): kept out of coach lists, counts and tallies.
+addColumn('users', 'is_test', 'INTEGER DEFAULT 0');
 
 module.exports = { db, DB_PATH };

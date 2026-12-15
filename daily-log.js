@@ -257,7 +257,7 @@ function openPainCount(coach) {
   if (!coach || coach.role !== 'coach') return 0;
   const since = addDays(serverToday(), -PAIN_WINDOW_DAYS);
   return db.prepare(`SELECT COUNT(DISTINCT l.client_id) n FROM daily_logs l JOIN users u ON u.id = l.client_id
-    WHERE u.coach_id = ? AND u.status = 'active' AND l.pain = 1 AND l.pain_ack_at IS NULL AND l.date >= ?`).get(coach.id, since).n;
+    WHERE u.coach_id = ? AND u.status = 'active' AND COALESCE(u.is_test, 0) = 0 AND l.pain = 1 AND l.pain_ack_at IS NULL AND l.date >= ?`).get(coach.id, since).n;
 }
 
 // =====================================================================
