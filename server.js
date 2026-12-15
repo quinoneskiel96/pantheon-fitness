@@ -11,6 +11,7 @@ const Referral = require('./referral-source');
 const FC = require('./form-checks');
 const FF = require('./form-forge');
 const DL = require('./daily-log');
+const A = require('./assistant');
 const media = require('./media');
 const { DB_PATH } = require('./db');
 const { seedIfEmpty, removeRetiredDemoClients, migrateCoachEmail, COACH_EMAIL, DEV_PASSWORDS } = require('./seed');
@@ -119,6 +120,7 @@ api.get('/me', auth, wrap((req) => ({ user: S.publicUser(req.user), unread: S.un
   unreviewed_checkins: req.user.role === 'coach' ? S.unreviewedCheckinCount(req.user) : 0,
   unreviewed_form_checks: req.user.role === 'coach' ? FC.unreviewedFormCheckCount(req.user) : 0,
   pain_alerts: req.user.role === 'coach' ? DL.openPainCount(req.user) : 0,
+  apollo_drafts: req.user.role === 'coach' ? A.pendingDraftCount(req.user) : 0,
   features: FF.featuresFor(req.user) })));
 api.post('/signup', signupLimiter, wrap((req) => F.signup(req.body || {})));
 
@@ -150,7 +152,7 @@ api.get('/clients/:id/prs', auth, wrap((req) => F.personalRecords(req.user, req.
 // coach: client roster
 api.get('/clients', auth, wrap((req) => S.listClients(req.user).map((c) => ({ ...c,
   habits: F.habitsFor(c.id, req.query.date && /^\d{4}-\d{2}-\d{2}$/.test(req.query.date) ? req.query.date : F.serverToday()).summary,
-  ...F.workoutSummaryForClient(c.id), alerts: DL.alertsFor(c.id) }))));
+  ...F.workoutSummaryForClient(c.id), alerts: { ...DL.alertsFor(c.id), ...A.messageAlertsFor(c.id) } }))));
 api.post('/clients', auth, wrap((req) => S.createClient(req.user, req.body)));
 api.delete('/clients/:id', auth, wrap((req) => { S.deleteClient(req.user, req.params.id); return { ok: true }; }));
 api.post('/clients/:id/login', auth, wrap((req) => S.setClientLogin(req.user, req.params.id, req.body)));
@@ -185,7 +187,11 @@ api.post('/clients/:id/nutrition/water', auth, wrap((req) => S.addWater(req.user
 api.delete('/food/:fid', auth, wrap((req) => { S.deleteFood(req.user, req.params.fid); return { ok: true }; }));
 
 api.get('/clients/:id/messages', auth, wrap((req) => S.conversation(req.user, req.params.id)));
-api.post('/clients/:id/messages', auth, wrap((req) => S.sendMessage(req.user, req.params.id, req.body)));
+api.post('/clients/:id/messages', auth, wrap((req) => {
+  const msg = S.sendMessage(req.user, req.params.id, req.body);
+  if (req.user.role === 'client') A.notifyClientMessage(req.user, msg); // fire-and-forget; never throws
+  return msg;
+}));
 
 api.get('/checkins', auth, wrap((req) => S.listAllCheckins(req.user)));
 api.get('/clients/:id/checkins', auth, wrap((req) => S.listCheckins(req.user, req.params.id)));
@@ -236,12 +242,37 @@ api.put('/clients/:id/daily-log', auth, wrap((req) => DL.saveDay(req.user, req.p
 api.get('/clients/:id/daily-log/week', auth, wrap((req) => DL.getWeek(req.user, req.params.id, req.query.start)));
 api.get('/clients/:id/daily-log/recent', auth, wrap((req) => DL.recentDays(req.user, req.params.id)));
 api.post('/clients/:id/daily-log/:date/pain-ack', auth, wrap((req) => DL.ackPain(req.user, req.params.id, req.params.date)));
-api.get('/clients/:id/alerts', auth, wrap((req) => { S.assertClientAccess(req.user, req.params.id); return DL.alertsFor(Number(req.params.id)); }));
+api.get('/clients/:id/alerts', auth, wrap((req) => { S.assertClientAccess(req.user, req.params.id); return { ...DL.alertsFor(Number(req.params.id)), ...A.messageAlertsFor(Number(req.params.id)) }; }));
 api.get('/clients/:id/step-ups', auth, wrap((req) => DL.listStepUps(req.user, req.params.id)));
 api.post('/clients/:id/step-ups', auth, wrap((req) => DL.addStepUp(req.user, req.params.id, req.body || {})));
 api.delete('/step-ups/:sid', auth, wrap((req) => DL.deleteStepUp(req.user, req.params.sid)));
 api.get('/clients/:id/health-form', auth, wrap((req) => DL.getHealthForm(req.user, req.params.id)));
 api.post('/clients/:id/health-form', auth, wrap((req) => DL.submitHealthForm(req.user, req.params.id, req.body || {})));
+
+
+// ---------- Apollo assistant ----------
+// Scoped assistant token: only the routes below. It is not a session and grants nothing else.
+function assistantAuth(req, res, next) {
+  if (!A.verifyAssistantToken(tokenFrom(req))) return res.status(401).json({ error: 'Invalid assistant token' });
+  next();
+}
+const assistantLimiter = rateLimit(240, 60e3, 'Too many assistant requests. Slow down.');
+const asst = [assistantLimiter, assistantAuth];
+api.get('/assistant/clients', ...asst, wrap(() => A.listClientsForAssistant()));
+api.get('/assistant/clients/:id/context', ...asst, wrap((req) => A.contextForAssistant(req.params.id)));
+api.get('/assistant/clients/:id/messages', ...asst, wrap((req) => A.messagesForAssistant(req.params.id, req.query.limit)));
+api.post('/assistant/drafts', ...asst, wrap((req) => A.createDraft(req.body || {})));
+api.get('/assistant/drafts', ...asst, wrap((req) => A.listDrafts(req.query.status)));
+api.all('/assistant/*', assistantLimiter, (req, res) => {
+  if (!A.verifyAssistantToken(tokenFrom(req))) return res.status(401).json({ error: 'Invalid assistant token' });
+  res.status(403).json({ error: 'The assistant token cannot use this endpoint' });
+});
+
+// coach: Apollo drafts queue (approve / discard). Nothing reaches a client until the coach approves.
+const coachOnly = (req, res, next) => (req.user.role === 'coach' ? next() : res.status(403).json({ error: 'Not allowed' }));
+api.get('/apollo-drafts', auth, coachOnly, wrap((req) => A.coachListDrafts(req.user, req.query.status)));
+api.post('/apollo-drafts/:id/approve', auth, coachOnly, wrap((req) => A.approveDraft(req.user, req.params.id, req.body || {})));
+api.post('/apollo-drafts/:id/discard', auth, coachOnly, wrap((req) => A.discardDraft(req.user, req.params.id)));
 
 api.use((req, res) => res.status(404).json({ error: 'Not found' }));
 app.use('/api', api);

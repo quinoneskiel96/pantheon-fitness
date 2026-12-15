@@ -1217,8 +1217,8 @@ async function viewMessages(el, id, isCoach) {
   const c = await api(`/clients/${id}/messages`);
   const other = isCoach ? c.client?.name : c.coach?.display_name;
   el.innerHTML = `${isCoach ? '' : `<h1>Messages</h1>`}<div class="card"><h2>${esc(other || '')}</h2>
-    <div class="chat" id="chat">${c.messages.length ? c.messages.map((m) => `<div class="msg ${m.sender_id === state.user.id ? 'mine' : ''}">${esc(m.body)}
-      <div class="meta">${m.sender_id === state.user.id ? 'You' : esc(other)} · ${fmtTime(m.created_at)}</div></div>`).join('') : '<div class="empty">No messages yet. Say hi!</div>'}</div>
+    <div class="chat" id="chat">${c.messages.length ? c.messages.map((m) => `<div class="msg ${m.sender_label ? 'assistant' : (m.sender_id === state.user.id ? 'mine' : '')}">${m.sender_label ? `<div class="meta assistant-label">${esc(m.sender_label)}</div>` : ''}${esc(m.body)}
+      <div class="meta">${m.sender_label ? (isCoach ? 'Sent after your approval' : 'Assistant') : (m.sender_id === state.user.id ? 'You' : esc(other))} · ${fmtTime(m.created_at)}</div></div>`).join('') : '<div class="empty">No messages yet. Say hi!</div>'}</div>
     <form class="composer" id="mf"><textarea name="body" placeholder="Write a message…" required></textarea><button>Send</button></form></div>`;
   const chat = el.querySelector('#chat'); chat.scrollTop = chat.scrollHeight;
   const f = el.querySelector('#mf');
@@ -1261,6 +1261,7 @@ async function renderCoach(parts) {
     <a href="#/members" class="${section === 'members' ? 'active' : ''}">New members${me.pending_members ? `<span class="badge">${me.pending_members}</span>` : ''}</a>
     <a href="#/checkins" class="${section === 'checkins' ? 'active' : ''}">Check-ins${me.unreviewed_checkins ? `<span class="badge">${me.unreviewed_checkins}</span>` : ''}</a>
     <a href="#/form-checks" class="${section === 'form-checks' ? 'active' : ''}">Form checks${me.unreviewed_form_checks ? `<span class="badge">${me.unreviewed_form_checks}</span>` : ''}</a>
+    <a href="#/apollo-drafts" class="${section === 'apollo-drafts' ? 'active' : ''}">Apollo drafts${me.apollo_drafts ? `<span class="badge" title="Apollo replies waiting for your approval">${me.apollo_drafts}</span>` : ''}</a>
     <a href="#/inbox" class="${section === 'inbox' ? 'active' : ''}">Inbox${me.unread ? `<span class="badge">${me.unread}</span>` : ''}</a>`;
   state.features = me.features || {};
   const navFF = state.features.form_tracker ? `<a href="#/form-forge" class="${section === 'form-forge' ? 'active' : ''}">Form Forge <span class="pill gold">beta</span></a>` : '';
@@ -1268,6 +1269,7 @@ async function renderCoach(parts) {
   if (section === 'form-forge' && state.features.form_tracker) return coachFormForge(main);
   if (section === 'client' && parts[1]) return coachClient(main, Number(parts[1]), parts[2] || 'overview');
   if (section === 'inbox') return coachInbox(main);
+  if (section === 'apollo-drafts') return coachApolloDrafts(main);
   if (section === 'members') return coachMembers(main);
   if (section === 'checkins') return coachCheckinQueue(main, parts[1]);
   if (section === 'form-checks') return coachFormCheckQueue(main, parts[1]);
@@ -2090,10 +2092,46 @@ async function renderHealthForm(box, id, isCoach) {
   }));
 }
 
+
+// ---------- coach: Apollo drafts queue ----------
+function apolloFlagPill(f) {
+  if (f === 'pain') return '<span class="pill bad">Pain</span>';
+  if (f === 'health') return '<span class="pill bad">Health</span>';
+  if (f === 'needs_professor') return '<span class="pill bad">Needs Professor</span>';
+  return '';
+}
+async function coachApolloDrafts(el) {
+  const drafts = await api('/apollo-drafts?status=pending');
+  const card = (d) => `<div class="card section apollo-draft${d.flag === 'pain' || d.flag === 'health' ? ' pinned' : ''}" data-draft="${d.id}">
+    <div class="row spread"><h3 style="margin:0"><a href="#/client/${d.client_id}/messages">${esc(d.client_name || 'Client')}</a></h3>
+      <span class="row">${apolloFlagPill(d.flag)}<span class="muted small">${fmtTime(d.created_at)}</span></span></div>
+    ${d.in_reply_to_message ? `<div class="banner small" style="margin-top:8px"><b>Client wrote:</b> <span style="white-space:pre-wrap">${esc(d.in_reply_to_message.body)}</span></div>` : '<div class="small muted">No client message found.</div>'}
+    <label style="margin-top:8px">Apollo's draft (edit before approving)<textarea data-body rows="4">${esc(d.body)}</textarea></label>
+    ${d.note ? `<div class="small muted">Apollo's note: ${esc(d.note)}</div>` : ''}
+    <div class="small muted">Approving sends this to the client labeled "Apollo · Pantheon assistant". Nothing is sent until you approve.</div>
+    <div class="row" style="margin-top:8px"><button class="sm" data-approve="${d.id}">Approve &amp; send</button><button class="sm ghost" data-discard="${d.id}">Discard</button></div></div>`;
+  el.innerHTML = `<div class="row spread section"><div><h1>Apollo drafts</h1><div class="muted">Replies drafted by Apollo · Pantheon assistant. A client only sees a reply after you approve it.</div></div></div>
+    ${drafts.length ? drafts.map(card).join('') : '<div class="empty">No drafts waiting for review.</div>'}`;
+  el.querySelectorAll('[data-approve]').forEach((b) => b.onclick = run(async () => {
+    const box = b.closest('[data-draft]'); const body = box.querySelector('[data-body]').value;
+    if (!body.trim()) return toast('The reply is empty', true);
+    b.disabled = true;
+    await api('/apollo-drafts/' + b.dataset.approve + '/approve', { method: 'POST', body: { body } });
+    toast('Approved and sent as Apollo · Pantheon assistant'); render();
+  }));
+  el.querySelectorAll('[data-discard]').forEach((b) => b.onclick = run(async () => {
+    if (!confirm('Discard this draft? Nothing will be sent to the client.')) return;
+    await api('/apollo-drafts/' + b.dataset.discard + '/discard', { method: 'POST' });
+    toast('Draft discarded'); render();
+  }));
+}
+
 // ---------- coach: alerts and weekly Daily Log ----------
 function alertPills(a) {
   if (!a) return '';
-  return (a.pain_open ? '<span class="pill bad">⚠ Pain reported ' + fmtDate(a.pain_latest.date) + '</span>' : '') +
+  const mf = a.message_flags || [];
+  return (mf.includes('pain') ? '<span class="pill bad">⚠ Pain mentioned in message</span>' : '') + (mf.includes('health') ? '<span class="pill warn">Health flag · message</span>' : '') +
+    (a.pain_open ? '<span class="pill bad">⚠ Pain reported ' + fmtDate(a.pain_latest.date) + '</span>' : '') +
     (a.health_flagged ? '<span class="pill warn">Health flag</span>' : '') + (!a.health_form_done ? '<span class="pill">Health form pending</span>' : '');
 }
 async function coachAlertBanner(box, id) {
