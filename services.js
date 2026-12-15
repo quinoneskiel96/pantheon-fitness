@@ -254,7 +254,7 @@ function deleteMeasurement(user, id) {
 // ---------- programs ----------
 function programFull(p) {
   const days = db.prepare('SELECT * FROM program_days WHERE program_id = ? ORDER BY day_order').all(p.id);
-  for (const d of days) d.exercises = db.prepare('SELECT * FROM exercises WHERE day_id = ? ORDER BY ord').all(d.id);
+  for (const d of days) { d.exercises = db.prepare('SELECT * FROM exercises WHERE day_id = ? ORDER BY ord').all(d.id); d.weekdays = parseWeekdays(d.weekdays); }
   return { ...p, days };
 }
 function listPrograms(user, clientId) {
@@ -264,11 +264,44 @@ function listPrograms(user, clientId) {
     : "SELECT * FROM programs WHERE client_id = ? AND status = 'active' ORDER BY created_at DESC";
   return db.prepare(sql).all(c.id).map(programFull);
 }
+// ---------- weekly schedule (optional) ----------
+// A program day may list the weekdays it is done on: numbers 0 (Sun) to 6 (Sat), or names like "mon", "Monday".
+// Stored as a JSON array on program_days.weekdays. A program follows the weekly schedule when any of its days has weekdays.
+const WEEKDAY_NAMES = { sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2, wed: 3, wednesday: 3, thu: 4, thur: 4, thurs: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6 };
+function parseWeekdays(v) {
+  if (v === null || v === undefined || v === '') return null;
+  try { const a = typeof v === 'string' ? JSON.parse(v) : v; return Array.isArray(a) && a.length ? a : null; } catch { return null; }
+}
+/** Normalizes one day's weekdays from a request. undefined = not sent (keep what is stored), null/[] = clear. */
+function normWeekdays(v, dayName) {
+  if (v === undefined) return undefined;
+  if (v === null || v === '') return null;
+  const list = Array.isArray(v) ? v : String(v).split(/[\s,]+/).filter(Boolean);
+  const out = [];
+  for (const x of list) {
+    let n = null;
+    if (typeof x === 'number' || /^\d+$/.test(String(x).trim())) { n = Number(x); if (!(Number.isInteger(n) && n >= 0 && n <= 6)) n = null; }
+    else n = WEEKDAY_NAMES[String(x).trim().toLowerCase()] ?? null;
+    if (n === null) throw bad(`Weekdays for ${dayName || 'a day'} must be 0 (Sunday) to 6 (Saturday) or names like "mon"`);
+    if (!out.includes(n)) out.push(n);
+  }
+  return out.length ? out.sort((a, b) => a - b) : null;
+}
 function writeDays(programId, days) {
+  // Days are rewritten on every save. A day sent without "weekdays" keeps the weekdays stored for the same day_order,
+  // so older editors or API callers that don't know about the schedule can't wipe it. Send [] or null to clear.
+  const prev = new Map(db.prepare('SELECT day_order, weekdays FROM program_days WHERE program_id = ?').all(programId).map((r) => [r.day_order, parseWeekdays(r.weekdays)]));
+  const plan = (days || []).map((d, i) => {
+    let wd = normWeekdays(d.weekdays, str(d.name));
+    if (wd === undefined) wd = prev.get(i + 1) || null;
+    return wd;
+  });
+  const owner = new Map();
+  plan.forEach((wd, i) => { for (const n of wd || []) { if (owner.has(n)) throw bad('Each weekday can belong to only one program day'); owner.set(n, i); } });
   db.prepare('DELETE FROM program_days WHERE program_id = ?').run(programId);
   (days || []).forEach((d, i) => {
-    const info = db.prepare('INSERT INTO program_days (program_id, day_order, name, type, notes) VALUES (?, ?, ?, ?, ?)')
-      .run(programId, i + 1, str(d.name) || `Day ${i + 1}`, str(d.type) || 'lift', str(d.notes));
+    const info = db.prepare('INSERT INTO program_days (program_id, day_order, name, type, notes, weekdays) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(programId, i + 1, str(d.name) || `Day ${i + 1}`, str(d.type) || 'lift', str(d.notes), plan[i] ? JSON.stringify(plan[i]) : null);
     const dayId = Number(info.lastInsertRowid);
     (d.exercises || []).forEach((e, j) => {
       if (!str(e.name)) return;

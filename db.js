@@ -158,6 +158,8 @@ addColumn('profiles', 'source_detail', 'TEXT');
 addColumn('profiles', 'ref_code', 'TEXT');
 // v5: optional username so a client can sign in without typing their email
 addColumn('users', 'username', 'TEXT');
+// Weekly schedule. program_days.weekdays = JSON array of weekday numbers (0 = Sun ... 6 = Sat), NULL = no schedule.
+addColumn('program_days', 'weekdays', 'TEXT');
 db.exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users(lower(username)) WHERE username IS NOT NULL`);
 // v6: weekly check-in review + optional sleep hours; form-check videos
 addColumn('checkins', 'reviewed_at', 'TEXT');

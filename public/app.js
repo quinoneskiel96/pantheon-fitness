@@ -386,11 +386,54 @@ async function viewHome(el, id) {
   await Promise.all([renderHabitChecklist(el.querySelector('#habitsCard'), id), renderDailyLog(el.querySelector('#dailyLogCard'), id), renderHealthPrompt(el.querySelector('#healthPrompt'), id)]);
   checkTrophies();
 }
+// ---------- weekly schedule (optional) ----------
+// A program follows a weekly schedule when any of its days lists weekdays (0 = Sun ... 6 = Sat).
+// Then "today" shows the day assigned to today's weekday; unassigned weekdays are non-strength days
+// (Pilates when the program's weekly schedule line in its description puts Pilates on that weekday, otherwise a rest day).
+// Programs without weekdays keep the original rotation: day index = days since the start date, modulo the number of days.
+const WD_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WD_KEYS = { sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2, wed: 3, wednesday: 3, thu: 4, thur: 4, thurs: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6 };
+const WD_TOKEN = /\b(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)\b/gi;
+const hasSchedule = (p) => !!p && (p.days || []).some((d) => Array.isArray(d.weekdays) && d.weekdays.length);
+/** Off-day kinds from the description's "Weekly schedule:" line, e.g. "Tue Pilates, ... Sun full rest". { 2: 'pilates', 0: 'rest' } */
+function offDayKinds(desc) {
+  const text = String(desc || '');
+  const m = /weekly schedule\s*:([^.\n]*)/i.exec(text);
+  const line = m ? m[1] : text;
+  const out = {};
+  const hits = [...line.matchAll(WD_TOKEN)];
+  hits.forEach((h, i) => {
+    const seg = line.slice(h.index + h[0].length, i + 1 < hits.length ? hits[i + 1].index : line.length);
+    const wd = WD_KEYS[h[1].toLowerCase()];
+    if (/pilates/i.test(seg)) out[wd] = 'pilates';
+    else if (/\brest\b/i.test(seg)) out[wd] = 'rest';
+  });
+  return out;
+}
+function offDayLabel(p, wd) {
+  const kind = offDayKinds(p.description)[wd];
+  if (kind === 'pilates') return 'Pilates day, no strength session today';
+  if (kind === 'rest') return /check-in/i.test(String(p.description || '')) ? 'Rest / check-in day, no strength session today' : 'Rest day, no strength session today';
+  return 'No strength session today';
+}
+/** What the program shows for a date: { day } for a session, { off: label } for a scheduled non-strength day, or null. */
+function programToday(p, now = new Date()) {
+  const days = (p && p.days) || []; if (!days.length) return null;
+  if (hasSchedule(p)) {
+    const wd = now.getDay();
+    const day = days.find((d) => Array.isArray(d.weekdays) && d.weekdays.includes(wd));
+    return day ? { day } : { off: offDayLabel(p, wd) };
+  }
+  const start = p.start_date ? new Date(p.start_date + 'T12:00:00') : new Date(now);
+  return { day: days[((Math.floor((now - start) / 864e5) % days.length) + days.length) % days.length] };
+}
+const weekdayList = (d) => (Array.isArray(d.weekdays) && d.weekdays.length ? d.weekdays.map((n) => WD_SHORT[n]).join(', ') : '');
+
 function programPreview(p) {
   const days = p.days || []; if (!days.length) return '';
-  const start = p.start_date ? new Date(p.start_date + 'T12:00:00') : new Date();
-  const idx = ((Math.floor((Date.now() - start) / 864e5) % days.length) + days.length) % days.length;
-  const d = days[idx];
+  const t = programToday(p);
+  if (t.off) return `<h3>${esc(t.off)}</h3><p class="muted small">You can still log a session from the Workout screen.</p>`;
+  const d = t.day;
   return `<h3 class="type-${esc(d.type)}">${esc(d.name)}</h3>${d.exercises.length ? `<ul>${d.exercises.map((e) => `<li>${esc(e.name)} <span class="muted">${esc([e.sets && e.sets + ' sets', e.reps].filter(Boolean).join(' × '))}</span></li>`).join('')}</ul>` : '<p class="muted">Recovery day.</p>'}`;
 }
 function goalProgress(g) {
@@ -472,7 +515,7 @@ function programView(p) {
   return `<div class="row spread"><div><h2 style="margin:0">${esc(p.name)}</h2><div class="small muted">${p.start_date ? 'Started ' + fmtDate(p.start_date) : ''}</div></div>
     <span class="pill ${p.status === 'active' ? 'ok' : p.status === 'draft' ? 'warn' : ''}">${esc(p.status)}</span></div>
     ${p.description ? `<p class="muted prog-desc">${esc(p.description)}</p>` : ''}
-    ${p.days.map((d) => `<div class="day"><h3><span class="type-${esc(d.type)}">●</span>${esc(d.name)} <span class="pill">${esc(d.type)}</span></h3>
+    ${p.days.map((d) => `<div class="day"><h3><span class="type-${esc(d.type)}">●</span>${esc(d.name)} <span class="pill">${esc(d.type)}</span>${weekdayList(d) ? ` <span class="pill gold">${esc(weekdayList(d))}</span>` : ''}</h3>
       ${d.notes ? `<p class="small muted">${esc(d.notes)}</p>` : ''}
       ${d.exercises.length ? `<table><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Load</th><th>Rest</th><th>Notes</th></tr>
       ${d.exercises.map((e) => `<tr><td>${esc(e.name)}</td><td>${esc(e.sets)}</td><td>${esc(e.reps)}</td><td>${esc(e.load)}</td><td>${esc(e.rest)}</td><td class="small">${esc(e.notes)}</td></tr>`).join('')}</table>` : '<div class="muted small">Rest / recovery</div>'}</div>`).join('')}`;
@@ -608,6 +651,7 @@ function programEditor(el, clientId, p, done) {
       ${p.days.map((d, i) => `<div class="day" data-day="${i}"><div class="row">
         <input data-f="name" value="${esc(d.name)}" style="flex:2"><select data-f="type" style="flex:1">${['lift', 'cardio', 'rest'].map((t) => `<option ${d.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <button class="danger sm" data-rmday="${i}">Remove day</button></div>
+        <div class="row small wd-pick" style="margin-top:6px;gap:8px;flex-wrap:wrap"><span class="muted">Weekdays (optional):</span>${WD_SHORT.map((w, n) => `<label class="row" style="margin:0;gap:3px;color:var(--text)"><input type="checkbox" data-wd="${n}" ${Array.isArray(d.weekdays) && d.weekdays.includes(n) ? 'checked' : ''}>${w}</label>`).join('')}</div>
         <input data-f="notes" placeholder="Day notes" value="${esc(d.notes)}" style="margin-top:6px">
         <table class="ex-edit" style="margin-top:6px"><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Load</th><th>Rest</th><th>Notes</th><th></th></tr>
         ${(d.exercises || []).map((e, j) => `<tr data-ex="${j}">${['name', 'sets', 'reps', 'load', 'rest', 'notes'].map((f) => `<td><input data-e="${f}" value="${esc(e[f])}"></td>`).join('')}<td><button class="danger sm" data-rmex="${j}">✕</button></td></tr>`).join('')}</table>
@@ -629,6 +673,7 @@ function programEditor(el, clientId, p, done) {
     el.querySelectorAll('[data-day]').forEach((dEl) => {
       const d = p.days[dEl.dataset.day];
       dEl.querySelectorAll('[data-f]').forEach((i) => { d[i.dataset.f] = i.value; });
+      d.weekdays = [...dEl.querySelectorAll('[data-wd]')].filter((c) => c.checked).map((c) => Number(c.dataset.wd));
       d.exercises = [...dEl.querySelectorAll('[data-ex]')].map((r) => Object.fromEntries([...r.querySelectorAll('[data-e]')].map((i) => [i.dataset.e, i.value])));
     });
   };
@@ -1702,19 +1747,19 @@ async function viewWorkout(el, id, isCoach, parts) {
 async function workoutHome(el, id, isCoach) {
   const [programs, workouts, prs] = await Promise.all([isCoach ? Promise.resolve([]) : api(`/clients/${id}/programs`), api(`/clients/${id}/workouts`), api(`/clients/${id}/prs`)]);
   const prog = programs[0];
-  let todayDay = null;
+  let todayDay = null; let todayOff = null;
   if (prog && prog.days.length) {
-    const start = prog.start_date ? new Date(prog.start_date + 'T12:00:00') : new Date();
-    todayDay = prog.days[((Math.floor((Date.now() - start) / 864e5) % prog.days.length) + prog.days.length) % prog.days.length];
+    const t = programToday(prog);
+    todayDay = t.day || null; todayOff = t.off || null;
   }
   const base = isCoach ? `#/client/${id}/workouts` : '#/workout';
   el.innerHTML = `${isCoach ? '' : '<h1>Workout</h1>'}
     ${!isCoach ? `<div class="card section start-card">
-      ${todayDay && todayDay.type !== 'rest' ? `<div class="muted small">Today's session · ${esc(prog.name)}</div><h2 style="margin:4px 0 10px">${esc(todayDay.name)}</h2>
+      ${todayOff ? `<div class="muted small">${esc(prog.name)}</div><h2 style="margin:4px 0 10px">${esc(todayOff)}</h2>` : todayDay && todayDay.type !== 'rest' ? `<div class="muted small">Today's session · ${esc(prog.name)}</div><h2 style="margin:4px 0 10px">${esc(todayDay.name)}</h2>
         <button class="big" id="startToday" style="width:100%">Start today's session</button>` : todayDay ? `<div class="muted small">${esc(prog.name)}</div><h2>${esc(todayDay.name)}</h2><p class="muted">Recovery day. You can still log a session.</p>` : ''}
       ${prog ? `<details style="margin-top:10px"><summary class="small muted">Pick a different day</summary><div class="grid" style="gap:6px;margin-top:8px">
         ${prog.days.filter((d) => d.exercises.length).map((d) => `<button class="ghost" data-startday="${d.id}">${esc(d.name)}</button>`).join('')}</div></details>` : ''}
-      <button class="${todayDay && todayDay.type !== 'rest' ? 'ghost' : ''} big" id="startEmpty" style="width:100%;margin-top:10px">Start empty workout</button></div>` : ''}
+      <button class="${todayDay && !todayOff && todayDay.type !== 'rest' ? 'ghost' : ''} big" id="startEmpty" style="width:100%;margin-top:10px">Start empty workout</button></div>` : ''}
     <div class="grid g2">
       <div class="card"><h2>Recent workouts</h2>${workouts.length ? workouts.slice(0, 20).map((w) => `<a class="wrow" href="${base.startsWith('#/client') ? '#/client/' + id + '/workouts' : base}" data-wview="${w.id}">
         <div class="row spread"><b>${esc(w.name)}</b><span class="small muted">${fmtDate(localDay(w.finished_at))}</span></div>
