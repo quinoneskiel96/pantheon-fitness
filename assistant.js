@@ -52,6 +52,19 @@ addColumn('messages', 'sender_label', 'TEXT');        // set on approved assista
 addColumn('messages', 'assistant_flags', 'TEXT');     // JSON array of flags detected on a client message
 addColumn('profiles', 'comped', 'INTEGER');           // 1 = complimentary client
 
+// Direct replies Apollo sends on its own (Professor allowed this on 2026-12-14). Recorded so the coach can review them.
+db.exec(`
+CREATE TABLE IF NOT EXISTS assistant_direct_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  message_id INTEGER NOT NULL,
+  client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  in_reply_to INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_assistant_direct_client ON assistant_direct_messages(client_id, created_at);
+`);
+addColumn('messages', 'assistant_direct', 'INTEGER DEFAULT 0'); // 1 = sent by Apollo without coach approval
+
 const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 
 // If APOLLO_TOKEN_HASH (sha256 hex of the assistant token) is set, make sure that token is active.
@@ -349,9 +362,83 @@ function discardDraft(user, id) {
   return draftOut(db.prepare('SELECT * FROM assistant_drafts WHERE id = ?').get(d.id));
 }
 
+// ---------- direct replies (assistant token) ----------
+const DIRECT_MAX_CHARS = 2000; // must be under 2000
+const DIRECT_PER_HOUR = 10;
+function directSendEnabled() {
+  return String(process.env.APOLLO_DIRECT_SEND || '').trim().toLowerCase() !== 'off';
+}
+function useDrafts(status, message) { const e = new HttpError(status, message); e.use = 'drafts'; return e; }
+
+/** Reasons a direct reply must go to Professor instead. */
+function directGuardReasons(c, replyMsg) {
+  const reasons = [];
+  if (replyMsg) {
+    const stored = parseFlags(replyMsg.assistant_flags);
+    const live = messageFlags(c.id, replyMsg.body);
+    const f = new Set([...stored, ...live]);
+    if (f.has('pain')) reasons.push('the client message being answered is flagged for pain');
+    if (f.has('health')) reasons.push('the client message being answered is flagged for health');
+  }
+  const a = DL.alertsFor(c.id);
+  if (a.pain_open) reasons.push('the client has an open pain alert');
+  try {
+    const h = healthInfo(c.id);
+    if (h.completed && ((h.yes && h.yes.length) || h.flagged)) reasons.push('the client has health-form yes answers');
+  } catch { reasons.push('the health form could not be checked'); }
+  return reasons;
+}
+
+function sendDirect(b = {}) {
+  if (!directSendEnabled()) throw useDrafts(403, 'Direct replies are turned off. Send this as a draft for Professor.');
+  const c = activeClient(b.client_id);
+  const coach = coachFor(c);
+  if (!coach || coach.role !== 'coach') throw notFound('Client not found');
+  if (typeof b.body !== 'string' && typeof b.body !== 'number') { if (b.body === undefined || b.body === null) throw bad('Message body is required'); throw bad('Message body must be text'); }
+  const body = String(b.body).trim();
+  if (!body) throw bad('Message body is required');
+  if (body.length >= DIRECT_MAX_CHARS) throw bad('Message must be under 2000 characters');
+  let reply = null;
+  if (b.in_reply_to_message_id !== undefined && b.in_reply_to_message_id !== null && b.in_reply_to_message_id !== '') {
+    reply = db.prepare('SELECT id, sender_id, body, assistant_flags FROM messages WHERE id = ?').get(Number(b.in_reply_to_message_id));
+    if (!reply || reply.sender_id !== c.id) throw bad('in_reply_to_message_id must be a message from this client');
+  }
+  const reasons = directGuardReasons(c, reply);
+  if (reasons.length) throw useDrafts(409, 'This reply needs Professor: ' + reasons.join('; ') + '. Send it as a draft.');
+  const recent = db.prepare("SELECT COUNT(*) n FROM assistant_direct_messages WHERE client_id = ? AND created_at > datetime('now', '-1 hour')").get(c.id).n;
+  if (recent >= DIRECT_PER_HOUR) throw useDrafts(429, 'Direct reply limit reached for this client (' + DIRECT_PER_HOUR + ' per hour). Send it as a draft.');
+  let msgId;
+  db.exec('BEGIN');
+  try {
+    const info = db.prepare('INSERT INTO messages (sender_id, recipient_id, body, sender_label, assistant_direct) VALUES (?, ?, ?, ?, 1)')
+      .run(coach.id, c.id, body, ASSISTANT_LABEL);
+    msgId = Number(info.lastInsertRowid);
+    db.prepare('INSERT INTO assistant_direct_messages (message_id, client_id, in_reply_to) VALUES (?, ?, ?)').run(msgId, c.id, reply ? reply.id : null);
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+  const m = db.prepare('SELECT id, sender_id, recipient_id, body, read_at, created_at, sender_label, assistant_direct FROM messages WHERE id = ?').get(msgId);
+  return { ...m, client_id: c.id, from: 'assistant', assistant_direct: true, in_reply_to_message_id: reply ? reply.id : null };
+}
+
+function directOut(r) {
+  const orig = r.in_reply_to ? db.prepare('SELECT id, body, created_at, assistant_flags FROM messages WHERE id = ?').get(r.in_reply_to) : null;
+  return { id: r.id, message_id: r.message_id, client_id: r.client_id, client_name: r.client_name, is_test: !!r.is_test,
+    body: r.body, sender_label: r.sender_label, read: !!r.read_at, created_at: r.created_at,
+    in_reply_to: r.in_reply_to || null,
+    in_reply_to_message: orig ? { id: orig.id, body: orig.body, created_at: orig.created_at, flags: parseFlags(orig.assistant_flags) } : null };
+}
+/** Coach review list: replies Apollo sent on its own. */
+function coachListDirect(user, limit) {
+  requireCoach(user);
+  const n = Math.min(Math.max(Number(limit) || 100, 1), 500);
+  return db.prepare(`SELECT d.id, d.message_id, d.client_id, d.in_reply_to, u.name client_name, u.is_test, m.body, m.sender_label, m.read_at, m.created_at
+    FROM assistant_direct_messages d JOIN users u ON u.id = d.client_id JOIN messages m ON m.id = d.message_id
+    WHERE u.coach_id = ? ORDER BY d.id DESC LIMIT ?`).all(user.id, n).map(directOut);
+}
+
 module.exports = {
   ASSISTANT_LABEL, COMPED_CLIENT_IDS, sha256, syncTokenFromEnv, verifyAssistantToken,
   messageFlags, sign, deliver, notifyClientMessage, messageAlertsFor,
   listClientsForAssistant, contextForAssistant, messagesForAssistant,
-  createDraft, listDrafts, coachListDrafts, pendingDraftCount, approveDraft, discardDraft,
+  createDraft, listDrafts, sendDirect, coachListDirect, directSendEnabled, coachListDrafts, pendingDraftCount, approveDraft, discardDraft,
 };

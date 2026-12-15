@@ -1218,7 +1218,7 @@ async function viewMessages(el, id, isCoach) {
   const other = isCoach ? c.client?.name : c.coach?.display_name;
   el.innerHTML = `${isCoach ? '' : `<h1>Messages</h1>`}<div class="card"><h2>${esc(other || '')}</h2>
     <div class="chat" id="chat">${c.messages.length ? c.messages.map((m) => `<div class="msg ${m.sender_label ? 'assistant' : (m.sender_id === state.user.id ? 'mine' : '')}">${m.sender_label ? `<div class="meta assistant-label">${esc(m.sender_label)}</div>` : ''}${esc(m.body)}
-      <div class="meta">${m.sender_label ? (isCoach ? 'Sent after your approval' : 'Assistant') : (m.sender_id === state.user.id ? 'You' : esc(other))} · ${fmtTime(m.created_at)}</div></div>`).join('') : '<div class="empty">No messages yet. Say hi!</div>'}</div>
+      <div class="meta">${m.sender_label ? (isCoach ? (m.assistant_direct ? 'Sent by Apollo on its own' : 'Sent after your approval') : 'Assistant') : (m.sender_id === state.user.id ? 'You' : esc(other))} · ${fmtTime(m.created_at)}</div></div>`).join('') : '<div class="empty">No messages yet. Say hi!</div>'}</div>
     <form class="composer" id="mf"><textarea name="body" placeholder="Write a message…" required></textarea><button>Send</button></form></div>`;
   const chat = el.querySelector('#chat'); chat.scrollTop = chat.scrollHeight;
   const f = el.querySelector('#mf');
@@ -2100,8 +2100,12 @@ function apolloFlagPill(f) {
   if (f === 'needs_professor') return '<span class="pill bad">Needs Professor</span>';
   return '';
 }
+const sentCard = (d) => `<div class="card section apollo-sent"><div class="row spread"><h3 style="margin:0"><a href="#/client/${d.client_id}/messages">${esc(d.client_name || 'Client')}</a>${d.is_test ? ' <span class="pill">Test</span>' : ''}</h3>
+      <span class="muted small">${fmtTime(d.created_at)} · ${d.read ? 'Read' : 'Unread'}</span></div>
+    ${d.in_reply_to_message ? `<div class="banner small" style="margin-top:8px"><b>Client wrote:</b> <span style="white-space:pre-wrap">${esc(d.in_reply_to_message.body)}</span></div>` : ''}
+    <div style="white-space:pre-wrap;margin-top:8px">${esc(d.body)}</div><div class="small muted">${esc(d.sender_label || '')}</div></div>`;
 async function coachApolloDrafts(el) {
-  const drafts = await api('/apollo-drafts?status=pending');
+  const [drafts, sent] = await Promise.all([api('/apollo-drafts?status=pending'), api('/apollo-drafts?status=sent')]);
   const card = (d) => `<div class="card section apollo-draft${d.flag === 'pain' || d.flag === 'health' ? ' pinned' : ''}" data-draft="${d.id}">
     <div class="row spread"><h3 style="margin:0"><a href="#/client/${d.client_id}/messages">${esc(d.client_name || 'Client')}</a></h3>
       <span class="row">${apolloFlagPill(d.flag)}<span class="muted small">${fmtTime(d.created_at)}</span></span></div>
@@ -2110,8 +2114,10 @@ async function coachApolloDrafts(el) {
     ${d.note ? `<div class="small muted">Apollo's note: ${esc(d.note)}</div>` : ''}
     <div class="small muted">Approving sends this to the client labeled "Apollo · Pantheon assistant". Nothing is sent until you approve.</div>
     <div class="row" style="margin-top:8px"><button class="sm" data-approve="${d.id}">Approve &amp; send</button><button class="sm ghost" data-discard="${d.id}">Discard</button></div></div>`;
-  el.innerHTML = `<div class="row spread section"><div><h1>Apollo drafts</h1><div class="muted">Replies drafted by Apollo · Pantheon assistant. A client only sees a reply after you approve it.</div></div></div>
-    ${drafts.length ? drafts.map(card).join('') : '<div class="empty">No drafts waiting for review.</div>'}`;
+  el.innerHTML = `<div class="row spread section"><div><h1>Apollo drafts</h1><div class="muted">Replies drafted by Apollo · Pantheon assistant for your approval. Replies Apollo sent on its own are listed under "Apollo sent" below.</div></div></div>
+    ${drafts.length ? drafts.map(card).join('') : '<div class="empty">No drafts waiting for review.</div>'}
+    <div class="section"><h2>Apollo sent</h2><div class="muted small">Replies Apollo · Pantheon assistant sent to clients on its own, newest first. Open a client's chat to review or follow up.</div></div>
+    ${sent.length ? sent.map(sentCard).join('') : '<div class="empty">Apollo has not sent any replies on its own yet.</div>'}`;
   el.querySelectorAll('[data-approve]').forEach((b) => b.onclick = run(async () => {
     const box = b.closest('[data-draft]'); const body = box.querySelector('[data-body]').value;
     if (!body.trim()) return toast('The reply is empty', true);

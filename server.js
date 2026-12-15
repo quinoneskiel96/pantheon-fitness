@@ -263,6 +263,13 @@ api.get('/assistant/clients/:id/context', ...asst, wrap((req) => A.contextForAss
 api.get('/assistant/clients/:id/messages', ...asst, wrap((req) => A.messagesForAssistant(req.params.id, req.query.limit)));
 api.post('/assistant/drafts', ...asst, wrap((req) => A.createDraft(req.body || {})));
 api.get('/assistant/drafts', ...asst, wrap((req) => A.listDrafts(req.query.status)));
+// Direct reply: posts immediately as "Apollo · Pantheon assistant" unless the kill switch, pain/health guard or rate limit says use drafts.
+api.post('/assistant/messages', ...asst, (req, res, next) => {
+  try { res.status(201).json(A.sendDirect(req.body || {})); } catch (e) {
+    if (e.use) return res.status(e.status).json({ error: e.message, use: e.use });
+    next(e);
+  }
+});
 api.all('/assistant/*', assistantLimiter, (req, res) => {
   if (!A.verifyAssistantToken(tokenFrom(req))) return res.status(401).json({ error: 'Invalid assistant token' });
   res.status(403).json({ error: 'The assistant token cannot use this endpoint' });
@@ -270,7 +277,7 @@ api.all('/assistant/*', assistantLimiter, (req, res) => {
 
 // coach: Apollo drafts queue (approve / discard). Nothing reaches a client until the coach approves.
 const coachOnly = (req, res, next) => (req.user.role === 'coach' ? next() : res.status(403).json({ error: 'Not allowed' }));
-api.get('/apollo-drafts', auth, coachOnly, wrap((req) => A.coachListDrafts(req.user, req.query.status)));
+api.get('/apollo-drafts', auth, coachOnly, wrap((req) => (req.query.status === 'sent' ? A.coachListDirect(req.user, req.query.limit) : A.coachListDrafts(req.user, req.query.status))));
 api.post('/apollo-drafts/:id/approve', auth, coachOnly, wrap((req) => A.approveDraft(req.user, req.params.id, req.body || {})));
 api.post('/apollo-drafts/:id/discard', auth, coachOnly, wrap((req) => A.discardDraft(req.user, req.params.id)));
 
