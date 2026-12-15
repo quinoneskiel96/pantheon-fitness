@@ -122,6 +122,7 @@ api.get('/me', auth, wrap((req) => ({ user: S.publicUser(req.user), unread: S.un
   pain_alerts: req.user.role === 'coach' ? DL.openPainCount(req.user) : 0,
   apollo_drafts: req.user.role === 'coach' ? A.pendingDraftCount(req.user) : 0,
   features: FF.featuresFor(req.user) })));
+api.post('/me/apollo-intro-seen', auth, wrap((req) => S.markApolloIntroSeen(req.user)));
 api.post('/signup', signupLimiter, wrap((req) => F.signup(req.body || {})));
 
 // coach: new member applications

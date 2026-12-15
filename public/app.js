@@ -292,7 +292,7 @@ function renderLogin() {
 
 // ---------- shell ----------
 const CLIENT_NAV = [['home', 'Today'], ['workout', 'Workout'], ['trophies', 'Olympus'], ['progress', 'Goals & Progress'], ['program', 'My Program'], ['nutrition', 'Nutrition'],
-  ['checkins', 'Check-ins'], ['form-checks', 'Form checks'], ['journal', 'Daily Journal'], ['messages', 'Messages'], ['profile', 'My Profile']];
+  ['checkins', 'Check-ins'], ['form-checks', 'Form checks'], ['journal', 'Daily Journal'], ['messages', 'Chat · Ask Apollo'], ['profile', 'My Profile']];
 const COACH_TABS = [['overview', 'Overview'], ['profile', 'Profile'], ['progress', 'Goals & Progress'], ['program', 'Program'],
   ['daily', 'Daily Log'], ['habits', 'Habits'], ['workouts', 'Workouts'], ['nutrition', 'Nutrition'], ['checkins', 'Check-ins'], ['form-checks', 'Form checks'], ['journal', 'Journal'], ['messages', 'Messages']];
 
@@ -321,6 +321,7 @@ function changePasswordModal() {
 
 async function render() {
   destroyCharts();
+  if (!state.token || !state.user || state.user.role !== 'client') { document.querySelectorAll('.apollo-fab, .apollo-intro').forEach((x) => x.remove()); document.body.classList.remove('client-fab'); }
   const parts = location.hash.replace(/^#\/?/, '').split('?')[0].split('/').filter(Boolean);
   if (!state.token) return parts[0] === 'join' ? renderSignup() : renderLogin();
   if (!state.user) {
@@ -333,7 +334,7 @@ async function render() {
     const m = document.getElementById('main'); if (m) m.innerHTML = `<div class="empty">${esc(e.message)}</div>`; else toast(e.message, true);
   }
 }
-window.addEventListener('hashchange', () => { document.querySelectorAll('.modal-bg, .lightbox').forEach((m) => m.remove()); window.scrollTo(0, 0); render(); });
+window.addEventListener('hashchange', () => { document.querySelectorAll('.modal-bg:not(.apollo-intro), .lightbox').forEach((m) => m.remove()); window.scrollTo(0, 0); const mn = document.getElementById('main'); if (mn) mn.scrollTop = 0; render(); });
 
 // ---------- client app ----------
 async function renderClient(parts) {
@@ -343,6 +344,7 @@ async function renderClient(parts) {
   const nav = CLIENT_NAV.map(([k, label]) => `<a href="#/${k}" class="${k === tab ? 'active' : ''}">${label}${k === 'messages' && me.unread ? `<span class="badge">${me.unread}</span>` : ''}</a>`).join('');
   const main = shell(nav, SPIN);
   const id = state.user.id;
+  mountApolloChrome(tab);
   const views = { home: viewHome, progress: viewProgress, program: viewProgram, nutrition: viewNutrition, checkins: viewCheckins,
     'form-checks': viewFormChecks, journal: viewJournal, messages: viewMessages, profile: viewProfile };
   if (tab === 'workout') return viewWorkout(main, id, false, parts.slice(1));
@@ -356,6 +358,7 @@ async function viewHome(el, id) {
   const bf = o.goals.find((g) => g.metric === 'body_fat');
   el.innerHTML = `<h1>Welcome back, ${esc(o.client.name)}</h1>
     <p class="muted">Your coach: <span class="gold">${esc(o.coach?.display_name || '')}</span></p>
+    ${askApolloCard(o.unread)}
     <div id="healthPrompt"></div>
     <div id="habitsCard" class="section"></div>
     <div id="dailyLogCard" class="section"></div>
@@ -375,7 +378,7 @@ async function viewHome(el, id) {
         <a class="btn" href="#/journal" style="text-decoration:none;text-align:center">${o.journal_today ? 'Update' : 'Write'} today's journal</a>
         <a class="btn" href="#/nutrition" style="text-decoration:none;text-align:center">Log food & water</a>
         <a class="btn" href="#/checkins" style="text-decoration:none;text-align:center">Send a check-in</a>
-        <a class="btn" href="#/messages" style="text-decoration:none;text-align:center">Message ${esc(o.coach?.display_name || 'coach')}${o.unread ? ` (${o.unread} new)` : ''}</a></div>
+        <a class="btn" href="#/messages" style="text-decoration:none;text-align:center">Chat · Ask Apollo${o.unread ? ` (${o.unread} new)` : ''}</a></div>
         ${o.last_checkin ? `<p class="small muted">Last check-in ${fmtDate(o.last_checkin.date)}${o.last_checkin.coach_feedback ? ` · Feedback: “${esc(o.last_checkin.coach_feedback)}”` : ''}</p>` : ''}
       </div>
     </div>
@@ -932,7 +935,7 @@ function bindFormCheckDetail(el, fc, isCoach, onSaved) {
     e.preventDefault();
     let at = Number(el.querySelector('#fc-at-sec').value);
     if (!Number.isFinite(at) || at < 0) at = video ? video.currentTime : 0;
-    await api('/form-checks/' + fc.id + '/comments', { method: 'POST', body: { at_sec: at, body: cf.body.value } });
+    await api('/form-checks/' + fc.id + '/comments', { method: 'POST', body: { at_sec: at, body: cf.elements.body.value } });
     toast('Comment added'); onSaved && onSaved();
   }));
   const rf = el.querySelector('#fc-reply');
@@ -1212,17 +1215,80 @@ async function viewJournal(el, id, isCoach) {
   }));
 }
 
+// ---------- Ask Apollo (client side only) ----------
+const APOLLO_SUN = `<svg class="apollo-sun" viewBox="0 0 100 100" aria-hidden="true" fill="currentColor" stroke="currentColor">${GLYPHS.apollo}</svg>`;
+const APOLLO_CHIP = '<div class="apollo-chip" role="note"><span class="apollo-chip-ico">' + APOLLO_SUN + '</span><div><b>Apollo · your Pantheon assistant.</b> Ask about your workouts, form or nutrition. Answers usually arrive within a minute. Professor sees every conversation, and anything about pain or health goes straight to him.</div></div>';
+const APOLLO_QUICK = ["What's my workout today?", 'Am I hitting my macros?', 'How do I do this exercise?', 'How am I progressing?'];
+const apolloLsKey = () => 'pf_apollo_intro_' + (state.user ? state.user.id : '');
+function apolloIntroSeenLocal() { try { return localStorage.getItem(apolloLsKey()) === '1'; } catch { return false; } }
+function askApolloCard(unread) {
+  return `<a class="card click ask-apollo section" id="askApolloCard" href="#/messages">
+    <span class="ask-apollo-ico">${APOLLO_SUN}</span>
+    <span class="ask-apollo-copy"><b>Ask Apollo</b><span class="small muted">Questions about your training, form or nutrition? Ask in your chat with Professor.</span></span>
+    <span class="ask-apollo-go">Open chat${unread ? ` <span class="badge">${unread}</span>` : ''} ›</span></a>`;
+}
+/** Floating "Ask Apollo" button on every client screen except the chat; never shown to the coach. */
+function mountApolloChrome(tab) {
+  document.querySelectorAll('.apollo-fab').forEach((x) => x.remove());
+  const onChat = tab === 'messages';
+  document.body.classList.toggle('client-fab', !onChat);
+  if (!onChat) {
+    const a = document.createElement('a'); a.className = 'apollo-fab'; a.href = '#/messages';
+    a.setAttribute('aria-label', 'Ask Apollo: open your chat'); a.title = 'Ask Apollo';
+    a.innerHTML = APOLLO_SUN + '<span>Ask Apollo</span>';
+    document.body.appendChild(a);
+  }
+  maybeShowApolloIntro();
+}
+function markApolloIntroSeen() {
+  if (state.user) state.user.apollo_intro_seen = true;
+  try { localStorage.setItem(apolloLsKey(), '1'); } catch { /* ignore */ }
+  api('/me/apollo-intro-seen', { method: 'POST' }).catch(() => { /* local flag still hides it on this device */ });
+}
+function maybeShowApolloIntro() {
+  const u = state.user;
+  if (!u || u.role !== 'client' || (u.status || 'active') !== 'active') return;
+  if (u.apollo_intro_seen || apolloIntroSeenLocal() || document.querySelector('.apollo-intro')) return;
+  const show = () => {
+    if (document.querySelector('.apollo-intro') || document.querySelector('.celebrate') || !state.user || state.user.role !== 'client') return;
+    if (state.user.apollo_intro_seen || apolloIntroSeenLocal()) return;
+    const bg = document.createElement('div'); bg.className = 'modal-bg apollo-intro';
+    bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-modal', 'true'); bg.setAttribute('aria-labelledby', 'apolloIntroTitle');
+    bg.innerHTML = `<div class="card modal apollo-intro-card">
+      <button type="button" class="apollo-intro-x" data-apollo-dismiss aria-label="Close">×</button>
+      <div class="apollo-intro-ico">${APOLLO_SUN}</div>
+      <div class="small muted caps">New in your app</div>
+      <h2 id="apolloIntroTitle">Meet Apollo, your Pantheon assistant</h2>
+      <p>Ask Apollo anything about your workouts, form or nutrition, right in your chat. Look for <b>Ask Apollo</b> on Today, the gold <b>Ask Apollo</b> button, or <b>Chat · Ask Apollo</b> in the menu.</p>
+      <p class="small muted">Answers usually arrive within a minute. Professor sees every conversation, and anything about pain or health goes straight to him.</p>
+      <div class="row apollo-intro-actions"><button type="button" id="apolloTry">Try it</button><button type="button" class="ghost" data-apollo-dismiss>Got it</button></div></div>`;
+    const dismiss = () => { markApolloIntroSeen(); bg.remove(); };
+    bg.addEventListener('click', (e) => { if (e.target === bg || e.target.closest('[data-apollo-dismiss]')) dismiss(); });
+    bg.querySelector('#apolloTry').onclick = () => { dismiss(); if (location.hash === '#/messages') return; location.hash = '#/messages'; };
+    document.body.appendChild(bg);
+    setTimeout(() => bg.querySelector('#apolloTry')?.focus(), 50);
+  };
+  // Let a trophy celebration finish first, if one is showing or about to show.
+  const wait = () => { if (document.querySelector('.celebrate')) return setTimeout(wait, 400); show(); };
+  setTimeout(wait, 300);
+}
+
 // ---------- Messages ----------
 async function viewMessages(el, id, isCoach) {
   const c = await api(`/clients/${id}/messages`);
   const other = isCoach ? c.client?.name : c.coach?.display_name;
-  el.innerHTML = `${isCoach ? '' : `<h1>Messages</h1>`}<div class="card"><h2>${esc(other || '')}</h2>
+  el.innerHTML = `${isCoach ? '' : `<h1>Chat · Ask Apollo</h1>${APOLLO_CHIP}`}<div class="card"><h2>${esc(other || '')}</h2>
     <div class="chat" id="chat">${c.messages.length ? c.messages.map((m) => `<div class="msg ${m.sender_label ? 'assistant' : (m.sender_id === state.user.id ? 'mine' : '')}">${m.sender_label ? `<div class="meta assistant-label">${esc(m.sender_label)}</div>` : ''}${esc(m.body)}
       <div class="meta">${m.sender_label ? (isCoach ? (m.assistant_direct ? 'Sent by Apollo on its own' : 'Sent after your approval') : 'Assistant') : (m.sender_id === state.user.id ? 'You' : esc(other))} · ${fmtTime(m.created_at)}</div></div>`).join('') : '<div class="empty">No messages yet. Say hi!</div>'}</div>
-    <form class="composer" id="mf"><textarea name="body" placeholder="Write a message…" required></textarea><button>Send</button></form></div>`;
-  const chat = el.querySelector('#chat'); chat.scrollTop = chat.scrollHeight;
+    ${isCoach ? '' : `<div class="apollo-quick" aria-label="Quick questions for Apollo"><span class="apollo-quick-lbl small">Ask Apollo:</span>${APOLLO_QUICK.map((q) => `<button type="button" class="apollo-qchip" data-quick="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+    <form class="composer" id="mf"><textarea name="body" placeholder="${isCoach ? 'Write a message…' : 'Ask Apollo or message Professor…'}" required></textarea><button>Send</button></form></div>`;
   const f = el.querySelector('#mf');
-  f.body.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
+  el.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => {
+    const ta = f.elements.body; ta.value = b.dataset.quick; ta.focus();
+    try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch { /* ignore */ }
+  }));
+  const chat = el.querySelector('#chat'); chat.scrollTop = chat.scrollHeight;
+  f.elements.body.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
   f.addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/clients/${id}/messages`, { method: 'POST', body: formData(f) }); viewMessages(el, id, isCoach); }));
 }
 

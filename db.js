@@ -303,5 +303,7 @@ CREATE INDEX IF NOT EXISTS idx_step_ups_client ON step_ups(client_id, date);
 addColumn('profiles', 'health_form_source', 'TEXT');
 // Hidden test clients (e.g. for the Apollo assistant end-to-end test): kept out of coach lists, counts and tallies.
 addColumn('users', 'is_test', 'INTEGER DEFAULT 0');
+// Ask Apollo intro card: set once the client dismisses it or taps Try it (stored server-side, works across devices).
+addColumn('users', 'apollo_intro_seen_at', 'TEXT');
 
 module.exports = { db, DB_PATH };

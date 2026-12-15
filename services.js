@@ -38,7 +38,15 @@ function publicUser(u) {
   if (!u) return null;
   return { id: u.id, email: u.email, username: u.username || null, role: u.role, name: u.name,
     display_name: u.display_name || u.name, coach_id: u.coach_id, status: u.status || 'active',
-    has_login: !!u.password_hash };
+    has_login: !!u.password_hash,
+    ...(u.role === 'client' ? { apollo_intro_seen: !!u.apollo_intro_seen_at } : {}) };
+}
+
+/** Client marks the one-time Ask Apollo intro as seen. Idempotent; clients only. */
+function markApolloIntroSeen(user) {
+  if (!user || user.role !== 'client') throw new HttpError(403, 'Only clients can dismiss the Ask Apollo intro');
+  db.prepare("UPDATE users SET apollo_intro_seen_at = datetime('now') WHERE id = ? AND apollo_intro_seen_at IS NULL").run(user.id);
+  return { ok: true, apollo_intro_seen: true };
 }
 
 function login(identifier, password) {
@@ -576,7 +584,7 @@ function getClientOverview(user, clientId) {
 }
 
 module.exports = {
-  HttpError, UPLOAD_DIR, hashPassword, verifyPassword, publicUser, login, logout, userForToken, changePassword,
+  HttpError, UPLOAD_DIR, hashPassword, verifyPassword, publicUser, markApolloIntroSeen, login, logout, userForToken, changePassword,
   assertClientAccess, listClients, createClient, setClientLogin, getProfile, updateProfile, deleteClient,
   listGoals, createGoal, updateGoal, deleteGoal,
   listMeasurements, addMeasurement, deleteMeasurement,
