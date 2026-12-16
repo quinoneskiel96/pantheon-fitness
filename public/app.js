@@ -680,48 +680,93 @@ function programEditor(el, clientId, p, done) {
   draw();
 }
 
-// ---------- Nutrition ----------
-async function viewNutrition(el, id, isCoach, date) {
+// ---------- Nutrition (macro tracker) ----------
+const FOOD_MEAL_OPTS = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Pre-workout', 'Post-workout'];
+const foodByLine = (f, isCoach) => {
+  if (f.added_by_apollo) return '<div class="small food-by apollo">Added by Apollo</div>';
+  if (f.logged_by === 'coach' && !isCoach) return '<div class="small muted food-by">Added by your coach</div>';
+  if (f.logged_by === 'client' && isCoach) return '<div class="small muted food-by">Added by client</div>';
+  return '';
+};
+function foodEditForm(f) {
+  const meals = FOOD_MEAL_OPTS.includes(f.meal) || !f.meal ? FOOD_MEAL_OPTS : [f.meal, ...FOOD_MEAL_OPTS];
+  return '<form class="food-edit grid g3" data-fedit-form="' + f.id + '" style="gap:0 10px">'
+    + '<label>Date<input name="date" type="date" value="' + esc(f.date) + '" required></label>'
+    + '<label>Meal<select name="meal">' + meals.map((m) => '<option ' + (m === (f.meal || 'Snack') ? 'selected' : '') + '>' + esc(m) + '</option>').join('') + '</select></label>'
+    + '<label>Food<input name="food" value="' + esc(f.food) + '" required maxlength="200"></label>'
+    + '<label>Calories<input name="calories" type="number" min="0" max="10000" step="any" value="' + esc(f.calories ?? 0) + '"></label>'
+    + '<label>Protein (g)<input name="protein" type="number" min="0" max="2000" step="any" value="' + esc(f.protein ?? 0) + '"></label>'
+    + '<label>Carbs (g)<input name="carbs" type="number" min="0" max="2000" step="any" value="' + esc(f.carbs ?? 0) + '"></label>'
+    + '<label>Fat (g)<input name="fat" type="number" min="0" max="2000" step="any" value="' + esc(f.fat ?? 0) + '"></label>'
+    + '<div class="row" style="grid-column:1/-1"><button class="sm">Save changes</button><button type="button" class="ghost sm" data-fedit-cancel>Cancel</button></div>'
+    + '</form>';
+}
+async function viewNutrition(el, id, isCoach, date, editId) {
   date = date || today();
-  const [d, hist] = await Promise.all([api(`/clients/${id}/nutrition?date=${date}`), api(`/clients/${id}/nutrition/history`)]);
+  const [d, hist] = await Promise.all([api('/clients/' + id + '/nutrition?date=' + date), api('/clients/' + id + '/nutrition/history')]);
   const t = d.targets; const showT = t && !t.pending;
   const macro = (label, val, target, unit) => {
     const pct = target ? Math.min(100, (val / target) * 100) : 0;
-    return `<div class="card"><div class="muted small">${label}</div><div class="stat">${n(val)} <small>${showT && target ? '/ ' + n(target) : ''} ${unit}</small></div>
-      <div class="bar ${target && val > target * 1.05 ? 'over' : ''}"><i style="width:${pct}%"></i></div></div>`;
+    const left = showT && target ? Math.round((target - val) * 10) / 10 : null;
+    return '<div class="card"><div class="muted small">' + label + '</div><div class="stat">' + n(val) + ' <small>' + (showT && target ? '/ ' + n(target) : '') + ' ' + unit + '</small></div>'
+      + '<div class="bar ' + (target && val > target * 1.05 ? 'over' : '') + '"><i style="width:' + pct + '%"></i></div>'
+      + (left !== null ? '<div class="small muted">' + (left >= 0 ? n(left) + ' ' + unit + ' left' : n(-left) + ' ' + unit + ' over') + '</div>' : '') + '</div>';
   };
-  el.innerHTML = `${isCoach ? '' : '<h1>Nutrition</h1>'}
-    ${t && t.status === 'draft' ? `<div class="banner">${isCoach ? 'These targets are a <b>draft</b>. The client cannot see them until you set the status to active.' : 'Your coach is finalizing your nutrition targets. Keep logging in the meantime.'}</div>` : ''}
-    <div class="row section"><label style="margin:0">Day <input type="date" id="nd" value="${date}"></label></div>
-    <div class="grid g4 section">${macro('Calories', d.totals.calories, showT && t.calories, 'kcal')}${macro('Protein', d.totals.protein, showT && t.protein, 'g')}
-      ${macro('Carbs', d.totals.carbs, showT && t.carbs, 'g')}${macro('Fat', d.totals.fat, showT && t.fat, 'g')}${macro('Water', d.water_oz, showT && t.water_oz, 'oz')}</div>
-    <div class="grid g2 section">
-      <div class="card"><h2>Food log</h2>${d.foods.length ? `<table><tr><th>Meal</th><th>Food</th><th>kcal</th><th>P</th><th>C</th><th>F</th><th></th></tr>
-        ${d.foods.map((f) => `<tr><td>${esc(f.meal)}</td><td>${esc(f.food)}</td><td>${n(f.calories)}</td><td>${n(f.protein)}</td><td>${n(f.carbs)}</td><td>${n(f.fat)}</td><td><button class="danger sm" data-fdel="${f.id}">✕</button></td></tr>`).join('')}</table>` : '<div class="empty">Nothing logged for this day.</div>'}
-        <form id="ff" class="grid g3" style="gap:0 10px;margin-top:12px">
-          <label>Meal<select name="meal">${['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Pre-workout', 'Post-workout'].map((m) => `<option>${m}</option>`).join('')}</select></label>
-          <label style="grid-column:span 2">Food<input name="food" required placeholder="e.g. Chicken, rice & broccoli"></label>
-          <label>Calories<input name="calories" type="number"></label><label>Protein (g)<input name="protein" type="number"></label>
-          <label>Carbs (g)<input name="carbs" type="number"></label><label>Fat (g)<input name="fat" type="number"></label>
-          <div style="align-self:end;margin-bottom:10px"><button>Add food</button></div></form>
-        <form id="wf" class="row" style="margin-top:6px"><input name="oz" type="number" placeholder="Water (oz)" style="max-width:160px">
-          <button class="ghost">Add water</button>${[8, 16, 24].map((o) => `<button type="button" class="ghost sm" data-w="${o}">+${o}</button>`).join('')}</form></div>
-      <div class="card"><h2>Last 14 days (kcal)</h2><canvas id="nh" height="220"></canvas>
-        ${isCoach ? `<h2 style="margin-top:18px">Targets</h2><form id="tf" class="grid g3" style="gap:0 10px">
-          <label>Calories<input name="calories" type="number" value="${esc(t?.calories)}"></label><label>Protein (g)<input name="protein" type="number" value="${esc(t?.protein)}"></label>
-          <label>Carbs (g)<input name="carbs" type="number" value="${esc(t?.carbs)}"></label><label>Fat (g)<input name="fat" type="number" value="${esc(t?.fat)}"></label>
-          <label>Water (oz)<input name="water_oz" type="number" value="${esc(t?.water_oz)}"></label>
-          <label>Status<select name="status"><option ${t?.status !== 'active' ? 'selected' : ''}>draft</option><option ${t?.status === 'active' ? 'selected' : ''}>active</option></select></label>
-          <label style="grid-column:1/-1">Notes<textarea name="notes">${esc(t?.notes)}</textarea></label><div><button>Save targets</button></div></form>`
-          : (showT && t.notes ? `<p class="small muted">Coach notes: ${esc(t.notes)}</p>` : '')}</div></div>`;
+  const isToday = date === today();
+  el.innerHTML = (isCoach ? '' : '<h1>Nutrition</h1><p class="muted" style="margin-top:-6px">Track your food and macros. Add each meal below, and see anything Apollo adds for you.</p>')
+    + (t && t.status === 'draft' ? '<div class="banner">' + (isCoach ? 'These targets are a <b>draft</b>. The client cannot see them until you set the status to active.' : 'Your coach is finalizing your nutrition targets. Keep logging in the meantime.') + '</div>' : '')
+    + '<div class="row section food-daynav"><button type="button" class="ghost sm" id="nprev" aria-label="Previous day">\u2039</button>'
+    + '<label style="margin:0">Day <input type="date" id="nd" value="' + date + '"></label>'
+    + '<button type="button" class="ghost sm" id="nnext" aria-label="Next day">\u203a</button>'
+    + (isToday ? '' : '<button type="button" class="ghost sm" id="ntoday">Today</button>') + '</div>'
+    + '<div class="grid g4 section">' + macro('Calories', d.totals.calories, showT && t.calories, 'kcal') + macro('Protein', d.totals.protein, showT && t.protein, 'g')
+    + macro('Carbs', d.totals.carbs, showT && t.carbs, 'g') + macro('Fat', d.totals.fat, showT && t.fat, 'g') + macro('Water', d.water_oz, showT && t.water_oz, 'oz') + '</div>'
+    + '<div class="grid g2 section">'
+    + '<div class="card"><h2>Food log' + (isToday ? ' \u00b7 today' : ' \u00b7 ' + esc(fmtDate(date))) + '</h2>' + (d.foods.length ? '<div class="food-table-wrap"><table class="food-table"><tr><th>Meal</th><th>Food</th><th>kcal</th><th>P</th><th>C</th><th>F</th><th></th></tr>'
+        + d.foods.map((f) => Number(editId) === f.id
+          ? '<tr class="food-editing"><td colspan="7">' + foodEditForm(f) + '</td></tr>'
+          : '<tr><td>' + esc(f.meal || '\u2013') + '</td><td>' + esc(f.food) + foodByLine(f, isCoach) + '</td><td>' + n(f.calories) + '</td><td>' + n(f.protein) + '</td><td>' + n(f.carbs) + '</td><td>' + n(f.fat) + '</td>'
+            + '<td class="food-actions"><button class="ghost sm" data-fedit="' + f.id + '" aria-label="Edit ' + esc(f.food) + '" title="Edit">✎</button><button class="danger sm" data-fdel="' + f.id + '" aria-label="Delete ' + esc(f.food) + '">\u2715</button></td></tr>').join('')
+        + '<tr class="food-total"><td></td><td><b>Total</b></td><td><b>' + n(d.totals.calories) + '</b></td><td><b>' + n(d.totals.protein) + '</b></td><td><b>' + n(d.totals.carbs) + '</b></td><td><b>' + n(d.totals.fat) + '</b></td><td></td></tr></table></div>' : '<div class="empty">Nothing logged for this day.</div>')
+    + '<h3 style="margin-top:14px">Add food</h3>'
+    + '<form id="ff" class="grid g3" style="gap:0 10px;margin-top:6px">'
+    + '<label>Meal<select name="meal">' + FOOD_MEAL_OPTS.map((m) => '<option>' + m + '</option>').join('') + '</select></label>'
+    + '<label style="grid-column:span 2">Food<input name="food" required maxlength="200" placeholder="e.g. Chicken, rice & broccoli"></label>'
+    + '<label>Calories<input name="calories" type="number" min="0" max="10000" step="any"></label><label>Protein (g)<input name="protein" type="number" min="0" max="2000" step="any"></label>'
+    + '<label>Carbs (g)<input name="carbs" type="number" min="0" max="2000" step="any"></label><label>Fat (g)<input name="fat" type="number" min="0" max="2000" step="any"></label>'
+    + '<div style="align-self:end;margin-bottom:10px"><button>Add food</button></div></form>'
+    + '<div class="small muted">Saved to ' + (isToday ? 'today' : esc(fmtDate(date))) + '. Pick another day above to log food for a different date.</div>'
+    + '<form id="wf" class="row" style="margin-top:6px"><input name="oz" type="number" placeholder="Water (oz)" style="max-width:160px">'
+    + '<button class="ghost">Add water</button>' + [8, 16, 24].map((o) => '<button type="button" class="ghost sm" data-w="' + o + '">+' + o + '</button>').join('') + '</form></div>'
+    + '<div class="card"><h2>Last 14 days (kcal)</h2><canvas id="nh" height="220"></canvas>'
+    + (isCoach ? '<h2 style="margin-top:18px">Targets</h2><form id="tf" class="grid g3" style="gap:0 10px">'
+          + '<label>Calories<input name="calories" type="number" value="' + esc(t?.calories) + '"></label><label>Protein (g)<input name="protein" type="number" value="' + esc(t?.protein) + '"></label>'
+          + '<label>Carbs (g)<input name="carbs" type="number" value="' + esc(t?.carbs) + '"></label><label>Fat (g)<input name="fat" type="number" value="' + esc(t?.fat) + '"></label>'
+          + '<label>Water (oz)<input name="water_oz" type="number" value="' + esc(t?.water_oz) + '"></label>'
+          + '<label>Status<select name="status"><option ' + (t?.status !== 'active' ? 'selected' : '') + '>draft</option><option ' + (t?.status === 'active' ? 'selected' : '') + '>active</option></select></label>'
+          + '<label style="grid-column:1/-1">Notes<textarea name="notes">' + esc(t?.notes) + '</textarea></label><div><button>Save targets</button></div></form>'
+          : (showT && t.notes ? '<p class="small muted">Coach notes: ' + esc(t.notes) + '</p>' : '')) + '</div></div>';
   const again = (dt) => viewNutrition(el, id, isCoach, dt || date);
-  el.querySelector('#nd').onchange = (e) => again(e.target.value);
+  const shift = (k) => { const x = new Date(date + 'T12:00:00'); x.setDate(x.getDate() + k); return x.toLocaleDateString('en-CA'); };
+  el.querySelector('#nd').onchange = (e) => { if (e.target.value) again(e.target.value); };
+  el.querySelector('#nprev').onclick = () => again(shift(-1));
+  el.querySelector('#nnext').onclick = () => again(shift(1));
+  const tb = el.querySelector('#ntoday'); if (tb) tb.onclick = () => again(today());
   chart(el.querySelector('#nh'), { type: 'bar', data: { labels: hist.map((h) => fmtDate(h.date)), datasets: [{ data: hist.map((h) => h.calories), backgroundColor: 'rgba(182,141,77,.75)' },
     ...(showT && t.calories ? [{ type: 'line', data: hist.map(() => t.calories), borderColor: '#a39b8e', borderDash: [6, 6], pointRadius: 0 }] : [])] }, options: { plugins: { legend: { display: false } } } });
-  el.querySelector('#ff').addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/clients/${id}/nutrition/food`, { method: 'POST', body: { ...formData(e.target), date } }); again(); }));
-  el.querySelector('#wf').addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/clients/${id}/nutrition/water`, { method: 'POST', body: { oz: e.target.oz.value, date } }); again(); }));
-  el.querySelectorAll('[data-w]').forEach((b) => b.onclick = run(async () => { await api(`/clients/${id}/nutrition/water`, { method: 'POST', body: { oz: b.dataset.w, date } }); again(); }));
-  el.querySelectorAll('[data-fdel]').forEach((b) => b.onclick = run(async () => { await api('/food/' + b.dataset.fdel, { method: 'DELETE' }); again(); }));
+  el.querySelector('#ff').addEventListener('submit', run(async (e) => { e.preventDefault(); await api('/clients/' + id + '/nutrition/food', { method: 'POST', body: { ...formData(e.target), date } }); toast('Food added'); again(); }));
+  el.querySelector('#wf').addEventListener('submit', run(async (e) => { e.preventDefault(); await api('/clients/' + id + '/nutrition/water', { method: 'POST', body: { oz: e.target.oz.value, date } }); again(); }));
+  el.querySelectorAll('[data-w]').forEach((b) => b.onclick = run(async () => { await api('/clients/' + id + '/nutrition/water', { method: 'POST', body: { oz: b.dataset.w, date } }); again(); }));
+  el.querySelectorAll('[data-fdel]').forEach((b) => b.onclick = run(async () => { if (!confirm('Delete this food entry?')) return; await api('/food/' + b.dataset.fdel, { method: 'DELETE' }); again(); }));
+  el.querySelectorAll('[data-fedit]').forEach((b) => b.onclick = () => viewNutrition(el, id, isCoach, date, b.dataset.fedit));
+  const cancel = el.querySelector('[data-fedit-cancel]'); if (cancel) cancel.onclick = () => again();
+  const ef = el.querySelector('[data-fedit-form]'); if (ef) ef.addEventListener('submit', run(async (e) => {
+    e.preventDefault();
+    const body = formData(e.target);
+    await api('/food/' + ef.dataset.feditForm, { method: 'PUT', body });
+    toast('Food entry updated');
+    viewNutrition(el, id, isCoach, body.date || date);
+  }));
   const tf = el.querySelector('#tf'); if (tf) tf.addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/clients/${id}/nutrition/targets`, { method: 'PUT', body: formData(e.target) }); toast('Targets saved'); again(); }));
 }
 

@@ -312,4 +312,10 @@ addColumn('messages', 'image_filename', 'TEXT');
 addColumn('messages', 'image_mime', 'TEXT');
 addColumn('messages', 'image_bytes', 'INTEGER');
 
+// Macro tracker (2026-12-16): who logged a food entry ('client', 'coach' or 'apollo'; NULL on older rows) and the chat
+// message an Apollo entry came from (e.g. a meal photo). Additive; existing rows are untouched.
+addColumn('food_logs', 'logged_by', 'TEXT');
+addColumn('food_logs', 'source_message_id', 'INTEGER');
+addColumn('food_logs', 'updated_at', 'TEXT');
+
 module.exports = { db, DB_PATH };

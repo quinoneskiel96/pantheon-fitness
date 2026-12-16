@@ -371,3 +371,21 @@ body.client-fab .apollo-fab { bottom: calc(12px + env(safe-area-inset-bottom)); 
 .photo-preview img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--gold-dim); }
 .photo-preview span { flex: 1; }
 @media (max-width: 600px) { .msg-img { width: 200px; } .photo-btn { flex: 1 1 auto; justify-content: center; } }
+
+/* Macro tracker (2026-12-16) */
+.food-daynav { align-items: center; gap: 8px; flex-wrap: wrap; }
+.food-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.food-table td, .food-table th { vertical-align: top; }
+.food-actions { white-space: nowrap; text-align: right; }
+.food-actions button { margin-left: 4px; }
+.food-by { margin-top: 2px; }
+.food-by.apollo { color: var(--gold-2); font-weight: 600; }
+.food-total td { border-top: 1px solid var(--gold-dim); }
+.food-editing td { background: rgba(212,175,55,.06); }
+@media (max-width: 600px) {
+  .food-table { font-size: .82rem; }
+  .food-table td, .food-table th { padding-left: 4px; padding-right: 4px; }
+  .food-actions { white-space: normal; }
+  .food-actions button { margin-left: 2px; padding: 4px 6px; min-width: 28px; }
+  .food-edit { grid-template-columns: 1fr 1fr; }
+}

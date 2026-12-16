@@ -12,6 +12,7 @@ const FC = require('./form-checks');
 const FF = require('./form-forge');
 const DL = require('./daily-log');
 const A = require('./assistant');
+const MT = require('./macro-tracker');
 const media = require('./media');
 const { DB_PATH } = require('./db');
 const { seedIfEmpty, removeRetiredDemoClients, migrateCoachEmail, COACH_EMAIL, DEV_PASSWORDS } = require('./seed');
@@ -185,6 +186,7 @@ api.get('/clients/:id/nutrition/history', auth, wrap((req) => S.nutritionHistory
 api.put('/clients/:id/nutrition/targets', auth, wrap((req) => S.setTargets(req.user, req.params.id, req.body)));
 api.post('/clients/:id/nutrition/food', auth, wrap((req) => S.addFood(req.user, req.params.id, req.body)));
 api.post('/clients/:id/nutrition/water', auth, wrap((req) => S.addWater(req.user, req.params.id, req.body)));
+api.put('/food/:fid', auth, wrap((req) => S.updateFood(req.user, req.params.fid, req.body || {})));
 api.delete('/food/:fid', auth, wrap((req) => { S.deleteFood(req.user, req.params.fid); return { ok: true }; }));
 
 api.get('/clients/:id/messages', auth, wrap((req) => S.conversation(req.user, req.params.id)));
@@ -286,6 +288,9 @@ api.post('/assistant/messages', ...asst, (req, res, next) => {
     next(e);
   }
 });
+// Macro tracker (2026-12-16): Apollo reads a client's food log and totals, and adds food entries (marked "Added by Apollo").
+api.get('/assistant/clients/:id/food-logs', ...asst, wrap((req) => MT.foodLogsForAssistant(req.params.id, req.query)));
+api.post('/assistant/clients/:id/food-logs', ...asst, wrap((req, res) => { res.status(201); return MT.addFoodForAssistant(req.params.id, req.body || {}); }));
 api.all('/assistant/*', assistantLimiter, (req, res) => {
   if (!A.verifyAssistantToken(tokenFrom(req))) return res.status(401).json({ error: 'Invalid assistant token' });
   res.status(403).json({ error: 'The assistant token cannot use this endpoint' });

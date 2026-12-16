@@ -379,7 +379,8 @@ function getTargets(user, clientId) {
   const c = assertClientAccess(user, clientId);
   const t = db.prepare('SELECT * FROM nutrition_targets WHERE client_id = ?').get(c.id);
   if (!t) return null;
-  if (user.role === 'client' && t.status === 'draft') return { ...t, pending: true };
+  // Draft targets stay hidden from clients, including the numbers themselves (only a "pending" marker is sent).
+  if (user.role === 'client' && t.status === 'draft') return { status: 'draft', pending: true };
   return t;
 }
 function setTargets(user, clientId, b) {
@@ -396,7 +397,7 @@ function setTargets(user, clientId, b) {
 function nutritionDay(user, clientId, date) {
   const c = assertClientAccess(user, clientId);
   const d = isDate(date) ? date : today();
-  const foods = db.prepare('SELECT * FROM food_logs WHERE client_id = ? AND date = ? ORDER BY id').all(c.id, d);
+  const foods = db.prepare('SELECT * FROM food_logs WHERE client_id = ? AND date = ? ORDER BY id').all(c.id, d).map(foodOut);
   const water = db.prepare('SELECT COALESCE(SUM(oz),0) oz FROM water_logs WHERE client_id = ? AND date = ?').get(c.id, d).oz;
   const totals = foods.reduce((t, f) => ({ calories: t.calories + (f.calories || 0), protein: t.protein + (f.protein || 0),
     carbs: t.carbs + (f.carbs || 0), fat: t.fat + (f.fat || 0) }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
@@ -408,18 +409,86 @@ function nutritionHistory(user, clientId, days = 14) {
   return db.prepare(`SELECT date, SUM(calories) calories, SUM(protein) protein, SUM(carbs) carbs, SUM(fat) fat
     FROM food_logs WHERE client_id = ? AND date >= ? GROUP BY date ORDER BY date`).all(c.id, since);
 }
+// ---------- food log (macro tracker) ----------
+const FOOD_MEALS = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Pre-workout', 'Post-workout'];
+const FOOD_LIMITS = { calories: 10000, protein: 2000, carbs: 2000, fat: 2000 };
+function validDate(d) {
+  if (!isDate(d)) return false;
+  const t = new Date(d + 'T00:00:00Z');
+  return !isNaN(t) && t.toISOString().slice(0, 10) === d;
+}
+/** Non-negative number up to max; blank/missing -> 0. */
+function foodNum(v, field) {
+  if (v === '' || v === null || v === undefined) return 0;
+  const x = Number(v);
+  if (!isFinite(x)) throw bad(field + ' must be a number');
+  if (x < 0) throw bad(field + ' cannot be negative');
+  if (x > FOOD_LIMITS[field]) throw bad(field + ' is too large (max ' + FOOD_LIMITS[field] + ')');
+  return Math.round(x * 10) / 10;
+}
+function foodMeal(v, fallback, keep) {
+  const m = str(v);
+  if (!m) return fallback;
+  if (keep && m === keep) return keep; // older entries may carry a meal label outside the list
+  const hit = FOOD_MEALS.find((x) => x.toLowerCase() === m.toLowerCase());
+  if (!hit) throw bad('Meal must be one of: ' + FOOD_MEALS.join(', '));
+  return hit;
+}
+function foodName(v) {
+  const f = str(v);
+  if (!f) throw bad('Food name is required');
+  if (f.length > 200) throw bad('Food name is too long (max 200 characters)');
+  return f;
+}
+function foodDate(v, fallback) {
+  if (v === '' || v === null || v === undefined) return fallback;
+  if (!validDate(v)) throw bad('Date must be YYYY-MM-DD');
+  return v;
+}
+function foodOut(f) {
+  const by = f.logged_by || null;
+  return { ...f, logged_by: by, added_by_apollo: by === 'apollo' };
+}
+function getFood(id) {
+  const f = db.prepare('SELECT * FROM food_logs WHERE id = ?').get(Number(id));
+  if (!f) throw notFound('Food entry not found');
+  return f;
+}
 function addFood(user, clientId, b) {
   const c = assertClientAccess(user, clientId);
-  if (!str(b.food)) throw bad('Food name is required');
-  const info = db.prepare('INSERT INTO food_logs (client_id, date, meal, food, calories, protein, carbs, fat) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(c.id, isDate(b.date) ? b.date : today(), str(b.meal) || 'Snack', str(b.food), num(b.calories) || 0, num(b.protein) || 0, num(b.carbs) || 0, num(b.fat) || 0);
-  return db.prepare('SELECT * FROM food_logs WHERE id = ?').get(Number(info.lastInsertRowid));
+  b = b || {};
+  const info = db.prepare('INSERT INTO food_logs (client_id, date, meal, food, calories, protein, carbs, fat, logged_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(c.id, foodDate(b.date, today()), foodMeal(b.meal, 'Snack'), foodName(b.food ?? b.name),
+      foodNum(b.calories, 'calories'), foodNum(b.protein, 'protein'), foodNum(b.carbs, 'carbs'), foodNum(b.fat, 'fat'),
+      user.role === 'coach' ? 'coach' : 'client');
+  return foodOut(getFood(info.lastInsertRowid));
+}
+/** Edit a food entry (client: own entries; coach: their clients' entries). Only the fields sent are changed. */
+function updateFood(user, id, b) {
+  const f = getFood(id);
+  assertClientAccess(user, f.client_id);
+  b = b || {};
+  const next = {
+    date: 'date' in b ? foodDate(b.date, f.date) : f.date,
+    meal: 'meal' in b ? foodMeal(b.meal, f.meal || 'Snack', f.meal) : f.meal,
+    food: ('food' in b || 'name' in b) ? foodName(b.food ?? b.name) : f.food,
+    calories: 'calories' in b ? foodNum(b.calories, 'calories') : f.calories,
+    protein: 'protein' in b ? foodNum(b.protein, 'protein') : f.protein,
+    carbs: 'carbs' in b ? foodNum(b.carbs, 'carbs') : f.carbs,
+    fat: 'fat' in b ? foodNum(b.fat, 'fat') : f.fat,
+  };
+  db.prepare("UPDATE food_logs SET date = ?, meal = ?, food = ?, calories = ?, protein = ?, carbs = ?, fat = ?, updated_at = datetime('now') WHERE id = ?")
+    .run(next.date, next.meal, next.food, next.calories, next.protein, next.carbs, next.fat, f.id);
+  return foodOut(getFood(f.id));
 }
 function deleteFood(user, id) {
-  const f = db.prepare('SELECT * FROM food_logs WHERE id = ?').get(Number(id));
-  if (!f) throw notFound(); assertClientAccess(user, f.client_id);
+  const f = getFood(id);
+  assertClientAccess(user, f.client_id);
   db.prepare('DELETE FROM food_logs WHERE id = ?').run(f.id);
 }
+// Used by the assistant endpoints (assistant.js).
+function foodHelpers() { return { validDate, foodNum, foodMeal, foodName, foodDate, foodOut, FOOD_MEALS }; }
+
 function addWater(user, clientId, b) {
   const c = assertClientAccess(user, clientId);
   const oz = num(b.oz); if (!oz) throw bad('Enter ounces');
@@ -685,7 +754,7 @@ module.exports = {
   listMeasurements, addMeasurement, deleteMeasurement,
   listPrograms, createProgram, updateProgram, deleteProgram,
   listProgramTemplates, getProgramTemplate, applyStarterProgram,
-  getTargets, setTargets, nutritionDay, nutritionHistory, addFood, deleteFood, addWater,
+  getTargets, setTargets, nutritionDay, nutritionHistory, addFood, updateFood, deleteFood, addWater, foodHelpers,
   conversation, sendMessage, unreadCount, messageImageFile, messageOut, decodeChatImage,
   listCheckins, listAllCheckins, getCheckin, createCheckin, checkinFeedback, photoFile, unreviewedCheckinCount,
   listJournal, saveJournal, journalComment, getClientOverview,
