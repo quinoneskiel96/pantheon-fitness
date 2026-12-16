@@ -1323,18 +1323,66 @@ async function viewMessages(el, id, isCoach) {
   const c = await api(`/clients/${id}/messages`);
   const other = isCoach ? c.client?.name : c.coach?.display_name;
   el.innerHTML = `${isCoach ? '' : `<h1>Chat · Ask Apollo</h1>${APOLLO_CHIP}`}<div class="card"><h2>${esc(other || '')}</h2>
-    <div class="chat" id="chat">${c.messages.length ? c.messages.map((m) => `<div class="msg ${m.sender_label ? 'assistant' : (m.sender_id === state.user.id ? 'mine' : '')}">${m.sender_label ? `<div class="meta assistant-label">${esc(m.sender_label)}</div>` : ''}${esc(m.body)}
+    <div class="chat" id="chat">${c.messages.length ? c.messages.map((m) => `<div class="msg ${m.sender_label ? 'assistant' : (m.sender_id === state.user.id ? 'mine' : '')}${m.image ? ' has-img' : ''}">${m.sender_label ? `<div class="meta assistant-label">${esc(m.sender_label)}</div>` : ''}${m.image ? `<img class="msg-img" data-msgimg="${m.id}" alt="${m.sender_id === state.user.id ? 'Your photo' : 'Photo'}">` : ''}${esc(m.body || '')}
       <div class="meta">${m.sender_label ? (isCoach ? (m.assistant_direct ? 'Sent by Apollo on its own' : 'Sent after your approval') : 'Assistant') : (m.sender_id === state.user.id ? 'You' : esc(other))} · ${fmtTime(m.created_at)}</div></div>`).join('') : '<div class="empty">No messages yet. Say hi!</div>'}</div>
     ${isCoach ? '' : `<div class="apollo-quick" aria-label="Quick questions for Apollo"><span class="apollo-quick-lbl small">Ask Apollo:</span>${APOLLO_QUICK.map((q) => `<button type="button" class="apollo-qchip" data-quick="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
-    <form class="composer" id="mf"><textarea name="body" placeholder="${isCoach ? 'Write a message…' : 'Ask Apollo or message Professor…'}" required></textarea><button>Send</button></form></div>`;
+    <div class="photo-attach">
+      <label class="photo-btn" for="mimgCam">${CAMERA_ICON}<span>Take photo</span></label><input type="file" id="mimgCam" class="sr-only" accept="image/*" capture="environment">
+      <label class="photo-btn" for="mimgLib">${GALLERY_ICON}<span>Upload photo</span></label><input type="file" id="mimgLib" class="sr-only" accept="image/*">
+      ${isCoach ? '' : '<span class="photo-hint small muted">Send a meal photo and Apollo can estimate the macros. Estimates from a photo are approximate.</span>'}
+    </div>
+    <div class="photo-preview" id="mprev" hidden><img alt="Photo to send"><span class="small muted">Photo ready to send</span><button type="button" class="ghost sm" id="mprevX" aria-label="Remove photo">Remove</button></div>
+    <form class="composer" id="mf"><textarea name="body" placeholder="${isCoach ? 'Write a message or add a photo…' : 'Ask Apollo or message Professor…'}"></textarea><button>Send</button></form></div>`;
   const f = el.querySelector('#mf');
   el.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => {
     const ta = f.elements.body; ta.value = b.dataset.quick; ta.focus();
     try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch { /* ignore */ }
   }));
   const chat = el.querySelector('#chat'); chat.scrollTop = chat.scrollHeight;
+  chat.querySelectorAll('img[data-msgimg]').forEach((img) => {
+    img.addEventListener('load', () => { chat.scrollTop = chat.scrollHeight; }, { once: true });
+    loadChatImage(img);
+    img.addEventListener('click', () => { if (!img.src) return; const lb = document.createElement('div'); lb.className = 'lightbox'; lb.innerHTML = `<img src="${img.src}" alt="Photo">`; lb.onclick = () => lb.remove(); document.body.appendChild(lb); });
+  });
+  // Photo attach: camera or library. iOS hands over JPEG (it converts HEIC); the app downsizes to a 1600 px JPEG before upload.
+  let pendingImage = null;
+  const prev = el.querySelector('#mprev');
+  const clearPhoto = () => { pendingImage = null; prev.hidden = true; prev.querySelector('img').removeAttribute('src'); };
+  el.querySelector('#mprevX').addEventListener('click', clearPhoto);
+  const pick = run(async (input) => {
+    const file = input.files && input.files[0]; input.value = '';
+    if (!file) return;
+    const heic = /\.hei[cf]$/i.test(file.name || '') || /hei[cf]/i.test(file.type || '');
+    if (file.type && !file.type.startsWith('image/') && !heic) throw new Error('Please choose a photo (JPEG, PNG, WebP or HEIC).');
+    if (file.size > CHAT_PHOTO_MAX_RAW) throw new Error('That photo is too large. Please choose one under 30 MB.');
+    let data;
+    try { data = await resizeImage(file, 1600); } catch {
+      throw new Error(heic ? 'This HEIC photo could not be opened in this browser. Use Take photo, or save it as JPEG and try again.' : 'Could not read that photo. Please try another one.');
+    }
+    if (!/^data:image\/jpeg;base64,/.test(data) || data.length * 0.75 > 10 * 1024 * 1024) throw new Error('Could not prepare that photo. Please try another one.');
+    pendingImage = data; prev.querySelector('img').src = data; prev.hidden = false;
+  });
+  el.querySelectorAll('#mimgCam, #mimgLib').forEach((inp) => inp.addEventListener('change', () => pick(inp)));
   f.elements.body.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
-  f.addEventListener('submit', run(async (e) => { e.preventDefault(); await api(`/clients/${id}/messages`, { method: 'POST', body: formData(f) }); viewMessages(el, id, isCoach); }));
+  f.addEventListener('submit', run(async (e) => {
+    e.preventDefault();
+    const text = f.elements.body.value.trim();
+    if (!text && !pendingImage) throw new Error('Write a message or add a photo.');
+    const btn = f.querySelector('button'); btn.disabled = true; btn.textContent = pendingImage ? 'Sending photo…' : 'Sending…';
+    try {
+      await api(`/clients/${id}/messages`, { method: 'POST', body: pendingImage ? { body: text, image: pendingImage } : { body: text } });
+    } finally { btn.disabled = false; btn.textContent = 'Send'; }
+    viewMessages(el, id, isCoach);
+  }));
+}
+const CHAT_PHOTO_MAX_RAW = 30 * 1024 * 1024;
+const CAMERA_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const GALLERY_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>';
+async function loadChatImage(img) {
+  try {
+    const r = await fetch('/api/messages/' + img.dataset.msgimg + '/image', { headers: { Authorization: 'Bearer ' + state.token } });
+    if (!r.ok) throw new Error(); img.src = URL.createObjectURL(await r.blob());
+  } catch { img.alt = 'Photo unavailable'; img.classList.add('missing'); }
 }
 
 // ---------- Profile ----------

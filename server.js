@@ -194,6 +194,14 @@ api.post('/clients/:id/messages', auth, wrap((req) => {
   return msg;
 }));
 
+// Chat photo: the client in that chat or their coach (Bearer header, or ?token= for <img>). Never public.
+api.get('/messages/:mid/image', mediaAuth, (req, res, next) => {
+  try {
+    const { file, mime } = S.messageImageFile(req.user, req.params.mid);
+    media.sendFileRange(req, res, file, mime);
+  } catch (e) { next(e); }
+});
+
 api.get('/checkins', auth, wrap((req) => S.listAllCheckins(req.user)));
 api.get('/clients/:id/checkins', auth, wrap((req) => S.listCheckins(req.user, req.params.id)));
 api.post('/clients/:id/checkins', auth, wrap((req) => S.createCheckin(req.user, req.params.id, req.body)));
@@ -262,6 +270,13 @@ const asst = [assistantLimiter, assistantAuth];
 api.get('/assistant/clients', ...asst, wrap(() => A.listClientsForAssistant()));
 api.get('/assistant/clients/:id/context', ...asst, wrap((req) => A.contextForAssistant(req.params.id)));
 api.get('/assistant/clients/:id/messages', ...asst, wrap((req) => A.messagesForAssistant(req.params.id, req.query.limit)));
+// Chat photo bytes for Apollo (e.g. meal photos to estimate macros). Only images attached to an active client's chat.
+api.get('/assistant/messages/:id/image', ...asst, (req, res, next) => {
+  try {
+    const { file, mime } = A.assistantImageFile(req.params.id);
+    media.sendFileRange(req, res, file, mime);
+  } catch (e) { next(e); }
+});
 api.post('/assistant/drafts', ...asst, wrap((req) => A.createDraft(req.body || {})));
 api.get('/assistant/drafts', ...asst, wrap((req) => A.listDrafts(req.query.status)));
 // Direct reply: posts immediately as "Apollo · Pantheon assistant" unless the kill switch, pain/health guard or rate limit says use drafts.

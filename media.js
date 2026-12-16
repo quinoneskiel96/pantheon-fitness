@@ -6,6 +6,7 @@ const { DB_PATH } = require('./db');
 
 const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 const PHOTO_MAX_COUNT = 3;
+const CHAT_IMAGE_MAX_BYTES = 10 * 1024 * 1024; // chat (meal) photos, after the app downscales them
 const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
 const VIDEO_MAX_SEC = 60;
 const DISK_BUDGET_BYTES = 1024 * 1024 * 1024; // 1 GB Render disk, shared with the database
@@ -39,6 +40,12 @@ function sniffImage(buf) {
   if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return 'image/png';
   if (buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') return 'image/webp';
   return null;
+}
+
+/** HEIC/HEIF (iPhone) still images: recognised only to give a clear error; browsers convert them before upload. */
+function isHeic(buf) {
+  if (!buf || buf.length < 12 || buf.toString('ascii', 4, 8) !== 'ftyp') return false;
+  return /^(heic|heix|hevc|hevx|heim|heis|mif1|msf1|avif)$/.test(buf.toString('ascii', 8, 12));
 }
 
 function sniffVideo(buf) {
@@ -269,9 +276,9 @@ function fmtBytes(n) {
 
 module.exports = {
   UPLOAD_DIR, TMP_DIR,
-  PHOTO_MAX_BYTES, PHOTO_MAX_COUNT, VIDEO_MAX_BYTES, VIDEO_MAX_SEC,
+  PHOTO_MAX_BYTES, PHOTO_MAX_COUNT, CHAT_IMAGE_MAX_BYTES, VIDEO_MAX_BYTES, VIDEO_MAX_SEC,
   DISK_BUDGET_BYTES, DB_RESERVE_BYTES,
   IMAGE_EXT, VIDEO_EXT, VIDEO_MIMES,
-  safeJoin, sniffImage, sniffVideo, videoDurationSec, mp4DurationSec, webmDurationSec,
+  safeJoin, sniffImage, isHeic, sniffVideo, videoDurationSec, mp4DurationSec, webmDurationSec,
   storageStats, assertRoom, sendFileRange, fmtBytes,
 };

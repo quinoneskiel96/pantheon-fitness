@@ -307,5 +307,9 @@ addColumn('profiles', 'health_form_source', 'TEXT');
 addColumn('users', 'is_test', 'INTEGER DEFAULT 0');
 // Ask Apollo intro card: set once the client dismisses it or taps Try it (stored server-side, works across devices).
 addColumn('users', 'apollo_intro_seen_at', 'TEXT');
+// Chat photos (e.g. meal photos for Apollo). Stored as private files in UPLOAD_DIR on the persistent disk; never served publicly.
+addColumn('messages', 'image_filename', 'TEXT');
+addColumn('messages', 'image_mime', 'TEXT');
+addColumn('messages', 'image_bytes', 'INTEGER');
 
 module.exports = { db, DB_PATH };

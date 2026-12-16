@@ -193,6 +193,8 @@ function deleteClient(coach, clientId) {
   for (const p of photos) fs.rmSync(media.safeJoin(p.filename), { force: true });
   const videos = db.prepare('SELECT filename FROM form_checks WHERE client_id = ?').all(client.id);
   for (const v of videos) fs.rmSync(media.safeJoin(v.filename), { force: true });
+  const chatImgs = db.prepare('SELECT image_filename FROM messages WHERE (sender_id = ? OR recipient_id = ?) AND image_filename IS NOT NULL').all(client.id, client.id);
+  for (const m of chatImgs) fs.rmSync(media.safeJoin(m.image_filename), { force: true });
   db.prepare('DELETE FROM users WHERE id = ?').run(client.id);
 }
 
@@ -434,16 +436,76 @@ function conversation(user, clientId) {
     .all(c.id, coach.id, coach.id, c.id);
   db.prepare("UPDATE messages SET read_at = datetime('now') WHERE recipient_id = ? AND sender_id = ? AND read_at IS NULL")
     .run(user.id, user.id === c.id ? coach.id : c.id);
-  return { messages: msgs, coach: { id: coach.id, display_name: coach.display_name || coach.name }, client: { id: c.id, name: c.name } };
+  return { messages: msgs.map(messageOut), coach: { id: coach.id, display_name: coach.display_name || coach.name }, client: { id: c.id, name: c.name } };
+}
+/** Public shape of a chat message: hides the stored filename, adds image info (or null). */
+function messageOut(m) {
+  if (!m) return m;
+  const { image_filename, image_mime, image_bytes, ...rest } = m;
+  rest.image = image_filename ? { url: '/api/messages/' + m.id + '/image', content_type: image_mime, bytes: image_bytes || null } : null;
+  return rest;
+}
+/** Decode an optional chat photo sent as a data URL. JPEG, PNG or WebP only (checked by content, not by the label). */
+function decodeChatImage(v) {
+  if (v === undefined || v === null || v === '' || v === false) return null;
+  if (typeof v !== 'string') throw bad('Photo must be sent as an image data URL');
+  const comma = v.indexOf(',');
+  const head = comma > 0 ? v.slice(0, comma) : '';
+  if (!/^data:image\/[\w.+-]+;base64$/i.test(head)) throw bad('Only photos can be attached (JPEG, PNG or WebP)');
+  if ((v.length - comma - 1) * 0.75 > media.CHAT_IMAGE_MAX_BYTES + 4) throw bad('Photos must be 10 MB or less');
+  const buf = Buffer.from(v.slice(comma + 1), 'base64');
+  if (!buf.length) throw bad('The photo is empty');
+  if (buf.length > media.CHAT_IMAGE_MAX_BYTES) throw bad('Photos must be 10 MB or less');
+  const mime = media.sniffImage(buf);
+  if (!mime) {
+    if (media.isHeic(buf)) throw bad('HEIC photos could not be converted. Try again from the app, or set your camera to "Most Compatible" (JPEG).');
+    throw bad('Only photos can be attached (JPEG, PNG or WebP)');
+  }
+  return { mime, buf };
 }
 function sendMessage(user, clientId, b) {
   const c = assertClientAccess(user, clientId);
   const coach = coachOf(c); if (!coach) throw bad('No coach assigned');
-  const body = str(b.body); if (!body) throw bad('Message is empty');
+  const body = str(b.body) || '';
   if (body.length > 5000) throw bad('Message is too long');
+  const img = decodeChatImage(b.image);
+  if (!body && !img) throw bad('Message is empty');
   const to = user.id === c.id ? coach.id : c.id;
-  const info = db.prepare('INSERT INTO messages (sender_id, recipient_id, body) VALUES (?, ?, ?)').run(user.id, to, body);
-  return db.prepare('SELECT * FROM messages WHERE id = ?').get(Number(info.lastInsertRowid));
+  let filename = null;
+  if (img) {
+    media.assertRoom(img.buf.length);
+    filename = c.id + '-msg-' + crypto.randomBytes(12).toString('hex') + '.' + media.IMAGE_EXT[img.mime];
+    fs.writeFileSync(media.safeJoin(filename), img.buf);
+  }
+  let info;
+  try {
+    info = db.prepare('INSERT INTO messages (sender_id, recipient_id, body, image_filename, image_mime, image_bytes) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(user.id, to, body, filename, img ? img.mime : null, img ? img.buf.length : null);
+  } catch (e) {
+    if (filename) fs.rmSync(media.safeJoin(filename), { force: true });
+    throw e;
+  }
+  return messageOut(db.prepare('SELECT * FROM messages WHERE id = ?').get(Number(info.lastInsertRowid)));
+}
+/** The client a chat message belongs to (one side is always the client), or null. */
+function messageClientId(m) {
+  const s = getUser(m.sender_id), r = getUser(m.recipient_id);
+  if (s && s.role === 'client') return s.id;
+  if (r && r.role === 'client') return r.id;
+  return null;
+}
+/** File for a chat photo: only the client in that chat or their coach. */
+function messageImageFile(user, messageId) {
+  const m = db.prepare('SELECT * FROM messages WHERE id = ?').get(Number(messageId));
+  if (!m || !m.image_filename) throw notFound('Photo not found');
+  const clientId = messageClientId(m);
+  if (!clientId) throw notFound('Photo not found');
+  const c = assertClientAccess(user, clientId);
+  const coach = coachOf(c);
+  if (!coach || ![m.sender_id, m.recipient_id].includes(coach.id)) throw notFound('Photo not found');
+  const file = media.safeJoin(m.image_filename);
+  if (!fs.existsSync(file)) throw notFound('Photo file missing');
+  return { file, mime: m.image_mime };
 }
 function unreadCount(user) {
   if (user.role === 'coach') {
@@ -624,7 +686,7 @@ module.exports = {
   listPrograms, createProgram, updateProgram, deleteProgram,
   listProgramTemplates, getProgramTemplate, applyStarterProgram,
   getTargets, setTargets, nutritionDay, nutritionHistory, addFood, deleteFood, addWater,
-  conversation, sendMessage, unreadCount,
+  conversation, sendMessage, unreadCount, messageImageFile, messageOut, decodeChatImage,
   listCheckins, listAllCheckins, getCheckin, createCheckin, checkinFeedback, photoFile, unreviewedCheckinCount,
   listJournal, saveJournal, journalComment, getClientOverview,
 };

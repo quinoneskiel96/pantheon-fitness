@@ -4,6 +4,8 @@
 // - Scoped assistant token: read-only client context, non-marking message history, and creating PENDING drafts.
 // - Coach drafts queue: nothing an assistant drafts reaches a client until the coach approves it.
 const crypto = require('node:crypto');
+const fs = require('node:fs');
+const media = require('./media');
 const { db } = require('./db');
 const S = require('./services');
 const DL = require('./daily-log');
@@ -117,6 +119,8 @@ function sign(rawBody, secret) {
 function baseUrl() {
   return String(process.env.APP_BASE_URL || DEFAULT_BASE_URL).replace(/\/+$/, '');
 }
+const imagePath = (messageId) => '/api/assistant/messages/' + messageId + '/image';
+const imageUrl = (messageId) => baseUrl() + imagePath(messageId);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pending = new Set();
 
@@ -160,6 +164,12 @@ function notifyClientMessage(client, msg, opts = {}) {
       context_url: baseUrl() + '/api/assistant/clients/' + client.id + '/context',
       flags,
       is_test: !!client.is_test,
+      // Photo info (added 2026-12-16). text may be '' when the client sent only a photo.
+      has_image: !!msg.image,
+      image_url: msg.image ? imageUrl(msg.id) : null,
+      image_path: msg.image ? imagePath(msg.id) : null,
+      image_content_type: msg.image ? msg.image.content_type : null,
+      image_bytes: msg.image ? (msg.image.bytes || null) : null,
     };
     const raw = JSON.stringify(payload);
     const p = deliver(url, raw, secret, opts).then((r) => {
@@ -267,14 +277,29 @@ function messagesForAssistant(id, limit) {
   const coach = coachFor(c);
   if (!coach) return { client: { id: c.id, name: c.name }, messages: [] };
   const n = Math.min(Math.max(Number(limit) || 50, 1), 200);
-  const rows = db.prepare(`SELECT m.id, m.sender_id, m.body, m.read_at, m.created_at, m.sender_label, m.assistant_flags FROM messages m
+  const rows = db.prepare(`SELECT m.id, m.sender_id, m.body, m.read_at, m.created_at, m.sender_label, m.assistant_flags, m.image_filename, m.image_mime, m.image_bytes FROM messages m
     WHERE (m.sender_id = ? AND m.recipient_id = ?) OR (m.sender_id = ? AND m.recipient_id = ?)
     ORDER BY m.created_at DESC, m.id DESC LIMIT ?`).all(c.id, coach.id, coach.id, c.id, n).reverse();
   // read-only: never updates read_at
   return { client: { id: c.id, name: c.name }, messages: rows.map((m) => ({ id: m.id,
     from: m.sender_label ? 'assistant' : (m.sender_id === c.id ? 'client' : 'coach'),
     sender_label: m.sender_label || null, body: m.body, created_at: m.created_at, read: !!m.read_at,
-    flags: m.sender_id === c.id ? parseFlags(m.assistant_flags) : [] })) };
+    flags: m.sender_id === c.id ? parseFlags(m.assistant_flags) : [],
+    image: m.image_filename ? { url: imageUrl(m.id), path: imagePath(m.id), content_type: m.image_mime, bytes: m.image_bytes || null } : null })) };
+}
+
+/** Chat photo for the assistant token: only images in a chat between an active client and their coach. */
+function assistantImageFile(messageId) {
+  const m = db.prepare('SELECT id, sender_id, recipient_id, image_filename, image_mime FROM messages WHERE id = ?').get(Number(messageId));
+  if (!m || !m.image_filename) throw notFound('Photo not found');
+  const parties = db.prepare('SELECT id, role, coach_id, status FROM users WHERE id IN (?, ?)').all(m.sender_id, m.recipient_id);
+  const client = parties.find((u) => u.role === 'client');
+  if (!client || (client.status || 'active') !== 'active') throw notFound('Photo not found');
+  const other = parties.find((u) => u.id !== client.id);
+  if (!other || other.role !== 'coach' || client.coach_id !== other.id) throw notFound('Photo not found');
+  const file = media.safeJoin(m.image_filename);
+  if (!fs.existsSync(file)) throw notFound('Photo not found');
+  return { file, mime: m.image_mime };
 }
 
 function draftOut(d) {
@@ -439,6 +464,6 @@ function coachListDirect(user, limit) {
 module.exports = {
   ASSISTANT_LABEL, COMPED_CLIENT_IDS, sha256, syncTokenFromEnv, verifyAssistantToken,
   messageFlags, sign, deliver, notifyClientMessage, messageAlertsFor,
-  listClientsForAssistant, contextForAssistant, messagesForAssistant,
+  listClientsForAssistant, contextForAssistant, messagesForAssistant, assistantImageFile,
   createDraft, listDrafts, sendDirect, coachListDirect, directSendEnabled, coachListDrafts, pendingDraftCount, approveDraft, discardDraft,
 };
