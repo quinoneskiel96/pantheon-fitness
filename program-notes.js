@@ -99,15 +99,35 @@ function sheetOut(s) {
     id: s.id, client_id: s.client_id, program_id: s.program_id, program_name: s.program_name, program_status: s.program_status,
     program_day_id: cur ? cur.id : null, day_order: s.day_order, day_name: cur ? cur.name : s.day_name, day_removed: !cur,
     date: s.date, rows, created_at: s.created_at, updated_at: s.updated_at ?? null,
+    coach_reaction: s.coach_reaction ?? null, coach_comment: s.coach_comment ?? null, coach_feedback_at: s.coach_feedback_at ?? null,
   };
 }
+
+// ---------- Coach reactions and comments on client sheets (2026-12-16) ----------
+// Professor can react (one emoji) and leave a short comment on each of a client's sheets. Clients see them, labeled with
+// the coach's display name. Additive columns; existing sheets are untouched.
+function addSheetColumn(col, def) {
+  if (!db.prepare('PRAGMA table_info(program_day_sheets)').all().some((c) => c.name === col)) db.exec('ALTER TABLE program_day_sheets ADD COLUMN ' + col + ' ' + def);
+}
+addSheetColumn('coach_reaction', 'TEXT');
+addSheetColumn('coach_comment', 'TEXT');
+addSheetColumn('coach_feedback_at', 'TEXT');
+const REACTIONS = ['\u{1F525}', '\u{1F4AA}', '\u{1F451}'];
+const MAX_COMMENT = 300;
+
+function coachNameFor(clientId) {
+  const c = db.prepare('SELECT coach_id FROM users WHERE id = ?').get(clientId);
+  const coach = c && c.coach_id ? db.prepare('SELECT name, display_name FROM users WHERE id = ?').get(c.coach_id) : null;
+  return coach ? (coach.display_name || coach.name) : 'Professor';
+}
+
 const getOut = (id) => sheetOut(db.prepare(SELECT + ' WHERE s.id = ?').get(id));
 
 /** GET /api/clients/:id/program-sheets  (client: own sheets on the active program; coach: all of the client's sheets) */
 function listSheets(user, clientId) {
   const c = S.assertClientAccess(user, clientId);
   const sql = SELECT + ' WHERE s.client_id = ?' + (user.role === 'client' ? " AND p.status = 'active'" : '') + ' ORDER BY s.date DESC, s.id DESC';
-  return { today: serverToday(), max_rows: MAX_ROWS, max_cell: MAX_CELL, sheets: db.prepare(sql).all(c.id).map(sheetOut) };
+  return { today: serverToday(), max_rows: MAX_ROWS, max_cell: MAX_CELL, coach_name: coachNameFor(c.id), reactions: REACTIONS, sheets: db.prepare(sql).all(c.id).map(sheetOut) };
 }
 
 /** PUT /api/program-days/:dayId/sheets  { date?, rows }  creates or replaces the client's sheet for that program day and date. */
@@ -149,6 +169,32 @@ function deleteSheet(user, id) {
   const s = ownSheet(user, id);
   db.prepare('DELETE FROM program_day_sheets WHERE id = ?').run(s.id);
   return { ok: true };
+}
+
+
+/** PUT /api/program-sheets/:sid/feedback  { reaction?, comment? }  coach only. Send null or '' to clear a field. */
+function setSheetFeedback(user, id, b = {}) {
+  if (!user || user.role !== 'coach') throw forbidden();
+  const s = db.prepare('SELECT * FROM program_day_sheets WHERE id = ?').get(Number(id));
+  if (!s) throw notFound('Sheet not found');
+  S.assertClientAccess(user, s.client_id);
+  b = b || {};
+  let reaction = s.coach_reaction ?? null;
+  let comment = s.coach_comment ?? null;
+  if ('reaction' in b) {
+    const x = b.reaction === null || b.reaction === undefined ? '' : String(b.reaction).trim();
+    if (x && !REACTIONS.includes(x)) throw bad('Reaction must be one of: ' + REACTIONS.join(' '));
+    reaction = x || null;
+  }
+  if ('comment' in b) {
+    if (b.comment !== null && b.comment !== undefined && typeof b.comment !== 'string') throw bad('Comment must be text');
+    const c = String(b.comment ?? '').replace(/\r\n?/g, '\n').trim();
+    if (c.length > MAX_COMMENT) throw bad('Comment is too long (max ' + MAX_COMMENT + ' characters)');
+    comment = c || null;
+  }
+  db.prepare("UPDATE program_day_sheets SET coach_reaction = ?, coach_comment = ?, coach_feedback_at = ? WHERE id = ?")
+    .run(reaction, comment, reaction || comment ? new Date().toISOString() : null, s.id);
+  return getOut(s.id);
 }
 
 
@@ -228,4 +274,4 @@ function deleteCoachSheet(user, id) {
   return { ok: true };
 }
 
-module.exports = { listSheets, saveDaySheet, updateSheet, deleteSheet, listCoachSheets, saveCoachSheet, updateCoachSheet, deleteCoachSheet, MAX_ROWS, MAX_CELL };
+module.exports = { listSheets, saveDaySheet, updateSheet, deleteSheet, listCoachSheets, saveCoachSheet, updateCoachSheet, deleteCoachSheet, setSheetFeedback, MAX_ROWS, MAX_CELL };

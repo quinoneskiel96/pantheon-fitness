@@ -524,18 +524,53 @@ function pdsPrefill(d) {
 }
 const pdsSheetsFor = (all, p, d) => all.filter((s) => s.program_id === p.id && s.day_order === d.day_order).sort((a, b) => (a.date < b.date ? 1 : -1));
 
-function pdsRowHtml(r, i, editable) {
+const pdsNorm = (v) => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+/** "Last time" lookup. sheets: newest first. sameDay(sheet) limits the first pass; then any earlier sheet. */
+function pdsLastFor(sheets, date, name, sameDay) {
+  const key = pdsNorm(name);
+  if (!key) return null;
+  const earlier = sheets.filter((s) => s.date < date);
+  const find = (list) => {
+    for (const sh of list) {
+      const hit = (sh.rows || []).find((r) => pdsNorm(r.exercise) === key && String(r.done || '').trim());
+      if (hit) return { done: String(hit.done).trim(), date: sh.date };
+    }
+    return null;
+  };
+  return (sameDay ? find(earlier.filter(sameDay)) : null) || find(earlier);
+}
+function pdsLastHtml(last) {
+  return last ? '<div class="pds-last" title="' + esc(fmtDate(last.date)) + '">Last: ' + esc(last.done) + '</div>' : '';
+}
+function pdsRowHtml(r, i, editable, last) {
   if (!editable) return '<tr><td>' + esc(r.exercise) + '</td><td class="pds-done">' + esc(r.done) + '</td></tr>';
-  return '<tr data-row="' + i + '"><td><textarea class="pds-cell" rows="1" data-k="exercise" maxlength="300" placeholder="Exercise" aria-label="Exercise">' + esc(r.exercise) + '</textarea></td>' +
+  return '<tr data-row="' + i + '"><td><textarea class="pds-cell" rows="1" data-k="exercise" maxlength="300" placeholder="Exercise" aria-label="Exercise">' + esc(r.exercise) + '</textarea>' +
+    '<div class="pds-last-slot" data-last-for="' + i + '">' + pdsLastHtml(last) + '</div></td>' +
     '<td><textarea class="pds-cell" rows="1" data-k="done" maxlength="300" placeholder="' + esc(r.hint || 'What I did') + '" aria-label="What I did">' + esc(r.done) + '</textarea></td>' +
     '<td class="pds-x"><button type="button" class="pds-del" data-delrow="' + i + '" title="Delete row" aria-label="Delete row">\u00d7</button></td></tr>';
 }
-function pdsTableHtml(rows, editable) {
+/** Feedback from the coach shown under a sheet. */
+function pdsFeedbackHtml(sh, coachName) {
+  if (!sh || (!sh.coach_reaction && !sh.coach_comment)) return '';
+  return '<div class="pds-fb"><div class="pds-fb-head">' + (sh.coach_reaction ? '<span class="pds-fb-emoji">' + esc(sh.coach_reaction) + '</span>' : '') +
+    '<b>' + esc(coachName || 'Professor') + '</b></div>' + (sh.coach_comment ? '<div class="pds-fb-text">' + esc(sh.coach_comment) + '</div>' : '') + '</div>';
+}
+function pdsTableHtml(rows, editable, lastFn) {
   return '<div class="pds-wrap"><table class="pds-table' + (editable ? ' editable' : '') + '"><thead><tr><th>Exercise</th><th>What I did</th>' + (editable ? '<th class="pds-x"></th>' : '') + '</tr></thead><tbody>' +
-    (rows.length ? rows.map((r, i) => pdsRowHtml(r, i, editable)).join('') : '<tr><td colspan="3" class="muted small">No rows yet.</td></tr>') + '</tbody></table></div>';
+    (rows.length ? rows.map((r, i) => pdsRowHtml(r, i, editable, lastFn ? lastFn(r) : null)).join('') : '<tr><td colspan="3" class="muted small">No rows yet.</td></tr>') + '</tbody></table></div>';
 }
 
 /** Client: editable sheet under each program day. */
+const pdsChipMark = (x) => (x.coach_reaction || x.coach_comment ? '<span class="pds-chip-fb" title="Professor reacted">' + (x.coach_reaction ? esc(x.coach_reaction) : '\u270e') + '</span>' : '');
+const pdsClientChips = (past, date) => past.map((x) => '<button type="button" class="pds-chip' + (x.date === date ? ' on' : '') + '" data-open="' + esc(x.date) + '">' + esc(fmtDate(x.date)) + pdsChipMark(x) + '</button>').join('');
+/** Rows count as typed when any "What I did" is filled, or the exercise names differ from the untouched prefill. */
+function pdsHasTyped(rows, prefill) {
+  if ((rows || []).some((r) => String(r.done || '').trim())) return true;
+  const a = (rows || []).map((r) => pdsNorm(r.exercise)).filter(Boolean).join('|');
+  const b = (prefill || []).map((r) => pdsNorm(r.exercise)).filter(Boolean).join('|');
+  return a !== b;
+}
+
 function mountClientSheets(el, id, p, data) {
   const today = data.today || nyToday();
   el.querySelectorAll('[data-pds]').forEach((box) => {
@@ -544,6 +579,19 @@ function mountClientSheets(el, id, p, data) {
     const st = { date: today, rows: null, dirty: false, timer: null };
     const sheets = () => pdsSheetsFor(data.sheets, p, d);
     const saved = () => sheets().find((s) => s.date === st.date);
+    const lastFn = (r) => pdsLastFor(data.sheets, st.date, r.exercise, (sh) => sh.program_id === p.id && sh.day_order === d.day_order);
+    // Previous sheet for "Same as last time": the latest earlier sheet for this program day.
+    const prevSheet = () => {
+      const earlier = data.sheets.filter((x) => x.date < st.date && (x.rows || []).some((r) => String(r.exercise || '').trim() || String(r.done || '').trim()))
+        .sort((a, b) => (a.date < b.date ? 1 : -1));
+      return earlier.find((x) => x.program_id === p.id && x.day_order === d.day_order) || null;
+    };
+    const refreshLast = () => {
+      box.querySelectorAll('tbody tr[data-row]').forEach((tr) => {
+        const slot = tr.querySelector('.pds-last-slot');
+        if (slot) slot.innerHTML = pdsLastHtml(lastFn({ exercise: tr.querySelector('[data-k="exercise"]').value }));
+      });
+    };
     const collect = () => {
       const rows = [];
       box.querySelectorAll('tbody tr[data-row]').forEach((tr) => rows.push({
@@ -552,6 +600,7 @@ function mountClientSheets(el, id, p, data) {
       }));
       st.rows = rows;
     };
+    const s0Prefill = () => pdsPrefill(d);
     const setStatus = (txt, cls) => { const s = box.querySelector('.pds-status'); if (s) { s.textContent = txt; s.className = 'pds-status small ' + (cls || 'muted'); } };
     const draw = () => {
       const s = saved();
@@ -560,13 +609,15 @@ function mountClientSheets(el, id, p, data) {
       box.innerHTML = '<div class="pds">' +
         '<div class="pds-head">' + pdsLaurel() + '<b>Workout sheet</b><span class="pds-date-lbl small">' + esc(fmtDate(st.date)) + (st.date === today ? ' \u00b7 today' : '') + '</span>' +
           '<input type="date" class="pds-date" value="' + esc(st.date) + '" max="' + esc(today) + '" aria-label="Sheet date"></div>' +
-        pdsTableHtml(st.rows, true) +
+        pdsTableHtml(st.rows, true, lastFn) +
+        (prevSheet() ? '<div class="pds-same"><button type="button" class="ghost sm" data-same>\u21bb Same as last time</button><span class="small muted">from ' + esc(fmtDate(prevSheet().date)) + '</span></div>' : '') +
+        pdsFeedbackHtml(s, data.coach_name) +
         '<div class="pds-bar"><button type="button" class="ghost sm" data-addrow>+ Add row</button><span style="flex:1"></span>' +
           '<span class="pds-status small muted">' + (st.dirty ? 'Unsaved changes' : s ? 'Saved' : 'Not saved yet') + '</span>' +
           (s ? '<button type="button" class="danger sm" data-delsheet>Delete sheet</button>' : '') +
           '<button type="button" class="sm" data-save>Save sheet</button></div>' +
         '<div class="pds-hist"><div class="pds-hist-head small"><span>Saved sheets</span><span style="flex:1"></span><button type="button" class="ghost sm" data-newsheet>+ New day\u2019s sheet</button></div>' +
-          (past.length ? '<div class="pds-chips">' + past.map((x) => '<button type="button" class="pds-chip' + (x.date === st.date ? ' on' : '') + '" data-open="' + esc(x.date) + '">' + esc(fmtDate(x.date)) + '</button>').join('') + '</div>'
+          (past.length ? '<div class="pds-chips">' + pdsClientChips(past, st.date) + '</div>'
             : '<div class="small muted">No sheets saved for this day yet.</div>') + '</div></div>';
       pdsGrowAll(box);
       bind();
@@ -601,7 +652,7 @@ function mountClientSheets(el, id, p, data) {
       const past = sheets();
       const old = host.querySelector('.pds-chips') || [...host.children].find((c) => c.classList.contains('muted'));
       const tmp = document.createElement('div');
-      tmp.innerHTML = past.length ? '<div class="pds-chips">' + past.map((x) => '<button type="button" class="pds-chip' + (x.date === st.date ? ' on' : '') + '" data-open="' + esc(x.date) + '">' + esc(fmtDate(x.date)) + '</button>').join('') + '</div>'
+      tmp.innerHTML = past.length ? '<div class="pds-chips">' + pdsClientChips(past, st.date) + '</div>'
         : '<div class="small muted">No sheets saved for this day yet.</div>';
       if (old) old.replaceWith(tmp.firstChild); else host.append(tmp.firstChild);
       host.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => goTo(b.dataset.open));
@@ -620,8 +671,18 @@ function mountClientSheets(el, id, p, data) {
       box.querySelectorAll('.pds-cell').forEach((inp) => {
         inp.addEventListener('input', () => { pdsGrow(inp); st.dirty = true; setStatus('Unsaved changes'); clearTimeout(st.timer); st.timer = setTimeout(() => save(true), 1500); });
         inp.addEventListener('focus', () => inp.closest('td').classList.add('sel'));
-        inp.addEventListener('blur', () => inp.closest('td').classList.remove('sel'));
+        inp.addEventListener('blur', () => { inp.closest('td').classList.remove('sel'); if (inp.dataset.k === 'exercise') refreshLast(); });
       });
+      const same = box.querySelector('[data-same]');
+      if (same) same.onclick = () => {
+        const prev = prevSheet(); if (!prev) return;
+        collect();
+        if (pdsHasTyped(st.rows, s0Prefill()) && !confirm('Replace what is on this sheet with your ' + fmtDate(prev.date) + ' sheet?')) return;
+        st.rows = prev.rows.map((r) => ({ exercise: r.exercise, done: r.done }));
+        st.dirty = true;
+        draw();
+        clearTimeout(st.timer); st.timer = setTimeout(() => save(true), 800);
+      };
       box.querySelector('[data-addrow]').onclick = () => { collect(); st.rows.push({ exercise: '', done: '' }); st.dirty = true; draw(); const ins = box.querySelectorAll('tbody tr:last-child input'); if (ins[0]) ins[0].focus(); };
       box.querySelectorAll('[data-delrow]').forEach((b) => b.onclick = () => { collect(); st.rows.splice(+b.dataset.delrow, 1); st.dirty = true; draw(); clearTimeout(st.timer); st.timer = setTimeout(() => save(true), 1500); });
       box.querySelector('[data-save]').onclick = () => save(false);
@@ -667,21 +728,59 @@ function coachSheetsSummaryHtml(programs, data) {
       const list = pdsSheetsFor(data.sheets, p, d);
       return '<div class="css-day"><div class="css-day-head"><span class="type-' + esc(d.type) + '">\u25cf</span> <b>' + esc(d.name) + '</b> <span class="small muted">' + list.length + ' sheet' + (list.length === 1 ? '' : 's') + '</span>' +
         '<span style="flex:1"></span><a href="#" class="small" data-goto-day="' + d.id + '">Go to day \u2193</a></div>' +
-        (list.length ? list.map((s, i) => '<details class="pds-past"' + (i === 0 ? ' open' : '') + '><summary>' + esc(fmtDate(s.date)) + ' <span class="muted small">\u00b7 ' + s.rows.length + ' row' + (s.rows.length === 1 ? '' : 's') + '</span></summary>' + pdsTableHtml(s.rows, false) + '</details>').join('')
+        (list.length ? list.map((s, i) => '<details class="pds-past"' + (i === 0 ? ' open' : '') + '><summary>' + esc(fmtDate(s.date)) + ' <span class="muted small">\u00b7 ' + s.rows.length + ' row' + (s.rows.length === 1 ? '' : 's') + '</span>' + pdsChipMark(s) + '</summary>' + pdsTableHtml(s.rows, false) + pdsCoachFeedbackEditor(s) + '</details>').join('')
           : '<div class="pds-wrap"><table class="pds-table"><thead><tr><th>Exercise</th><th>What I did</th></tr></thead><tbody><tr><td colspan="2" class="muted small">No sheets from the client for this day yet.</td></tr></tbody></table></div>') + '</div>';
     }).join('');
     const orphans = data.sheets.filter((s) => s.program_id === p.id && s.day_removed);
     return '<div class="css-prog"><div class="css-prog-head"><b>' + esc(p.name) + '</b> <span class="pill ' + (p.status === 'active' ? 'ok' : p.status === 'draft' ? 'warn' : '') + '">' + esc(p.status) + '</span></div>' + dayBlocks +
-      (orphans.length ? '<div class="css-day"><div class="css-day-head"><b>Sheets from removed program days</b></div>' + orphans.map((s) => '<details class="pds-past"><summary>' + esc(s.day_name || 'Day ' + s.day_order) + ' \u00b7 ' + esc(fmtDate(s.date)) + '</summary>' + pdsTableHtml(s.rows, false) + '</details>').join('') + '</div>' : '') + '</div>';
+      (orphans.length ? '<div class="css-day"><div class="css-day-head"><b>Sheets from removed program days</b></div>' + orphans.map((s) => '<details class="pds-past"><summary>' + esc(s.day_name || 'Day ' + s.day_order) + ' \u00b7 ' + esc(fmtDate(s.date)) + '</summary>' + pdsTableHtml(s.rows, false) + pdsCoachFeedbackEditor(s) + '</details>').join('') + '</div>' : '') + '</div>';
   }).join('');
   return '<div class="card section css-card" id="clientSheets"><div class="pds-head css-title">' + pdsLaurel() + '<b>Workout sheets</b><span class="small pds-date-lbl">' + total + ' saved</span></div>' +
     '<p class="small muted css-sub">What the client logged in My Program: one Exercise | What I did sheet per program day, per date. Newest first.</p>' +
     (programs.length ? blocks : '<div class="small muted">No programs yet.</div>') + '</div>';
 }
+/** Coach: reaction buttons + short comment for one client sheet. */
+const PDS_REACTIONS = ['\u{1F525}', '\u{1F4AA}', '\u{1F451}'];
+function pdsCoachFeedbackEditor(sh) {
+  const has = !!(sh.coach_reaction || sh.coach_comment);
+  return '<div class="pds-cfb" data-cfb="' + sh.id + '"><div class="pds-cfb-row"><span class="small muted">React:</span>' +
+    PDS_REACTIONS.map((e) => '<button type="button" class="pds-react' + (sh.coach_reaction === e ? ' on' : '') + '" data-react="' + e + '" aria-label="React ' + e + '" aria-pressed="' + (sh.coach_reaction === e) + '">' + e + '</button>').join('') +
+    '<span style="flex:1"></span><span class="small pds-cfb-status muted"></span></div>' +
+    '<div class="pds-cfb-row"><input class="pds-cfb-input" maxlength="300" placeholder="Short comment for the client" value="' + esc(sh.coach_comment || '') + '" aria-label="Comment for the client">' +
+    '<button type="button" class="sm" data-cfb-save>Save</button>' + (has ? '<button type="button" class="ghost sm" data-cfb-clear>Remove</button>' : '') + '</div></div>';
+}
+function bindCoachFeedback(root, data, redraw) {
+  root.querySelectorAll('[data-cfb]').forEach((box) => {
+    const id = +box.dataset.cfb;
+    const sh = data.sheets.find((x) => x.id === id);
+    if (!sh) return;
+    const status = (t) => { const e = box.querySelector('.pds-cfb-status'); if (e) e.textContent = t; };
+    const send = async (body, msg) => {
+      status('Saving\u2026');
+      try {
+        const out = await api('/program-sheets/' + id + '/feedback', { method: 'PUT', body });
+        const i = data.sheets.findIndex((x) => x.id === id);
+        if (i >= 0) data.sheets[i] = out;
+        redraw();
+        toast(msg);
+      } catch (e) { status(''); toast(e.message, true); }
+    };
+    box.querySelectorAll('[data-react]').forEach((b) => b.onclick = () => {
+      const e = b.dataset.react;
+      send({ reaction: sh.coach_reaction === e ? null : e }, sh.coach_reaction === e ? 'Reaction removed' : 'Reaction saved');
+    });
+    box.querySelector('[data-cfb-save]').onclick = () => send({ comment: box.querySelector('.pds-cfb-input').value }, 'Comment saved');
+    const clr = box.querySelector('[data-cfb-clear]');
+    if (clr) clr.onclick = () => { if (confirm('Remove your reaction and comment from this sheet?')) send({ reaction: null, comment: null }, 'Removed'); };
+  });
+}
+
 function mountCoachSheetsSummary(el, programs, data) {
+  const redraw = () => { const c = el.querySelector('#clientSheets'); if (c) c.remove(); mountCoachSheetsSummary(el, programs, data); };
   const host = document.createElement('div');
   host.innerHTML = coachSheetsSummaryHtml(programs, data);
   el.prepend(host.firstChild);
+  bindCoachFeedback(el.querySelector('#clientSheets'), data, redraw);
   el.querySelectorAll('[data-goto-day]').forEach((a) => a.onclick = (e) => {
     e.preventDefault();
     const t = el.querySelector('[data-pds="' + a.dataset.gotoDay + '"]');
@@ -696,6 +795,15 @@ async function coachTrainingLog(el) {
   const st = { date: today, rows: null, dirty: false, timer: null, title: null };
   const saved = () => data.sheets.find((s) => s.date === st.date);
   const box = () => el.querySelector('#ctlBox');
+  const lastFn = (r) => pdsLastFor(data.sheets, st.date, r.exercise, null);
+  const prevSheet = () => data.sheets.filter((x) => x.date < st.date && (x.rows || []).some((r) => String(r.exercise || '').trim() || String(r.done || '').trim()))
+    .sort((a, b) => (a.date < b.date ? 1 : -1))[0] || null;
+  const refreshLast = () => {
+    box().querySelectorAll('tbody tr[data-row]').forEach((tr) => {
+      const slot = tr.querySelector('.pds-last-slot');
+      if (slot) slot.innerHTML = pdsLastHtml(lastFn({ exercise: tr.querySelector('[data-k="exercise"]').value }));
+    });
+  };
   const collect = () => {
     const rows = [];
     box().querySelectorAll('tbody tr[data-row]').forEach((tr) => rows.push({ exercise: tr.querySelector('[data-k="exercise"]').value, done: tr.querySelector('[data-k="done"]').value }));
@@ -713,7 +821,8 @@ async function coachTrainingLog(el) {
       '<div class="pds-head">' + pdsLaurel() + '<b>Workout sheet</b><span class="pds-date-lbl small">' + esc(fmtDate(st.date)) + (st.date === today ? ' \u00b7 today' : '') + '</span>' +
         '<input type="date" class="pds-date" value="' + esc(st.date) + '" max="' + esc(today) + '" aria-label="Sheet date"></div>' +
       '<div class="ctl-title-row"><input class="ctl-title" maxlength="80" placeholder="Label (optional), e.g. Day 25" value="' + esc(st.title || '') + '" aria-label="Sheet label"></div>' +
-      pdsTableHtml(st.rows, true) +
+      pdsTableHtml(st.rows, true, lastFn) +
+      (prevSheet() ? '<div class="pds-same"><button type="button" class="ghost sm" data-same>\u21bb Same as last time</button><span class="small muted">from ' + esc(fmtDate(prevSheet().date)) + '</span></div>' : '') +
       '<div class="pds-bar"><button type="button" class="ghost sm" data-addrow>+ Add row</button><span style="flex:1"></span>' +
         '<span class="pds-status small muted">' + (st.dirty ? 'Unsaved changes' : s ? 'Saved' : 'Not saved yet') + '</span>' +
         (s ? '<button type="button" class="danger sm" data-delsheet>Delete sheet</button>' : '') +
@@ -767,10 +876,20 @@ async function coachTrainingLog(el) {
     box().querySelectorAll('.pds-cell').forEach((inp) => {
       inp.addEventListener('input', () => { pdsGrow(inp); st.dirty = true; setStatus('Unsaved changes'); clearTimeout(st.timer); st.timer = setTimeout(() => save(true), 1500); });
       inp.addEventListener('focus', () => inp.closest('td').classList.add('sel'));
-      inp.addEventListener('blur', () => inp.closest('td').classList.remove('sel'));
+      inp.addEventListener('blur', () => { inp.closest('td').classList.remove('sel'); if (inp.dataset.k === 'exercise') refreshLast(); });
     });
     const ti = box().querySelector('.ctl-title');
     ti.addEventListener('input', () => { st.dirty = true; setStatus('Unsaved changes'); clearTimeout(st.timer); st.timer = setTimeout(() => save(true), 1500); });
+    const same = box().querySelector('[data-same]');
+    if (same) same.onclick = () => {
+      const prev = prevSheet(); if (!prev) return;
+      collect();
+      if (pdsHasTyped(st.rows, []) && !confirm('Replace what is on this sheet with your ' + fmtDate(prev.date) + ' sheet?')) return;
+      st.rows = prev.rows.map((r) => ({ exercise: r.exercise, done: r.done }));
+      st.dirty = true;
+      draw();
+      clearTimeout(st.timer); st.timer = setTimeout(() => save(true), 800);
+    };
     box().querySelector('[data-addrow]').onclick = () => { collect(); st.rows.push({ exercise: '', done: '' }); st.dirty = true; draw(); const ins = box().querySelectorAll('tbody tr:last-child textarea'); if (ins[0]) ins[0].focus(); };
     box().querySelectorAll('[data-delrow]').forEach((b) => b.onclick = () => { collect(); st.rows.splice(+b.dataset.delrow, 1); st.dirty = true; draw(); clearTimeout(st.timer); st.timer = setTimeout(() => save(true), 1500); });
     box().querySelector('[data-save]').onclick = () => save(false);

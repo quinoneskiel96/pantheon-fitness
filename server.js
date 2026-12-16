@@ -187,6 +187,8 @@ api.get('/clients/:id/program-sheets', auth, wrap((req) => PN.listSheets(req.use
 api.put('/program-days/:dayId/sheets', auth, wrap((req) => PN.saveDaySheet(req.user, req.params.dayId, req.body || {})));
 api.put('/program-sheets/:sid', auth, wrap((req) => PN.updateSheet(req.user, req.params.sid, req.body || {})));
 api.delete('/program-sheets/:sid', auth, wrap((req) => PN.deleteSheet(req.user, req.params.sid)));
+// Coach reaction/comment on a client's sheet (coach only; clients can only read them).
+api.put('/program-sheets/:sid/feedback', auth, wrap((req) => PN.setSheetFeedback(req.user, req.params.sid, req.body || {})));
 
 // Coach "My Training Log": the coach's own workout sheets, one per date. Coach only.
 api.get('/coach/training-sheets', auth, wrap((req) => PN.listCoachSheets(req.user)));

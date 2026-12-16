@@ -445,3 +445,19 @@ body.client-fab .apollo-fab { bottom: calc(12px + env(safe-area-inset-bottom)); 
 .css-day .pds-past { margin-left: 0; margin-right: 0; }
 .ctl-title-row { padding: 8px 10px 4px; }
 .ctl-title { font-size: 16px; padding: 7px 10px; background: #0b0a09; border-color: #3a3320; }
+
+/* Workout sheets: last-time hints, same as last time, coach reactions/comments (2026-12-16) */
+.pds-last-slot:empty { display: none; }
+.pds-last { padding: 0 10px 6px; font-size: .74rem; color: #8d8674; font-style: italic; line-height: 1.25; overflow-wrap: anywhere; }
+.pds-same { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px 0; }
+.pds-same button { border-color: var(--gold); }
+.pds-fb { margin: 8px 10px 0; padding: 8px 10px; border: 1px solid var(--gold); border-radius: 8px; background: linear-gradient(90deg, rgba(212,175,55,.16), rgba(212,175,55,.05)); }
+.pds-fb-head { display: flex; align-items: center; gap: 6px; color: var(--gold-2); font-size: .85rem; }
+.pds-fb-emoji { font-size: 1.15rem; line-height: 1; }
+.pds-fb-text { margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); font-size: .9rem; }
+.pds-chip-fb { margin-left: 5px; font-size: .85rem; }
+.pds-cfb { margin: 6px 0 4px; padding: 6px 8px; border: 1px dashed var(--gold-dim); border-radius: 8px; }
+.pds-cfb-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 3px 0; }
+.pds-react { background: transparent; border: 1px solid var(--gold-dim); border-radius: 8px; padding: 3px 9px; font-size: 1.1rem; line-height: 1.3; }
+.pds-react.on { background: linear-gradient(180deg, #e0bd4b, #b9952a); border-color: var(--gold-2); }
+.pds-cfb-input { flex: 1 1 160px; width: auto; min-width: 0; font-size: 16px; padding: 6px 9px; }
