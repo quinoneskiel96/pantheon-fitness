@@ -151,4 +151,81 @@ function deleteSheet(user, id) {
   return { ok: true };
 }
 
-module.exports = { listSheets, saveDaySheet, updateSheet, deleteSheet, MAX_ROWS, MAX_CELL };
+
+// ---------- Coach "My Training Log" (2026-12-16) ----------
+// The coach keeps his own workout sheets (same two-column Exercise | What I did table), one sheet per date, stored for
+// the coach user. Clients cannot read or write these.
+db.exec(`
+CREATE TABLE IF NOT EXISTS coach_training_sheets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  coach_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  date TEXT NOT NULL,
+  title TEXT,
+  rows TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT,
+  UNIQUE (coach_id, date)
+);
+`);
+function requireCoachUser(user) { if (!user || user.role !== 'coach') throw forbidden(); }
+function coachTitle(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== 'string' && typeof v !== 'number') throw bad('Title must be text');
+  const t = String(v).trim();
+  if (t.length > 80) throw bad('Title is too long (max 80 characters)');
+  return t || null;
+}
+function coachOut(s) {
+  let rows = [];
+  try { rows = JSON.parse(s.rows) || []; } catch { rows = []; }
+  return { id: s.id, date: s.date, title: s.title ?? null, rows, created_at: s.created_at, updated_at: s.updated_at ?? null };
+}
+function ownCoachSheet(user, id) {
+  requireCoachUser(user);
+  const s = db.prepare('SELECT * FROM coach_training_sheets WHERE id = ?').get(Number(id));
+  if (!s || s.coach_id !== user.id) throw notFound('Sheet not found');
+  return s;
+}
+/** GET /api/coach/training-sheets */
+function listCoachSheets(user) {
+  requireCoachUser(user);
+  return { today: serverToday(), max_rows: MAX_ROWS, max_cell: MAX_CELL, sheets: db.prepare('SELECT * FROM coach_training_sheets WHERE coach_id = ? ORDER BY date DESC, id DESC').all(user.id).map(coachOut) };
+}
+/** PUT /api/coach/training-sheets  { date?, title?, rows }  creates or replaces the coach's sheet for that date. */
+function saveCoachSheet(user, b = {}) {
+  requireCoachUser(user);
+  b = b || {};
+  const date = sheetDate(b.date, serverToday());
+  const rows = JSON.stringify(sheetRows(b.rows === undefined ? [] : b.rows));
+  const existing = db.prepare('SELECT * FROM coach_training_sheets WHERE coach_id = ? AND date = ?').get(user.id, date);
+  let id;
+  if (existing) {
+    id = existing.id;
+    const title = 'title' in b ? coachTitle(b.title) : existing.title;
+    db.prepare("UPDATE coach_training_sheets SET rows = ?, title = ?, updated_at = datetime('now') WHERE id = ?").run(rows, title, id);
+  } else {
+    id = Number(db.prepare('INSERT INTO coach_training_sheets (coach_id, date, title, rows) VALUES (?, ?, ?, ?)').run(user.id, date, coachTitle(b.title), rows).lastInsertRowid);
+  }
+  return { sheet: coachOut(db.prepare('SELECT * FROM coach_training_sheets WHERE id = ?').get(id)), created: !existing };
+}
+/** PUT /api/coach/training-sheets/:sid  { rows?, title?, date? } */
+function updateCoachSheet(user, id, b = {}) {
+  const s = ownCoachSheet(user, id);
+  b = b || {};
+  const rows = 'rows' in b ? JSON.stringify(sheetRows(b.rows)) : s.rows;
+  const title = 'title' in b ? coachTitle(b.title) : s.title;
+  const date = 'date' in b ? sheetDate(b.date, s.date) : s.date;
+  if (date !== s.date && db.prepare('SELECT id FROM coach_training_sheets WHERE coach_id = ? AND date = ? AND id <> ?').get(user.id, date, s.id)) {
+    throw new HttpError(409, 'There is already a sheet on that date');
+  }
+  db.prepare("UPDATE coach_training_sheets SET rows = ?, title = ?, date = ?, updated_at = datetime('now') WHERE id = ?").run(rows, title, date, s.id);
+  return coachOut(db.prepare('SELECT * FROM coach_training_sheets WHERE id = ?').get(s.id));
+}
+/** DELETE /api/coach/training-sheets/:sid */
+function deleteCoachSheet(user, id) {
+  const s = ownCoachSheet(user, id);
+  db.prepare('DELETE FROM coach_training_sheets WHERE id = ?').run(s.id);
+  return { ok: true };
+}
+
+module.exports = { listSheets, saveDaySheet, updateSheet, deleteSheet, listCoachSheets, saveCoachSheet, updateCoachSheet, deleteCoachSheet, MAX_ROWS, MAX_CELL };

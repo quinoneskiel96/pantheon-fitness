@@ -432,3 +432,16 @@ body.client-fab .apollo-fab { bottom: calc(12px + env(safe-area-inset-bottom)); 
   .pds-table { font-size: .86rem; }
   .pds-bar button { flex: 0 0 auto; }
 }
+
+/* Coach: client workout sheets summary + My Training Log (2026-12-16) */
+.css-card { padding: 0 0 12px; border-color: var(--gold-dim); overflow: hidden; }
+.css-card .css-title { border-bottom: 1px solid var(--gold-dim); }
+.css-card .css-title b { font-size: 1.1rem; }
+.css-sub { margin: 8px 12px 4px; }
+.css-prog { margin: 10px 12px 0; }
+.css-prog-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--gold-2); font-family: Georgia, serif; margin-bottom: 4px; }
+.css-day { margin: 8px 0 12px; }
+.css-day-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; color: var(--gold-2); }
+.css-day .pds-past { margin-left: 0; margin-right: 0; }
+.ctl-title-row { padding: 8px 10px 4px; }
+.ctl-title { font-size: 16px; padding: 7px 10px; background: #0b0a09; border-color: #3a3320; }

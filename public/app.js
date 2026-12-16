@@ -658,6 +658,131 @@ function mountCoachSheets(el, p, data) {
   }
 }
 
+
+// ---------- Coach: client workout sheets summary at the top of the Program tab (2026-12-16) ----------
+function coachSheetsSummaryHtml(programs, data) {
+  const total = data.sheets.length;
+  const blocks = programs.map((p) => {
+    const dayBlocks = p.days.map((d) => {
+      const list = pdsSheetsFor(data.sheets, p, d);
+      return '<div class="css-day"><div class="css-day-head"><span class="type-' + esc(d.type) + '">\u25cf</span> <b>' + esc(d.name) + '</b> <span class="small muted">' + list.length + ' sheet' + (list.length === 1 ? '' : 's') + '</span>' +
+        '<span style="flex:1"></span><a href="#" class="small" data-goto-day="' + d.id + '">Go to day \u2193</a></div>' +
+        (list.length ? list.map((s, i) => '<details class="pds-past"' + (i === 0 ? ' open' : '') + '><summary>' + esc(fmtDate(s.date)) + ' <span class="muted small">\u00b7 ' + s.rows.length + ' row' + (s.rows.length === 1 ? '' : 's') + '</span></summary>' + pdsTableHtml(s.rows, false) + '</details>').join('')
+          : '<div class="pds-wrap"><table class="pds-table"><thead><tr><th>Exercise</th><th>What I did</th></tr></thead><tbody><tr><td colspan="2" class="muted small">No sheets from the client for this day yet.</td></tr></tbody></table></div>') + '</div>';
+    }).join('');
+    const orphans = data.sheets.filter((s) => s.program_id === p.id && s.day_removed);
+    return '<div class="css-prog"><div class="css-prog-head"><b>' + esc(p.name) + '</b> <span class="pill ' + (p.status === 'active' ? 'ok' : p.status === 'draft' ? 'warn' : '') + '">' + esc(p.status) + '</span></div>' + dayBlocks +
+      (orphans.length ? '<div class="css-day"><div class="css-day-head"><b>Sheets from removed program days</b></div>' + orphans.map((s) => '<details class="pds-past"><summary>' + esc(s.day_name || 'Day ' + s.day_order) + ' \u00b7 ' + esc(fmtDate(s.date)) + '</summary>' + pdsTableHtml(s.rows, false) + '</details>').join('') + '</div>' : '') + '</div>';
+  }).join('');
+  return '<div class="card section css-card" id="clientSheets"><div class="pds-head css-title">' + pdsLaurel() + '<b>Workout sheets</b><span class="small pds-date-lbl">' + total + ' saved</span></div>' +
+    '<p class="small muted css-sub">What the client logged in My Program: one Exercise | What I did sheet per program day, per date. Newest first.</p>' +
+    (programs.length ? blocks : '<div class="small muted">No programs yet.</div>') + '</div>';
+}
+function mountCoachSheetsSummary(el, programs, data) {
+  const host = document.createElement('div');
+  host.innerHTML = coachSheetsSummaryHtml(programs, data);
+  el.prepend(host.firstChild);
+  el.querySelectorAll('[data-goto-day]').forEach((a) => a.onclick = (e) => {
+    e.preventDefault();
+    const t = el.querySelector('[data-pds="' + a.dataset.gotoDay + '"]');
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
+// ---------- Coach: My Training Log (2026-12-16) ----------
+async function coachTrainingLog(el) {
+  const data = await api('/coach/training-sheets');
+  const today = data.today || nyToday();
+  const st = { date: today, rows: null, dirty: false, timer: null, title: null };
+  const saved = () => data.sheets.find((s) => s.date === st.date);
+  const box = () => el.querySelector('#ctlBox');
+  const collect = () => {
+    const rows = [];
+    box().querySelectorAll('tbody tr[data-row]').forEach((tr) => rows.push({ exercise: tr.querySelector('[data-k="exercise"]').value, done: tr.querySelector('[data-k="done"]').value }));
+    st.rows = rows;
+    const t = box().querySelector('.ctl-title'); if (t) st.title = t.value;
+  };
+  const setStatus = (txt, cls) => { const s = el.querySelector('.pds-status'); if (s) { s.textContent = txt; s.className = 'pds-status small ' + (cls || 'muted'); } };
+  const chipsHtml = () => data.sheets.length ? '<div class="pds-chips">' + data.sheets.map((x) => '<button type="button" class="pds-chip' + (x.date === st.date ? ' on' : '') + '" data-open="' + esc(x.date) + '">' + esc(fmtDate(x.date)) + (x.title ? ' \u00b7 ' + esc(x.title) : '') + '</button>').join('') + '</div>'
+    : '<div class="small muted">No sheets saved yet.</div>';
+  const draw = () => {
+    const s = saved();
+    if (!st.dirty || !st.rows) { st.rows = s ? s.rows.map((r) => ({ ...r })) : [{ exercise: '', done: '' }, { exercise: '', done: '' }, { exercise: '', done: '' }]; st.title = s ? (s.title || '') : ''; }
+    if (!st.rows.length) st.rows = [{ exercise: '', done: '' }];
+    box().innerHTML = '<div class="pds">' +
+      '<div class="pds-head">' + pdsLaurel() + '<b>Workout sheet</b><span class="pds-date-lbl small">' + esc(fmtDate(st.date)) + (st.date === today ? ' \u00b7 today' : '') + '</span>' +
+        '<input type="date" class="pds-date" value="' + esc(st.date) + '" max="' + esc(today) + '" aria-label="Sheet date"></div>' +
+      '<div class="ctl-title-row"><input class="ctl-title" maxlength="80" placeholder="Label (optional), e.g. Day 25" value="' + esc(st.title || '') + '" aria-label="Sheet label"></div>' +
+      pdsTableHtml(st.rows, true) +
+      '<div class="pds-bar"><button type="button" class="ghost sm" data-addrow>+ Add row</button><span style="flex:1"></span>' +
+        '<span class="pds-status small muted">' + (st.dirty ? 'Unsaved changes' : s ? 'Saved' : 'Not saved yet') + '</span>' +
+        (s ? '<button type="button" class="danger sm" data-delsheet>Delete sheet</button>' : '') +
+        '<button type="button" class="sm" data-save>Save sheet</button></div>' +
+      '<div class="pds-hist"><div class="pds-hist-head small"><span>Saved sheets</span><span style="flex:1"></span><button type="button" class="ghost sm" data-newsheet>+ New day\u2019s sheet</button></div>' + chipsHtml() + '</div></div>';
+    pdsGrowAll(box());
+    bind();
+  };
+  const refreshChips = () => {
+    const host = box().querySelector('.pds-hist'); if (!host) return;
+    const old = host.querySelector('.pds-chips') || [...host.children].find((c) => c.classList.contains('muted'));
+    const tmp = document.createElement('div'); tmp.innerHTML = chipsHtml();
+    if (old) old.replaceWith(tmp.firstChild); else host.append(tmp.firstChild);
+    host.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => goTo(b.dataset.open));
+  };
+  const save = async (quiet) => {
+    clearTimeout(st.timer);
+    collect();
+    setStatus('Saving\u2026');
+    try {
+      const r = await api('/coach/training-sheets', { method: 'PUT', body: { date: st.date, title: st.title || '', rows: st.rows } });
+      const i = data.sheets.findIndex((x) => x.id === r.sheet.id);
+      if (i >= 0) data.sheets[i] = r.sheet; else data.sheets.push(r.sheet);
+      data.sheets.sort((a, b) => (a.date < b.date ? 1 : -1));
+      st.dirty = false;
+      if (!quiet) toast('Training log saved');
+      if (quiet) {
+        const del = box().querySelector('[data-delsheet]');
+        const bar = box().querySelector('.pds-bar');
+        if (!del && bar) { const b = document.createElement('button'); b.type = 'button'; b.className = 'danger sm'; b.dataset.delsheet = ''; b.textContent = 'Delete sheet'; bar.insertBefore(b, box().querySelector('[data-save]')); bindDelete(b); }
+        refreshChips();
+      } else draw();
+      setStatus('Saved \u2713', 'gold');
+    } catch (e) { setStatus('Not saved: ' + e.message, 'pds-err'); if (!quiet) toast(e.message, true); }
+  };
+  const goTo = async (date) => {
+    if (st.dirty) await save(true);
+    st.date = date; st.rows = null; st.dirty = false; draw();
+  };
+  function bindDelete(b) {
+    b.onclick = run(async () => {
+      const s = saved(); if (!s) return;
+      if (!confirm('Delete the sheet for ' + fmtDate(st.date) + '?')) return;
+      clearTimeout(st.timer);
+      await api('/coach/training-sheets/' + s.id, { method: 'DELETE' });
+      data.sheets = data.sheets.filter((x) => x.id !== s.id);
+      st.rows = null; st.dirty = false; draw(); toast('Sheet deleted');
+    });
+  }
+  function bind() {
+    box().querySelectorAll('.pds-cell').forEach((inp) => {
+      inp.addEventListener('input', () => { pdsGrow(inp); st.dirty = true; setStatus('Unsaved changes'); clearTimeout(st.timer); st.timer = setTimeout(() => save(true), 1500); });
+      inp.addEventListener('focus', () => inp.closest('td').classList.add('sel'));
+      inp.addEventListener('blur', () => inp.closest('td').classList.remove('sel'));
+    });
+    const ti = box().querySelector('.ctl-title');
+    ti.addEventListener('input', () => { st.dirty = true; setStatus('Unsaved changes'); clearTimeout(st.timer); st.timer = setTimeout(() => save(true), 1500); });
+    box().querySelector('[data-addrow]').onclick = () => { collect(); st.rows.push({ exercise: '', done: '' }); st.dirty = true; draw(); const ins = box().querySelectorAll('tbody tr:last-child textarea'); if (ins[0]) ins[0].focus(); };
+    box().querySelectorAll('[data-delrow]').forEach((b) => b.onclick = () => { collect(); st.rows.splice(+b.dataset.delrow, 1); st.dirty = true; draw(); clearTimeout(st.timer); st.timer = setTimeout(() => save(true), 1500); });
+    box().querySelector('[data-save]').onclick = () => save(false);
+    const del = box().querySelector('[data-delsheet]'); if (del) bindDelete(del);
+    box().querySelector('.pds-date').onchange = (e) => { const v = e.target.value; if (v) goTo(v); };
+    box().querySelector('[data-newsheet]').onclick = () => { const inp = box().querySelector('.pds-date'); try { if (inp.showPicker) inp.showPicker(); else inp.focus(); } catch { inp.focus(); } };
+    box().querySelectorAll('[data-open]').forEach((b) => b.onclick = () => goTo(b.dataset.open));
+  }
+  el.innerHTML = '<h1>My Training Log</h1><p class="muted">Your own workout sheets, one per date. Only you can see this log.</p><div id="ctlBox"></div>';
+  draw();
+}
+
 // ---------- Program ----------
 function programView(p, dayExtra) {
   return `<div class="row spread"><div><h2 style="margin:0">${esc(p.name)}</h2><div class="small muted">${p.start_date ? 'Started ' + fmtDate(p.start_date) : ''}</div></div>
@@ -686,6 +811,7 @@ async function viewProgram(el, id, isCoach) {
       ${p.status !== 'active' ? `<button class="sm ghost" data-pact="${p.id}">Activate</button>` : `<button class="sm ghost" data-parch="${p.id}">Archive</button>`}
       <button class="sm danger" data-pdel="${p.id}">Delete</button></div></div>`).join('') : '<div class="empty">No programs yet.</div>'}`;
   if (coachSheets) programs.forEach((p) => { const card = el.querySelector('[data-prog="' + p.id + '"]'); if (card) mountCoachSheets(card, p, coachSheets); });
+  if (coachSheets) mountCoachSheetsSummary(el, programs, coachSheets);
   const refresh = () => viewProgram(el, id, true);
   el.querySelector('#applyTpl').onclick = () => starterProgramPicker(el, id, refresh);
   el.querySelector('#newProg').onclick = () => programEditor(el, id, { name: '', description: '', status: 'draft', days: [{ name: 'Day 1', type: 'lift', exercises: [{}] }] }, refresh);
@@ -1620,13 +1746,17 @@ async function renderCoach(parts) {
     <a href="#/checkins" class="${section === 'checkins' ? 'active' : ''}">Check-ins${me.unreviewed_checkins ? `<span class="badge">${me.unreviewed_checkins}</span>` : ''}</a>
     <a href="#/form-checks" class="${section === 'form-checks' ? 'active' : ''}">Form checks${me.unreviewed_form_checks ? `<span class="badge">${me.unreviewed_form_checks}</span>` : ''}</a>
     <a href="#/apollo-drafts" class="${section === 'apollo-drafts' ? 'active' : ''}">Apollo drafts${me.apollo_drafts ? `<span class="badge" title="Apollo replies waiting for your approval">${me.apollo_drafts}</span>` : ''}</a>
-    <a href="#/inbox" class="${section === 'inbox' ? 'active' : ''}">Inbox${me.unread ? `<span class="badge">${me.unread}</span>` : ''}</a>`;
+    <a href="#/inbox" class="${section === 'inbox' ? 'active' : ''}">Inbox${me.unread ? `<span class="badge">${me.unread}</span>` : ''}</a>
+    <a href="#/training-log" class="${section === 'training-log' ? 'active' : ''}">My Training Log</a>`;
   state.features = me.features || {};
   const navFF = state.features.form_tracker ? `<a href="#/form-forge" class="${section === 'form-forge' ? 'active' : ''}">Form Forge <span class="pill gold">beta</span></a>` : '';
   const main = shell(nav + navFF, SPIN);
+  // Keep the current section visible in the horizontally scrolling coach menu (e.g. My Training Log on a phone).
+  const an = document.querySelector('.nav a.active'); if (an && an.scrollIntoView) an.scrollIntoView({ block: 'nearest', inline: 'center' });
   if (section === 'form-forge' && state.features.form_tracker) return coachFormForge(main);
   if (section === 'client' && parts[1]) return coachClient(main, Number(parts[1]), parts[2] || 'overview');
   if (section === 'inbox') return coachInbox(main);
+  if (section === 'training-log') return coachTrainingLog(main);
   if (section === 'apollo-drafts') return coachApolloDrafts(main);
   if (section === 'members') return coachMembers(main);
   if (section === 'checkins') return coachCheckinQueue(main, parts[1]);
@@ -1683,6 +1813,8 @@ async function coachClient(el, id, tab) {
     ${colonnade(12)}<div class="tabs">${COACH_TABS.map(([k, l]) => `<a href="#/client/${id}/${k}" class="${k === tab ? 'active' : ''}">${l}${k === 'messages' && o.unread ? ` <span class="badge">${o.unread}</span>` : ''}</a>`).join('')}</div>
     <div id="alerts"></div><div id="tab"></div>`;
   const t = el.querySelector('#tab');
+  // Keep the current tab visible in the horizontally scrolling tab strip (e.g. Program on a phone).
+  const at = el.querySelector('.tabs a.active'); if (at && at.scrollIntoView) at.scrollIntoView({ block: 'nearest', inline: 'center' });
   coachAlertBanner(el.querySelector('#alerts'), id);
   const views = { overview: coachOverview, profile: viewProfile, progress: viewProgress, program: viewProgram, nutrition: viewNutrition,
     checkins: viewCheckins, 'form-checks': viewFormChecks, journal: viewJournal, messages: viewMessages, habits: coachHabits, daily: coachDailyWeek,

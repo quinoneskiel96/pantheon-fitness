@@ -188,6 +188,12 @@ api.put('/program-days/:dayId/sheets', auth, wrap((req) => PN.saveDaySheet(req.u
 api.put('/program-sheets/:sid', auth, wrap((req) => PN.updateSheet(req.user, req.params.sid, req.body || {})));
 api.delete('/program-sheets/:sid', auth, wrap((req) => PN.deleteSheet(req.user, req.params.sid)));
 
+// Coach "My Training Log": the coach's own workout sheets, one per date. Coach only.
+api.get('/coach/training-sheets', auth, wrap((req) => PN.listCoachSheets(req.user)));
+api.put('/coach/training-sheets', auth, wrap((req) => PN.saveCoachSheet(req.user, req.body || {})));
+api.put('/coach/training-sheets/:sid', auth, wrap((req) => PN.updateCoachSheet(req.user, req.params.sid, req.body || {})));
+api.delete('/coach/training-sheets/:sid', auth, wrap((req) => PN.deleteCoachSheet(req.user, req.params.sid)));
+
 api.get('/clients/:id/nutrition', auth, wrap((req) => S.nutritionDay(req.user, req.params.id, req.query.date)));
 api.get('/clients/:id/nutrition/history', auth, wrap((req) => S.nutritionHistory(req.user, req.params.id, 14)));
 api.put('/clients/:id/nutrition/targets', auth, wrap((req) => S.setTargets(req.user, req.params.id, req.body)));
