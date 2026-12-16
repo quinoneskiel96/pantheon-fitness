@@ -389,3 +389,46 @@ body.client-fab .apollo-fab { bottom: calc(12px + env(safe-area-inset-bottom)); 
   .food-actions button { margin-left: 2px; padding: 4px 6px; min-width: 28px; }
   .food-edit { grid-template-columns: 1fr 1fr; }
 }
+
+/* Program-day workout sheets (2026-12-16): notes-app style two-column table with Pantheon black and gold */
+.pds { margin-top: 12px; border: 1px solid var(--gold-dim); border-radius: 10px; background: #0f0e0c; overflow: hidden; }
+.pds-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: linear-gradient(90deg, rgba(212,175,55,.22), rgba(212,175,55,.05)); border-bottom: 1px solid var(--gold-dim); }
+.pds-head b { font-family: Georgia, serif; color: var(--gold-2); letter-spacing: .06em; font-size: .95rem; }
+.pds-laurel { width: 22px; height: 22px; color: var(--gold); flex: none; }
+.pds-date-lbl { margin-left: auto; color: var(--gold); white-space: nowrap; }
+.pds-date { width: auto; padding: 3px 6px; font-size: .8rem; background: #0b0a09; border-color: var(--gold-dim); color-scheme: dark; }
+.pds-wrap { overflow-x: auto; }
+.pds-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.pds-table th, .pds-table td { border: 1px solid #3a3320; padding: 0; text-align: left; vertical-align: middle; }
+.pds-table th { background: linear-gradient(180deg, #e0bd4b, #b9952a); color: #141210; font-weight: 700; padding: 6px 10px; border-color: #8a7426; letter-spacing: .03em; }
+.pds-table td { padding: 7px 10px; }
+.pds-table.editable td { padding: 0; }
+.pds-table th:first-child, .pds-table td:first-child { width: 44%; }
+.pds-table td:first-child, .pds-table td:first-child input { color: var(--gold-2); font-weight: 600; }
+.pds-table .pds-done { white-space: pre-wrap; }
+.pds-cell { display: block; width: 100%; border: 0; border-radius: 0; background: transparent; padding: 9px 10px; font-size: 16px; min-width: 0; min-height: 0; resize: none; overflow: hidden; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; }
+.pds-cell::placeholder { color: #6f6a5c; font-weight: 400; font-style: italic; }
+.pds-cell:focus { outline: none; }
+.pds-table td.sel { box-shadow: inset 0 0 0 2px var(--gold-2); background: rgba(212,175,55,.10); }
+.pds-table th.pds-x, .pds-table td.pds-x { width: 28px; border-left: 0; text-align: center; }
+.pds-table th.pds-x { background: transparent; border-color: transparent; }
+.pds-del { background: transparent; border: 0; color: #9b978c; font-size: 1.15rem; padding: 4px 6px; line-height: 1; }
+.pds-del:hover { color: var(--bad, #e07070); }
+.pds-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-top: 1px solid #3a3320; }
+.pds-status.pds-err { color: var(--bad, #e07070); }
+.pds-hist { padding: 6px 10px 10px; border-top: 1px dashed #3a3320; }
+.pds-hist-head { display: flex; align-items: center; color: var(--muted); margin-bottom: 6px; }
+.pds-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pds-chip { background: transparent; color: var(--gold); border: 1px solid var(--gold-dim); border-radius: 99px; padding: 3px 10px; font-size: .8rem; font-weight: 600; }
+.pds-chip.on { background: linear-gradient(180deg, #e0bd4b, #b9952a); color: #141210; }
+.pds-past { margin-top: 6px; }
+.pds-past summary { cursor: pointer; color: var(--gold-2); padding: 4px 0; }
+.pds.coach { padding-bottom: 8px; }
+.pds.coach > .small, .pds.coach > details { margin-left: 10px; margin-right: 10px; }
+@media (max-width: 600px) {
+  .pds-head { flex-wrap: wrap; }
+  .pds-date-lbl { margin-left: 0; }
+  .pds-date { margin-left: auto; }
+  .pds-table { font-size: .86rem; }
+  .pds-bar button { flex: 0 0 auto; }
+}

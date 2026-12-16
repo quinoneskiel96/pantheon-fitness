@@ -510,28 +510,182 @@ function goalModal(clientId, g, done) {
   });
 }
 
+
+// ---------- Program-day workout sheets (2026-12-16) ----------
+function pdsGrow(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+function pdsGrowAll(root) { root.querySelectorAll('textarea.pds-cell').forEach(pdsGrow); }
+// A simple two-column table (exercise | what I did) per program day, one sheet per date, like a notes-app table.
+const nyToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+const pdsLaurel = () => '<svg class="pds-laurel" viewBox="0 0 100 100" aria-hidden="true">' + laurelPaths({ r: 40, leaf: 9, count: 6, fill: 'currentColor' }) + '</svg>';
+const pdsRx = (e) => [e.sets && e.reps ? e.sets + '\u00d7' + e.reps : (e.reps || (e.sets ? e.sets + ' sets' : '')), e.load].filter(Boolean).join(' @ ');
+function pdsPrefill(d) {
+  const rows = (d.exercises || []).map((e) => ({ exercise: e.name || '', done: '', hint: pdsRx(e) }));
+  return rows.length ? rows : [{ exercise: '', done: '' }];
+}
+const pdsSheetsFor = (all, p, d) => all.filter((s) => s.program_id === p.id && s.day_order === d.day_order).sort((a, b) => (a.date < b.date ? 1 : -1));
+
+function pdsRowHtml(r, i, editable) {
+  if (!editable) return '<tr><td>' + esc(r.exercise) + '</td><td class="pds-done">' + esc(r.done) + '</td></tr>';
+  return '<tr data-row="' + i + '"><td><textarea class="pds-cell" rows="1" data-k="exercise" maxlength="300" placeholder="Exercise" aria-label="Exercise">' + esc(r.exercise) + '</textarea></td>' +
+    '<td><textarea class="pds-cell" rows="1" data-k="done" maxlength="300" placeholder="' + esc(r.hint || 'What I did') + '" aria-label="What I did">' + esc(r.done) + '</textarea></td>' +
+    '<td class="pds-x"><button type="button" class="pds-del" data-delrow="' + i + '" title="Delete row" aria-label="Delete row">\u00d7</button></td></tr>';
+}
+function pdsTableHtml(rows, editable) {
+  return '<div class="pds-wrap"><table class="pds-table' + (editable ? ' editable' : '') + '"><thead><tr><th>Exercise</th><th>What I did</th>' + (editable ? '<th class="pds-x"></th>' : '') + '</tr></thead><tbody>' +
+    (rows.length ? rows.map((r, i) => pdsRowHtml(r, i, editable)).join('') : '<tr><td colspan="3" class="muted small">No rows yet.</td></tr>') + '</tbody></table></div>';
+}
+
+/** Client: editable sheet under each program day. */
+function mountClientSheets(el, id, p, data) {
+  const today = data.today || nyToday();
+  el.querySelectorAll('[data-pds]').forEach((box) => {
+    const d = p.days.find((x) => x.id == box.dataset.pds);
+    if (!d) return;
+    const st = { date: today, rows: null, dirty: false, timer: null };
+    const sheets = () => pdsSheetsFor(data.sheets, p, d);
+    const saved = () => sheets().find((s) => s.date === st.date);
+    const collect = () => {
+      const rows = [];
+      box.querySelectorAll('tbody tr[data-row]').forEach((tr) => rows.push({
+        exercise: tr.querySelector('[data-k="exercise"]').value, done: tr.querySelector('[data-k="done"]').value,
+        hint: (st.rows[+tr.dataset.row] || {}).hint,
+      }));
+      st.rows = rows;
+    };
+    const setStatus = (txt, cls) => { const s = box.querySelector('.pds-status'); if (s) { s.textContent = txt; s.className = 'pds-status small ' + (cls || 'muted'); } };
+    const draw = () => {
+      const s = saved();
+      if (!st.dirty || !st.rows) st.rows = s ? s.rows.map((r) => ({ ...r })) : pdsPrefill(d);
+      const past = sheets();
+      box.innerHTML = '<div class="pds">' +
+        '<div class="pds-head">' + pdsLaurel() + '<b>Workout sheet</b><span class="pds-date-lbl small">' + esc(fmtDate(st.date)) + (st.date === today ? ' \u00b7 today' : '') + '</span>' +
+          '<input type="date" class="pds-date" value="' + esc(st.date) + '" max="' + esc(today) + '" aria-label="Sheet date"></div>' +
+        pdsTableHtml(st.rows, true) +
+        '<div class="pds-bar"><button type="button" class="ghost sm" data-addrow>+ Add row</button><span style="flex:1"></span>' +
+          '<span class="pds-status small muted">' + (st.dirty ? 'Unsaved changes' : s ? 'Saved' : 'Not saved yet') + '</span>' +
+          (s ? '<button type="button" class="danger sm" data-delsheet>Delete sheet</button>' : '') +
+          '<button type="button" class="sm" data-save>Save sheet</button></div>' +
+        '<div class="pds-hist"><div class="pds-hist-head small"><span>Saved sheets</span><span style="flex:1"></span><button type="button" class="ghost sm" data-newsheet>+ New day\u2019s sheet</button></div>' +
+          (past.length ? '<div class="pds-chips">' + past.map((x) => '<button type="button" class="pds-chip' + (x.date === st.date ? ' on' : '') + '" data-open="' + esc(x.date) + '">' + esc(fmtDate(x.date)) + '</button>').join('') + '</div>'
+            : '<div class="small muted">No sheets saved for this day yet.</div>') + '</div></div>';
+      pdsGrowAll(box);
+      bind();
+    };
+    const save = async (quiet) => {
+      clearTimeout(st.timer);
+      collect();
+      const rows = st.rows.map((r) => ({ exercise: r.exercise, done: r.done }));
+      setStatus('Saving\u2026');
+      try {
+        const r = await api('/program-days/' + d.id + '/sheets', { method: 'PUT', body: { date: st.date, rows } });
+        const i = data.sheets.findIndex((x) => x.id === r.sheet.id);
+        if (i >= 0) data.sheets[i] = r.sheet; else data.sheets.push(r.sheet);
+        st.dirty = false;
+        if (!quiet) toast('Workout sheet saved');
+        if (quiet) {
+          // Keep the client's place and cursor: refresh only the status, buttons and saved-sheet chips.
+          const del = box.querySelector('[data-delsheet]');
+          const bar = box.querySelector('.pds-bar');
+          if (!del && bar) { const b = document.createElement('button'); b.type = 'button'; b.className = 'danger sm'; b.dataset.delsheet = ''; b.textContent = 'Delete sheet'; bar.insertBefore(b, box.querySelector('[data-save]')); bindDelete(b); }
+          refreshChips();
+        } else draw();
+        setStatus('Saved \u2713', 'gold');
+      } catch (e) { setStatus('Not saved: ' + e.message, 'pds-err'); if (!quiet) toast(e.message, true); }
+    };
+    const goTo = async (date) => {
+      if (st.dirty) await save(true);
+      st.date = date; st.rows = null; st.dirty = false; draw();
+    };
+    function refreshChips() {
+      const host = box.querySelector('.pds-hist'); if (!host) return;
+      const past = sheets();
+      const old = host.querySelector('.pds-chips') || [...host.children].find((c) => c.classList.contains('muted'));
+      const tmp = document.createElement('div');
+      tmp.innerHTML = past.length ? '<div class="pds-chips">' + past.map((x) => '<button type="button" class="pds-chip' + (x.date === st.date ? ' on' : '') + '" data-open="' + esc(x.date) + '">' + esc(fmtDate(x.date)) + '</button>').join('') + '</div>'
+        : '<div class="small muted">No sheets saved for this day yet.</div>';
+      if (old) old.replaceWith(tmp.firstChild); else host.append(tmp.firstChild);
+      host.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => goTo(b.dataset.open));
+    }
+    function bindDelete(b) {
+      b.onclick = run(async () => {
+        const s = saved(); if (!s) return;
+        if (!confirm('Delete the sheet for ' + fmtDate(st.date) + '?')) return;
+        clearTimeout(st.timer);
+        await api('/program-sheets/' + s.id, { method: 'DELETE' });
+        data.sheets = data.sheets.filter((x) => x.id !== s.id);
+        st.rows = null; st.dirty = false; draw(); toast('Sheet deleted');
+      });
+    }
+    function bind() {
+      box.querySelectorAll('.pds-cell').forEach((inp) => {
+        inp.addEventListener('input', () => { pdsGrow(inp); st.dirty = true; setStatus('Unsaved changes'); clearTimeout(st.timer); st.timer = setTimeout(() => save(true), 1500); });
+        inp.addEventListener('focus', () => inp.closest('td').classList.add('sel'));
+        inp.addEventListener('blur', () => inp.closest('td').classList.remove('sel'));
+      });
+      box.querySelector('[data-addrow]').onclick = () => { collect(); st.rows.push({ exercise: '', done: '' }); st.dirty = true; draw(); const ins = box.querySelectorAll('tbody tr:last-child input'); if (ins[0]) ins[0].focus(); };
+      box.querySelectorAll('[data-delrow]').forEach((b) => b.onclick = () => { collect(); st.rows.splice(+b.dataset.delrow, 1); st.dirty = true; draw(); clearTimeout(st.timer); st.timer = setTimeout(() => save(true), 1500); });
+      box.querySelector('[data-save]').onclick = () => save(false);
+      const del = box.querySelector('[data-delsheet]');
+      if (del) bindDelete(del);
+      box.querySelector('.pds-date').onchange = (e) => { const v = e.target.value; if (v) goTo(v); };
+      box.querySelector('[data-newsheet]').onclick = () => {
+        const inp = box.querySelector('.pds-date');
+        try { if (inp.showPicker) inp.showPicker(); else inp.focus(); } catch { inp.focus(); }
+      };
+      box.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => goTo(b.dataset.open));
+    }
+    draw();
+  });
+}
+
+/** Coach: read-only sheets under each program day. */
+function mountCoachSheets(el, p, data) {
+  el.querySelectorAll('[data-pds]').forEach((box) => {
+    const d = p.days.find((x) => x.id == box.dataset.pds);
+    if (!d) return;
+    const list = pdsSheetsFor(data.sheets, p, d);
+    box.innerHTML = '<div class="pds coach"><div class="pds-head">' + pdsLaurel() + '<b>Workout sheets</b><span class="small pds-date-lbl">' + list.length + ' saved</span></div>' +
+      (list.length ? list.map((s, i) => '<details class="pds-past"' + (i === 0 ? ' open' : '') + '><summary>' + esc(fmtDate(s.date)) + ' <span class="muted small">\u00b7 ' + s.rows.length + ' row' + (s.rows.length === 1 ? '' : 's') + '</span></summary>' + pdsTableHtml(s.rows, false) + '</details>').join('')
+        : '<div class="small muted">No sheets from the client for this day yet.</div>') + '</div>';
+  });
+  // Sheets whose program day no longer exists (day removed by a later edit) are listed once, under the program.
+  const orphans = data.sheets.filter((s) => s.program_id === p.id && s.day_removed);
+  if (orphans.length) {
+    const host = document.createElement('div');
+    host.innerHTML = '<div class="pds coach"><div class="pds-head">' + pdsLaurel() + '<b>Sheets from removed program days</b></div>' +
+      orphans.map((s) => '<details class="pds-past"><summary>' + esc(s.day_name || 'Day ' + s.day_order) + ' \u00b7 ' + esc(fmtDate(s.date)) + '</summary>' + pdsTableHtml(s.rows, false) + '</details>').join('') + '</div>';
+    el.append(host);
+  }
+}
+
 // ---------- Program ----------
-function programView(p) {
+function programView(p, dayExtra) {
   return `<div class="row spread"><div><h2 style="margin:0">${esc(p.name)}</h2><div class="small muted">${p.start_date ? 'Started ' + fmtDate(p.start_date) : ''}</div></div>
     <span class="pill ${p.status === 'active' ? 'ok' : p.status === 'draft' ? 'warn' : ''}">${esc(p.status)}</span></div>
     ${p.description ? `<p class="muted prog-desc">${esc(p.description)}</p>` : ''}
     ${p.days.map((d) => `<div class="day"><h3><span class="type-${esc(d.type)}">●</span>${esc(d.name)} <span class="pill">${esc(d.type)}</span>${weekdayList(d) ? ` <span class="pill gold">${esc(weekdayList(d))}</span>` : ''}</h3>
       ${d.notes ? `<p class="small muted">${esc(d.notes)}</p>` : ''}
       ${d.exercises.length ? `<table><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>Load</th><th>Rest</th><th>Notes</th></tr>
-      ${d.exercises.map((e) => `<tr><td>${esc(e.name)}</td><td>${esc(e.sets)}</td><td>${esc(e.reps)}</td><td>${esc(e.load)}</td><td>${esc(e.rest)}</td><td class="small">${esc(e.notes)}</td></tr>`).join('')}</table>` : '<div class="muted small">Rest / recovery</div>'}</div>`).join('')}`;
+      ${d.exercises.map((e) => `<tr><td>${esc(e.name)}</td><td>${esc(e.sets)}</td><td>${esc(e.reps)}</td><td>${esc(e.load)}</td><td>${esc(e.rest)}</td><td class="small">${esc(e.notes)}</td></tr>`).join('')}</table>` : '<div class="muted small">Rest / recovery</div>'}${dayExtra ? dayExtra(d) : ''}</div>`).join('')}`;
 }
 async function viewProgram(el, id, isCoach) {
   const programs = await api(`/clients/${id}/programs`);
   if (!isCoach) {
-    el.innerHTML = `<h1>My Program</h1>${programs.length ? `<div class="card">${programView(programs[0])}</div>` : '<div class="empty">Your coach is finalizing your program. It will show up here once it is active.</div>'}`;
+    let sheets = null;
+    if (programs.length) { try { sheets = await api('/clients/' + id + '/program-sheets'); } catch { sheets = null; } }
+    el.innerHTML = `<h1>My Program</h1>${programs.length ? `<div class="card">${programView(programs[0], sheets ? (d) => '<div data-pds="' + d.id + '"></div>' : null)}</div>` : '<div class="empty">Your coach is finalizing your program. It will show up here once it is active.</div>'}`;
+    if (sheets) mountClientSheets(el, id, programs[0], sheets);
     return;
   }
+  let coachSheets = null;
+  try { coachSheets = await api('/clients/' + id + '/program-sheets'); } catch { coachSheets = null; }
   el.innerHTML = `<div class="row spread section"><div class="muted">Clients only see the <b>active</b> program. Drafts stay private.</div>
       <div class="row"><button class="ghost" id="applyTpl">Apply starter program</button><button id="newProg">New program</button></div></div>
-    ${programs.length ? programs.map((p) => `<div class="card section">${programView(p)}<div class="row" style="margin-top:10px">
+    ${programs.length ? programs.map((p) => `<div class="card section" data-prog="${p.id}">${programView(p, coachSheets ? (d) => '<div data-pds="' + d.id + '"></div>' : null)}<div class="row" style="margin-top:10px">
       <button class="sm" data-pedit="${p.id}">Edit</button>
       ${p.status !== 'active' ? `<button class="sm ghost" data-pact="${p.id}">Activate</button>` : `<button class="sm ghost" data-parch="${p.id}">Archive</button>`}
       <button class="sm danger" data-pdel="${p.id}">Delete</button></div></div>`).join('') : '<div class="empty">No programs yet.</div>'}`;
+  if (coachSheets) programs.forEach((p) => { const card = el.querySelector('[data-prog="' + p.id + '"]'); if (card) mountCoachSheets(card, p, coachSheets); });
   const refresh = () => viewProgram(el, id, true);
   el.querySelector('#applyTpl').onclick = () => starterProgramPicker(el, id, refresh);
   el.querySelector('#newProg').onclick = () => programEditor(el, id, { name: '', description: '', status: 'draft', days: [{ name: 'Day 1', type: 'lift', exercises: [{}] }] }, refresh);

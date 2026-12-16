@@ -13,6 +13,7 @@ const FF = require('./form-forge');
 const DL = require('./daily-log');
 const A = require('./assistant');
 const MT = require('./macro-tracker');
+const PN = require('./program-notes');
 const media = require('./media');
 const { DB_PATH } = require('./db');
 const { seedIfEmpty, removeRetiredDemoClients, migrateCoachEmail, COACH_EMAIL, DEV_PASSWORDS } = require('./seed');
@@ -180,6 +181,12 @@ api.post('/clients/:id/programs', auth, wrap((req) => S.createProgram(req.user, 
 api.post('/clients/:id/programs/from-template', auth, wrap((req) => S.applyStarterProgram(req.user, req.params.id, (req.body || {}).slug)));
 api.put('/programs/:pid', auth, wrap((req) => S.updateProgram(req.user, req.params.pid, req.body)));
 api.delete('/programs/:pid', auth, wrap((req) => { S.deleteProgram(req.user, req.params.pid); return { ok: true }; }));
+
+// Program-day workout sheets (My Program): a two-column table per program day per date. Clients edit their own; coach reads.
+api.get('/clients/:id/program-sheets', auth, wrap((req) => PN.listSheets(req.user, req.params.id)));
+api.put('/program-days/:dayId/sheets', auth, wrap((req) => PN.saveDaySheet(req.user, req.params.dayId, req.body || {})));
+api.put('/program-sheets/:sid', auth, wrap((req) => PN.updateSheet(req.user, req.params.sid, req.body || {})));
+api.delete('/program-sheets/:sid', auth, wrap((req) => PN.deleteSheet(req.user, req.params.sid)));
 
 api.get('/clients/:id/nutrition', auth, wrap((req) => S.nutritionDay(req.user, req.params.id, req.query.date)));
 api.get('/clients/:id/nutrition/history', auth, wrap((req) => S.nutritionHistory(req.user, req.params.id, 14)));
