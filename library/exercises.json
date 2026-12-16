@@ -9913,5 +9913,472 @@
     ],
     "video_url": null,
     "image_url": null
+  },
+  {
+    "id": "wall-push-up",
+    "name": "Wall Push-Up",
+    "aliases": [
+      "Standing Wall Push-Up"
+    ],
+    "category": "Chest",
+    "primary_muscles": [
+      "pectorals"
+    ],
+    "secondary_muscles": [
+      "anterior-deltoid",
+      "triceps",
+      "serratus-anterior"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "horizontal-push",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand an arm's length from a wall.",
+      "Place your hands on the wall at chest height.",
+      "Keep your body in one straight line.",
+      "Bend your elbows to bring your chest toward the wall.",
+      "Press back to the start."
+    ],
+    "common_mistakes": [
+      "Letting the hips sag or stick out.",
+      "Flaring the elbows wide.",
+      "Moving only the head and neck."
+    ],
+    "regressions": [],
+    "progressions": [
+      "incline-push-up"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "incline-plank",
+    "name": "Incline Plank",
+    "aliases": [
+      "Counter Plank",
+      "Elevated Plank"
+    ],
+    "category": "Core",
+    "primary_muscles": [
+      "rectus-abdominis",
+      "transverse-abdominis"
+    ],
+    "secondary_muscles": [
+      "serratus-anterior",
+      "anterior-deltoid"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "core-anti-extension",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Set your hands on a wall, counter or sturdy chair.",
+      "Walk your feet back into one straight line.",
+      "Squeeze your glutes and brace your core.",
+      "Breathe steadily and hold.",
+      "Stop when your hips start to sag."
+    ],
+    "common_mistakes": [
+      "Letting the hips sag.",
+      "Shrugging the shoulders to your ears.",
+      "Holding your breath."
+    ],
+    "regressions": [],
+    "progressions": [
+      "plank"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "march-in-place",
+    "name": "March in Place",
+    "aliases": [
+      "Marching",
+      "Standing March"
+    ],
+    "category": "Cardio",
+    "primary_muscles": [
+      "cardiovascular"
+    ],
+    "secondary_muscles": [
+      "hip-flexors",
+      "glutes",
+      "quadriceps"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "conditioning",
+    "type": "cardio",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand tall with your shoulders relaxed.",
+      "Lift one knee to a comfortable height.",
+      "Swing the opposite arm.",
+      "Land softly and keep a steady rhythm.",
+      "Stay near a counter if you need balance."
+    ],
+    "common_mistakes": [
+      "Leaning back as the knee lifts.",
+      "Stomping the feet down.",
+      "Starting too fast."
+    ],
+    "regressions": [],
+    "progressions": [
+      "step-jack"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "step-jack",
+    "name": "Step Jack",
+    "aliases": [
+      "Side Step Jack",
+      "Low-Impact Jack"
+    ],
+    "category": "Cardio",
+    "primary_muscles": [
+      "cardiovascular"
+    ],
+    "secondary_muscles": [
+      "hip-abductors",
+      "anterior-deltoid",
+      "glutes"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "conditioning",
+    "type": "cardio",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand tall with your feet together.",
+      "Step one foot out wide as your arms rise.",
+      "Bring the foot back and lower your arms.",
+      "Alternate sides with one foot always on the floor.",
+      "Keep a steady, easy rhythm."
+    ],
+    "common_mistakes": [
+      "Hopping instead of stepping.",
+      "Letting the knees cave in.",
+      "Rushing and losing the rhythm."
+    ],
+    "regressions": [
+      "march-in-place"
+    ],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "shadow-boxing",
+    "name": "Shadow Boxing",
+    "aliases": [
+      "Shadowboxing",
+      "Standing Punches"
+    ],
+    "category": "Cardio",
+    "primary_muscles": [
+      "cardiovascular"
+    ],
+    "secondary_muscles": [
+      "anterior-deltoid",
+      "triceps",
+      "obliques"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "conditioning",
+    "type": "cardio",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand with feet shoulder-width and knees soft.",
+      "Throw straight punches at an easy pace.",
+      "Turn your hips a little with each punch.",
+      "Keep both feet on the floor.",
+      "Breathe out as you punch."
+    ],
+    "common_mistakes": [
+      "Locking the elbows hard.",
+      "Hunching the shoulders.",
+      "Holding your breath."
+    ],
+    "regressions": [
+      "march-in-place"
+    ],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "low-step-up",
+    "name": "Low Step-Up",
+    "aliases": [
+      "Bodyweight Step-Up",
+      "Stair Step-Up"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "quadriceps",
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "hamstrings",
+      "hip-adductors"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Use a low, sturdy step and hold a rail or chair.",
+      "Place your whole foot on the step.",
+      "Press through the lead foot to stand tall.",
+      "Lower back down slowly with control."
+    ],
+    "common_mistakes": [
+      "Pushing off the back foot.",
+      "Letting the knee cave in.",
+      "Using a step that is too high."
+    ],
+    "regressions": [
+      "sit-to-stand"
+    ],
+    "progressions": [
+      "dumbbell-step-up"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "supported-split-squat",
+    "name": "Supported Split Squat",
+    "aliases": [
+      "Chair-Supported Split Squat"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "quadriceps",
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "hamstrings",
+      "hip-adductors"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Hold a counter or chair back for balance.",
+      "Take a split stance, front foot flat.",
+      "Lower straight down a short, comfortable way.",
+      "Push through the front foot to stand."
+    ],
+    "common_mistakes": [
+      "Leaning on the support too hard.",
+      "Letting the front knee cave in.",
+      "Taking the stance too short."
+    ],
+    "regressions": [],
+    "progressions": [
+      "split-squat"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "standing-knee-tap",
+    "name": "Standing Knee Tap",
+    "aliases": [
+      "Standing Cross-Body Knee Tap"
+    ],
+    "category": "Core",
+    "primary_muscles": [
+      "obliques",
+      "transverse-abdominis"
+    ],
+    "secondary_muscles": [
+      "hip-flexors",
+      "rectus-abdominis"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "core-rotation",
+    "type": "strength",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand tall with your hands behind your head.",
+      "Lift one knee and bring the opposite elbow toward it.",
+      "Tap lightly, then return to standing.",
+      "Alternate sides at a steady pace."
+    ],
+    "common_mistakes": [
+      "Pulling on the neck.",
+      "Leaning back as the knee lifts.",
+      "Rushing the reps."
+    ],
+    "regressions": [],
+    "progressions": [
+      "bird-dog"
+    ],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "arm-circle",
+    "name": "Arm Circle",
+    "aliases": [
+      "Shoulder Circle"
+    ],
+    "category": "Shoulders",
+    "primary_muscles": [
+      "rotator-cuff"
+    ],
+    "secondary_muscles": [
+      "anterior-deltoid",
+      "posterior-deltoid"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "vertical-push",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Stand tall with your arms out to the sides.",
+      "Make small circles, then slowly larger ones.",
+      "Keep your shoulders away from your ears.",
+      "Switch directions halfway."
+    ],
+    "common_mistakes": [
+      "Shrugging the shoulders.",
+      "Swinging the arms too fast.",
+      "Arching the lower back."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "standing-hip-circle",
+    "name": "Standing Hip Circle",
+    "aliases": [
+      "Hip Circle"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hip-abductors",
+      "glutes"
+    ],
+    "secondary_muscles": [
+      "hip-flexors"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "lunge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Hold a counter or chair for balance.",
+      "Lift one knee to a comfortable height.",
+      "Draw a slow circle with the knee.",
+      "Switch directions, then switch legs."
+    ],
+    "common_mistakes": [
+      "Leaning away from the lifted leg.",
+      "Rushing the circles.",
+      "Twisting the standing foot."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "standing-hamstring-stretch",
+    "name": "Standing Hamstring Stretch",
+    "aliases": [
+      "Heel-on-Step Hamstring Stretch"
+    ],
+    "category": "Legs",
+    "primary_muscles": [
+      "hamstrings"
+    ],
+    "secondary_muscles": [
+      "calves"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "hinge",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Place one heel on a low step or sturdy chair.",
+      "Keep the leg nearly straight, not locked.",
+      "Hinge forward from the hips with a long back.",
+      "Hold where you feel a gentle stretch."
+    ],
+    "common_mistakes": [
+      "Rounding the back to reach farther.",
+      "Locking the knee hard.",
+      "Bouncing."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
+  },
+  {
+    "id": "seated-deep-breathing",
+    "name": "Seated Deep Breathing",
+    "aliases": [
+      "Belly Breathing",
+      "Diaphragmatic Breathing"
+    ],
+    "category": "Core",
+    "primary_muscles": [
+      "transverse-abdominis"
+    ],
+    "secondary_muscles": [
+      "obliques"
+    ],
+    "equipment": [
+      "bodyweight"
+    ],
+    "movement_pattern": "core-anti-extension",
+    "type": "timed",
+    "difficulty": "beginner",
+    "cues": [
+      "Sit tall in a chair with your feet flat.",
+      "Breathe in slowly through your nose.",
+      "Let your belly and ribs expand.",
+      "Breathe out slowly through your mouth."
+    ],
+    "common_mistakes": [
+      "Lifting the shoulders as you inhale.",
+      "Breathing too fast.",
+      "Slumping in the chair."
+    ],
+    "regressions": [],
+    "progressions": [],
+    "video_url": null,
+    "image_url": null
   }
 ]

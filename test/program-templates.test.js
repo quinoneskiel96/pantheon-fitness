@@ -172,9 +172,9 @@ describe('starter programs', () => {
     assert.ok(errs.some((e) => e.includes('slug must be lowercase')));
   });
 
-  it('loads the 259-exercise library with the new specialty movements', () => {
-    assert.equal(EXERCISE_LIBRARY.length, 259);
-    assert.equal(new Set(EXERCISE_LIBRARY.map((e) => e.id)).size, 259);
+  it('loads the 271-exercise library with the new specialty movements', () => {
+    assert.equal(EXERCISE_LIBRARY.length, 271);
+    assert.equal(new Set(EXERCISE_LIBRARY.map((e) => e.id)).size, 271);
     for (const id of ['mcgill-curl-up', 'band-assisted-nordic-curl', 'short-lever-copenhagen-plank', 'sit-to-stand', 'pro-agility-shuttle', 'foam-roll-thoracic-spine']) {
       assert.ok(EXERCISE_LIBRARY.some((e) => e.id === id), id);
     }
