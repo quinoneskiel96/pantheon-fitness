@@ -512,8 +512,13 @@ function goalModal(clientId, g, done) {
 
 
 // ---------- Program-day workout sheets (2026-12-16) ----------
-function pdsGrow(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
-function pdsGrowAll(root) { root.querySelectorAll('textarea.pds-cell').forEach(pdsGrow); }
+function pdsGrow(t) { t.style.height = '0px'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+function pdsGrowAll(root) {
+  const run = () => root && root.querySelectorAll('textarea.pds-cell').forEach(pdsGrow);
+  run();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+}
 // A simple two-column table (exercise | what I did) per program day, one sheet per date, like a notes-app table.
 const nyToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 const pdsLaurel = () => '<svg class="pds-laurel" viewBox="0 0 100 100" aria-hidden="true">' + laurelPaths({ r: 40, leaf: 9, count: 6, fill: 'currentColor' }) + '</svg>';
